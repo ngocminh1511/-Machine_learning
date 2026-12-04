@@ -1,0 +1,1 @@
+Bat dau tai data/handoff/README.md. Su dung cac manifest train.jsonl, legacy_test.jsonl va supplemental_test.jsonl. Duong dan anh tinh tu data/. Anh bi loai nam rieng trong excluded_images. Notebook V1 va V2 co san output; cac archive anh tho khong di kem.

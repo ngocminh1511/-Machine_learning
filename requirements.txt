@@ -1,0 +1,16 @@
+# Chung (m1, m2, m3, common/, scripts/)
+numpy
+pandas
+matplotlib
+pillow
+tqdm
+scikit-learn
+torch
+torchvision
+
+# m2_signcct_coord: đọc configs/default.yaml, tiền xử lý CLAHE trên kênh L (CIELAB)
+pyyaml
+opencv-python-headless
+
+# m3_multiscale_cnn: chỉ cần khi huấn luyện trên Modal (train_traffic_modal.py)
+# modal
