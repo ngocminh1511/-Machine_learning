@@ -1,0 +1,21 @@
+{
+  "test_samples": 1721,
+  "train_samples": 9977,
+  "validation_samples": 1659,
+  "measurement": "recorded_training_run",
+  "precision": "rounded_as_reported",
+  "checkpoint_local": false,
+  "model": "SignCCT-Coord",
+  "params": 1569282,
+  "epochs_completed": 21,
+  "best_epoch": 20,
+  "best_val_f1": 0.952,
+  "test": {
+    "accuracy": 0.9884,
+    "macro_f1": 0.9755,
+    "weighted_f1": 0.9888,
+    "top5_accuracy": 0.9965
+  },
+  "evidence": "../RESULTS.md",
+  "checkpoint_recorded_at": "Google Drive: MyDrive/ML_TrafficSign/runs/best_checkpoint.pt"
+}

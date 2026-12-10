@@ -1,0 +1,22 @@
+{
+  "test_samples": 1721,
+  "train_samples": 9977,
+  "validation_samples": 1659,
+  "measurement": "recorded_training_run",
+  "precision": "rounded_as_reported",
+  "checkpoint_local": false,
+  "model": "STN-SE-ResNet",
+  "params": 2855786,
+  "epochs_completed": 60,
+  "best_epoch": 58,
+  "best_val_f1": 0.9686,
+  "test": {
+    "accuracy": 0.9878,
+    "macro_f1": 0.9822,
+    "weighted_f1": 0.9877,
+    "top5_accuracy": 0.9965,
+    "loss": 0.1417
+  },
+  "evidence": "../traffic_sign_stn_se_resnet.ipynb",
+  "checkpoint_recorded_at": "Google Drive: MyDrive/traffic_sign/outputs/best_model.pt"
+}
