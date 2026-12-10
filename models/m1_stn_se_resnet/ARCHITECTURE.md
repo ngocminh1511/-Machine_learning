@@ -4,6 +4,7 @@ Tài liệu này mô tả mô hình đã chọn và những thành phần đã d
 
 > **Cập nhật:** thiết kế ban đầu là STN-SE-ResNet (thêm Spatial Transformer ở đầu mạng). Ablation cho thấy STN không cải thiện kết quả, nên **mô hình cuối bỏ STN**. Lý do ở [mục 4](#4-kết-quả-và-vì-sao-bỏ-stn). Notebook và tên thư mục vẫn giữ tên cũ; mô hình SE-ResNet chính là cấu hình `use_stn=False` trong notebook, checkpoint `outputs/ablation_no_stn.pt`.
 
+- **Số liệu kết quả chuẩn của M1: [RESULTS.md](RESULTS.md)** (đọc trước khi lấy số ở nơi khác)
 - Notebook: [traffic_sign_stn_se_resnet.ipynb](traffic_sign_stn_se_resnet.ipynb)
 - Kế hoạch ban đầu: [PLAN.md](PLAN.md)
 
