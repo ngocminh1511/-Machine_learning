@@ -223,13 +223,13 @@
 <section class="slide s-content" id="m2-arch">
   <div class="kicker">M2 · Kiến trúc</div>
   <h2 class="title">Kích thước tensor qua từng khối</h2>
-  <div class="body" style="flex-direction:column;justify-content:center;gap:30px">
-  <div class="flow">
-   <div class="step"><span class="badge">1</span><h4>Tiền xử lý</h4><p>CLAHE kênh L · Bicubic<br><b>3×64×64</b></p></div>
-   <div class="step"><span class="badge">2</span><h4>Detail-Preserving Stem</h4><p>2 × Conv 3×3, stride 1<br><b>64×64×64</b></p></div>
-   <div class="step"><span class="badge">3</span><h4>ConvTokenizer + CoordAtt</h4><p>Conv stride 2 → <b>128×32×32</b> → <b>256 token × 192</b></p></div>
-   <div class="step"><span class="badge">4</span><h4>4 × Transformer</h4><p>Pre-LN, 6 head, MLP 192→384<br><b>256 × 192</b></p></div>
-   <div class="step"><span class="badge">5</span><h4>Phân loại</h4><p>Sequence Pooling → <b>192</b><br>Cosine → <b>52 lớp</b></p></div>
+  <div class="body" style="flex-direction:column;justify-content:center;gap:22px">
+  <div class="flow arch-flow">
+   <div class="step"><span class="badge">1</span><h4>Tiền xử lý</h4><ol class="sub"><li>Bicubic về 64×64</li><li>RGB → CIELAB</li><li>CLAHE kênh L, giữ màu a, b</li><li>Chuẩn hóa mean/std</li></ol><p class="out">3×64×64</p></div>
+   <div class="step"><span class="badge">2</span><h4>Detail-Preserving Stem</h4><ol class="sub"><li>Conv 3×3: 3 → 32 kênh</li><li>Conv 3×3: 32 → 64 kênh</li><li>Stride 1, không MaxPool: giữ nguyên 64×64</li></ol><p class="out">64×64×64</p></div>
+   <div class="step key"><span class="badge">3</span><h4>ConvTokenizer + CoordAtt</h4><ol class="sub"><li>Conv 3×3 stride 2: 64 → 128 kênh<span class="sh">128×32×32</span></li><li><b>CoordAtt:</b> trung bình theo hàng (32×1) và theo cột (1×32) → nhân trọng số hàng × cột</li><li>Conv 3×3 stride 2: 128 → 192 kênh<span class="sh">192×16×16</span></li><li>Duỗi lưới 16×16 → 256 token, cộng position embedding</li></ol><p class="out">256 token × 192</p></div>
+   <div class="step"><span class="badge">4</span><h4>4 × Transformer</h4><ol class="sub"><li>LayerNorm → attention 6 head</li><li>Cộng residual</li><li>LayerNorm → MLP 192 → 384 → 192</li><li>Cộng residual</li></ol><p class="out">256 × 192</p></div>
+   <div class="step"><span class="badge">5</span><h4>Phân loại</h4><ol class="sub"><li>Sequence Pooling: trung bình có trọng số 256 token</li><li>Cosine × τ với 52 vector lớp</li></ol><p class="out">192 → 52 lớp</p></div>
   </div>
   <div class="stats" style="grid-template-columns:repeat(3,1fr)">
    <div class="stat"><div class="v">1,57 triệu</div><div class="l">tham số, khoảng một nửa M1</div></div>
@@ -237,7 +237,7 @@
    <div class="stat on-y"><div class="v">Không pretrain</div><div class="l">khởi tạo 100% từ đầu</div></div>
   </div></div>
   <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
-  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đi qua 5 khối: CLAHE cân bằng sáng cục bộ → stem giữ chi tiết → tokenizer tích chập kèm Coordinate Attention → 4 lớp Transformer → Sequence Pooling và Cosine Classifier.</li><li>Coordinate Attention chú ý theo hai trục H×1 và 1×W nên giữ được thông tin vị trí, có ích cho biển mũi tên trái/phải.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Tích chập lo chi tiết cục bộ, Transformer lo quan hệ toàn cục giữa các vùng của biển.</li><li>CLAHE giúp ổn định với ảnh tối, ngược sáng.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Cosine Classifier có nhiệt độ τ học được, giảm từ 16 xuống khoảng 10,9 sau 60 epoch.</li></ul></div><p class="n-next">→ Chuyển ý: “Cách train mô hình 2.”</p></aside>
+  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Mở: “Đi theo một ảnh từ lúc vào đến lúc ra nhãn, qua 5 khối; mỗi khối ghi kích thước tensor.”</li><li>Khối 1–2 (nói nhanh): ảnh về 64×64, CLAHE kênh L; stem 2 conv stride 1 nên chưa bỏ pixel nào, chỉ tăng kênh 3 → 64.</li><li><b>Khối 3 (trọng tâm):</b> Transformer chỉ nhận dãy vector, nên khối này biến ảnh 2D thành token. (1) Conv stride 2 xuống 32×32, 128 kênh. (2) CoordAtt: trung bình theo hàng ra 128×32×1, theo cột ra 128×1×32, ghép và nén về 16 kênh, tách lại, sigmoid ra trọng số hàng và trọng số cột, nhân vào feature map. Nhờ vậy biết đặc trưng nằm trái hay phải; chỉ 6.432 tham số. (3) Conv stride 2 xuống 16×16, 192 kênh. (4) Duỗi ra 256 token × 192 chiều, cộng position embedding.</li><li>So với ViT: ViT phóng ảnh lên 224 rồi cắt 196 ô 16×16 không chồng lấn; ở đây mỗi token nhìn vùng khoảng 11×11 pixel, các token cách nhau 4 pixel nên vùng nhìn chồng lên nhau và đã chứa cạnh, nét.</li><li>Khối 4–5 (nói nhanh): 4 khối Transformer giữ 256×192, mỗi vùng của biển “nhìn” mọi vùng khác; Sequence Pooling gộp 256 token thành 1 vector 192, Cosine Classifier ra 52 điểm.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Tích chập lo chi tiết cục bộ, Transformer lo quan hệ toàn cục giữa các vùng của biển.</li><li>Phần tích chập rất nhẹ: stem 1,2%, tokenizer khoảng 19% tham số; 4 khối Transformer chiếm 75,7%.</li><li>Câu chốt: “Tạo token bằng tích chập nên Transformer không phải học lại từ pixel thô; đó là lý do train từ đầu trên khoảng 10 nghìn ảnh vẫn tốt.”</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Sao đặt CoordAtt ở 32×32? Còn đủ chi tiết để biết trái/phải, đã có 128 kênh đủ ngữ nghĩa. Nhóm chưa thử vị trí khác.</li><li>Cosine Classifier có nhiệt độ τ học được, giảm từ 16 xuống khoảng 10,9 sau 60 epoch.</li></ul></div><p class="n-next">→ Chuyển ý: “Cách train mô hình 2.”</p></aside>
 </section>
 <section class="slide s-content" id="m2-train">
   <div class="kicker">M2 · Huấn luyện</div>
