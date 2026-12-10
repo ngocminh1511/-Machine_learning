@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nhận diện biển báo giao thông Việt Nam — Demo 9 mô hình</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-title">Nhận diện biển báo giao thông Việt Nam</div>
+    <div class="brand-sub">52 lớp · 9 mô hình · M1 SE-ResNet · M2 SignCCT-Coord · M3 MultiScaleSignCNN</div>
+    <div id="status" class="status">Đang kết nối…</div>
+  </div>
+  <nav class="tabs" role="tablist">
+    <button class="tab active" data-tab="single" role="tab">1. Một mô hình</button>
+    <button class="tab" data-tab="compare" role="tab">2. So sánh nhiều mô hình</button>
+    <button class="tab" data-tab="bench" role="tab">3. Benchmark &amp; Kiến trúc</button>
+  </nav>
+</header>
+
+<main>
+  <!-- Cột ảnh đầu vào: dùng chung cho tab 1 và 2 -->
+  <section id="input-panel" class="panel input-panel">
+    <h2>Ảnh đầu vào</h2>
+    <label id="drop" class="drop">
+      <input id="file" type="file" accept="image/*" hidden>
+      <span><b>Bấm để chọn ảnh</b> hoặc kéo thả vào đây</span>
+    </label>
+    <div class="preview-wrap" id="preview-wrap" hidden>
+      <div class="preview-stage" id="preview-stage">
+        <img id="preview" alt="Ảnh đầu vào" draggable="false">
+        <div id="crop-box" class="crop-box" hidden></div>
+      </div>
+      <div class="preview-meta">
+        <span id="preview-info"></span>
+        <button id="crop-reset" class="btn-ghost" hidden>Bỏ vùng crop</button>
+      </div>
+      <div class="hint">Kéo chuột trên ảnh để crop vùng biển báo (dùng cho ảnh toàn cảnh).</div>
+    </div>
+    <div class="samples-head">
+      <h3>Ảnh mẫu</h3>
+      <div class="chips" id="sample-filter">
+        <button class="chip active" data-f="test_goc">Test gốc (52 lớp)</button>
+        <button class="chip" data-f="test_bo_sung">Test bổ sung</button>
+      </div>
+    </div>
+    <div id="samples" class="samples"></div>
+  </section>
+
+  <!-- Tab 1 -->
+  <section id="tab-single" class="panel tab-panel">
+    <div class="controls">
+      <label class="field">
+        <span>Mô hình</span>
+        <select id="model-select"></select>
+      </label>
+      <button id="run-single" class="btn-primary">Chạy dự đoán</button>
+    </div>
+    <div id="model-card" class="model-card"></div>
+    <div id="single-result" class="result-area">
+      <div class="placeholder">Chọn ảnh và mô hình, rồi bấm <b>Chạy dự đoán</b>.</div>
+    </div>
+  </section>
+
+  <!-- Tab 2 -->
+  <section id="tab-compare" class="panel tab-panel" hidden>
+    <div class="controls">
+      <div class="field grow">
+        <span>Mô hình so sánh</span>
+        <div class="pick-actions">
+          <button class="btn-ghost" id="pick-all">Chọn tất cả</button>
+          <button class="btn-ghost" id="pick-none">Bỏ chọn</button>
+          <button class="btn-ghost" data-pick="M1">Chỉ M1</button>
+          <button class="btn-ghost" data-pick="M2">Chỉ M2</button>
+          <button class="btn-ghost" data-pick="M3">Chỉ M3</button>
+        </div>
+      </div>
+      <button id="run-compare" class="btn-primary">Chạy so sánh</button>
+    </div>
+    <div id="model-picks" class="model-picks"></div>
+    <div id="compare-result" class="result-area">
+      <div class="placeholder">Chọn ảnh, tick các mô hình, rồi bấm <b>Chạy so sánh</b>.</div>
+    </div>
+  </section>
+
+  <!-- Tab 3 -->
+  <section id="tab-bench" class="panel tab-panel wide" hidden>
+    <div id="bench-area"><div class="placeholder">Đang tải số liệu…</div></div>
+  </section>
+</main>
+
+<script src="/static/app.js"></script>
+</body>
+</html>
