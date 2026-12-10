@@ -14,3 +14,9 @@ opencv-python-headless
 
 # m3_multiscale_cnn: chỉ cần khi huấn luyện trên Modal (train_traffic_modal.py)
 # modal
+
+# Web demo (demo_web/, chạy: python run_demo.py)
+fastapi
+uvicorn
+python-multipart
+timm

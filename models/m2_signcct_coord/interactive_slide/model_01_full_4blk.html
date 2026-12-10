@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>01. SignCCT-Coord (Full, 4 Blocks) — VN-TSR Atlas</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-home" href="index.html">🚦 VN-TSR Atlas</a>
+      <div class="page-title-wrap">
+        <h1 class="page-title">01. SignCCT-Coord (Full, 4 Blocks)</h1>
+        <span class="page-subtitle">Kiến trúc đề xuất chuẩn • 1.569.282 Params • 100% From Scratch • 60 Epochs</span>
+      </div>
+    </div>
+    <nav class="topbar-nav-links">
+      <a class="nav-pill" href="index.html">📊 Tổng Hợp & So Sánh</a><a class="nav-pill active" href="model_01_full_4blk.html">01. Full (4 Blk)</a><a class="nav-pill" href="model_02_2blk.html">02. 2 Blocks</a><a class="nav-pill" href="model_03_6blk.html">03. 6 Blocks</a><a class="nav-pill" href="model_04_no_coordatt.html">04. Bỏ CoordAtt</a><a class="nav-pill" href="model_05_vit_scratch.html">05. ViT Gốc (Scratch)</a><a class="nav-pill" href="model_06_vit_finetune.html">06. ViT Finetune</a><a class="nav-pill special" href="02_model_ngochung_architecture.html">📖 Slide Thuyết Trình 02</a>
+    </nav>
+    <button type="button" class="btn-sim" id="btn-sim">▶ Chạy Forward Pass (Đáy → Đỉnh)</button>
+  </header>
+  <main class="arch-workspace">
+    <section class="model-summary-bar">
+      <div>
+        <span class="msb-kicker">MÔ HÌNH CHUẨN (ĐỀ XUẤT) • 60 EPOCHS</span>
+        <h2 class="msb-title">01. SignCCT-Coord (Full, 4 Blocks)</h2>
+        <p class="msb-diff"><strong>Kiến trúc gốc tối ưu:</strong> Kết hợp đủ <code>DetailPreservingStem</code> + <code>CoordAtt (r=8)</code> + <code>4× Transformer Encoder</code> + <code>SequencePooling</code> + <code>CosineClassifier</code>. Dùng làm chuẩn so sánh với 5 biến thể còn lại (cùng 60 epochs).</p>
+      </div>
+      <div class="msb-metrics">
+        <div class="m-kpi"><span class="m-kpi-lbl">Tham số</span><span class="m-kpi-val">1,569,282</span></div>
+        <div class="m-kpi hi"><span class="m-kpi-lbl">Combined Acc</span><span class="m-kpi-val">99.24%</span></div>
+        <div class="m-kpi hi"><span class="m-kpi-lbl">Macro F1</span><span class="m-kpi-val">98.36%</span></div>
+        <div class="m-kpi"><span class="m-kpi-lbl">Best Val F1</span><span class="m-kpi-val">98.29%</span></div>
+        <div class="m-kpi warn"><span class="m-kpi-lbl">Supp (78)</span><span class="m-kpi-val">94.87%</span></div>
+        <div class="m-kpi warn"><span class="m-kpi-lbl">vn_other</span><span class="m-kpi-val">89.47%</span></div>
+        <div class="m-kpi"><span class="m-kpi-lbl">&lt; 32 px Acc</span><span class="m-kpi-val">99.47%</span></div>
+        <div class="m-kpi"><span class="m-kpi-lbl">Tail F1 (&lt;30)</span><span class="m-kpi-val">93.33%</span></div>
+      </div>
+    </section>
+
+    <div class="paper-grid">
+      <div class="paper-canvas" id="paper-canvas">
+        <svg class="paper-svg" id="paper-svg"></svg>
+        <div class="paper-stack" id="paper-stack"></div>
+      </div>
+
+      <aside class="side-notes-col">
+        <div class="note-card warm">
+          <h3>👆 Hướng Dẫn Tương Tác</h3>
+          <p><strong>Click vào bất kỳ khối nào</strong> trên sơ đồ Transformer bên trái (<code>Inputs</code>, <code>DetailPreservingStem</code>, <code>CoordAtt</code>, <code>Positional Encoding</code>, <code>Multi-Head Attention</code>, <code>Add &amp; Norm</code>, <code>Feed Forward</code>, <code>SequencePooling</code>, <code>CosineClassifier</code>...) để trượt mở ngăn kéo xem chi tiết chức năng, công thức &amp; mã nguồn thật.<br/><br/>Hoặc bấm <strong>▶ Chạy Forward Pass</strong> trên thanh tiêu đề để xem luồng dữ liệu chạy từ đáy lên đỉnh qua các nhánh <code>Q, K, V</code> và đường nối tắt <code>Residual</code>.</p>
+        </div>
+        
+            <div class="note-card">
+              <h3>Vì sao mô hình này là lựa chọn chuẩn?</h3>
+              <ul>
+                <li><strong>Gọn nhẹ (1,57M):</strong> Nhẹ hơn <code>ViT-Tiny</code> gốc <code>3,53×</code>, nhẹ hơn bản <code>6 Blocks</code> gần <code>600k</code> tham số.</li>
+                <li><strong>Đứng đầu Combined Acc và Macro F1:</strong> <code>99,24%</code> / <code>98,36%</code>, cao hơn cả <code>ViT-Tiny</code> Pretrained ImageNet (<code>99,01%</code> / <code>98,08%</code>); nhóm 13 biển dễ nhầm <code>97,59%</code> so với <code>94,49%</code>.</li>
+                <li><strong>Ngoài miền:</strong> <code>Supplemental 94,87%</code>, <code>vn_other 89,47%</code> (bằng 2 Blocks, bỏ CoordAtt và ViT Pretrained; hơn 6 Blocks <code>78,95%</code> và ViT Scratch <code>36,84%</code>).</li>
+                <li><strong>Lớp hiếm:</strong> <code>Tail F1 = 93,33%</code>, tăng <code>+9,33%</code> so với bản 20 epochs (<code>84,00%</code>).</li>
+              </ul>
+            </div>
+            
+      </aside>
+    </div>
+  </main>
+
+  <div class="sim-status-banner" id="sim-banner">
+    <span class="sim-dot"></span>
+    <span id="sim-banner-text">Đang chạy mô phỏng luồng dữ liệu...</span>
+  </div>
+
+  <script>
+    window.MODEL_DIAGRAM = {
+  "layers": [
+    {
+      "type": "endpoint",
+      "nodeId": "inputs",
+      "text": "Inputs: Ảnh Biển Báo [B, 3, 64, 64]"
+    },
+    {
+      "type": "node",
+      "nodeId": "stem"
+    },
+    {
+      "type": "node",
+      "nodeId": "tok1"
+    },
+    {
+      "type": "node",
+      "nodeId": "coord"
+    },
+    {
+      "type": "node",
+      "nodeId": "tok2"
+    },
+    {
+      "type": "pos",
+      "nodeId": "pos",
+      "label": "Positional Encoding [1, 256, 192]"
+    },
+    {
+      "type": "nx_encoder",
+      "nxLabel": "4×",
+      "encTag": "Encoder Stack (Encoder-Only)",
+      "blockIds": [
+        "mhsa",
+        "norm1",
+        "ffn",
+        "norm2"
+      ]
+    },
+    {
+      "type": "node",
+      "nodeId": "seq"
+    },
+    {
+      "type": "node",
+      "nodeId": "head"
+    },
+    {
+      "type": "endpoint",
+      "nodeId": "softmax",
+      "text": "Output Probabilities (52 Lớp Biển Báo VN)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "inputs",
+      "title": "Inputs [B, 3, 64, 64]",
+      "sub": "Adaptive CLAHE + Bicubic",
+      "css": "p-embed",
+      "className": "adaptive_clahe_bicubic",
+      "file": "ngochung/dataset.py",
+      "lines": "180-219",
+      "startLine": 180,
+      "params": "Tiền xử lý cố định",
+      "principle": "Phóng to Bicubic 4×4 về 64×64 và cân bằng sáng cục bộ CIELAB chỉ trên kênh L để giữ nguyên sắc độ Đỏ/Vàng/Xanh.",
+      "shapeTrace": [
+        "Raw RGB -> [64, 64, 3] -> Z-score Tensor [B, 3, 64, 64]"
+      ],
+      "impacts": [
+        "Giúp 44,8% ảnh gốc < 32 px và ảnh ngược sáng giữ rõ nét."
+      ],
+      "code": "def adaptive_clahe_bicubic(rgb: np.ndarray, img_size: int = 64) -> np.ndarray:\n    \"\"\"Resize crop to `img_size x img_size` via Bicubic interpolation and apply luminance-adaptive\n    CLAHE on L channel (CIELAB) preserving Red/Blue/Yellow traffic sign chromaticity.\n    \"\"\"\n    if HAS_CV2:\n        resized_rgb = _cv2.resize(rgb, (img_size, img_size), interpolation=_cv2.INTER_CUBIC)\n        lab = _cv2.cvtColor(resized_rgb, _cv2.COLOR_RGB2LAB)\n        l_chan, a_chan, b_chan = _cv2.split(lab)\n        mean_luma = float(l_chan.mean())\n        std_luma = float(l_chan.std())\n\n        if mean_luma < 60.0:\n            clip_lim, alpha = 2.5, 0.85\n        elif mean_luma < 110.0 or std_luma < 35.0:\n            clip_lim, alpha = 1.8, 0.55\n        else:\n            clip_lim, alpha = 1.2, 0.25\n\n        clahe = _cv2.createCLAHE(clipLimit=clip_lim, tileGridSize=(4, 4))\n        l_eq = clahe.apply(l_chan)\n        l_out = _cv2.addWeighted(l_eq, alpha, l_chan, 1.0 - alpha, 0.0)\n        return _cv2.cvtColor(_cv2.merge([l_out, a_chan, b_chan]), _cv2.COLOR_LAB2RGB)\n\n    pil_img = Image.fromarray(rgb).resize((img_size, img_size), resample=Image.Resampling.BICUBIC)\n    resized_rgb = np.asarray(pil_img, dtype=np.uint8)\n    l_f, a_f, b_f = _rgb_to_lab_numpy(resized_rgb)\n    l_u8 = np.clip(np.round(l_f), 0.0, 255.0).astype(np.uint8)\n    mean_luma = float(l_u8.mean())\n    std_luma = float(l_u8.std())\n\n    if mean_luma < 60.0:\n        clip_lim, alpha = 2.5, 0.85\n    elif mean_luma < 110.0 or std_luma < 35.0:\n        clip_lim, alpha = 1.8, 0.55\n    else:\n        clip_lim, alpha = 1.2, 0.25\n\n    l_eq = _clahe_channel_numpy(l_u8, clip_limit=clip_lim, grid=4).astype(np.float32)\n    l_out = alpha * l_eq + (1.0 - alpha) * l_f\n    return _lab_to_rgb_numpy(l_out, a_f, b_f)"
+    },
+    {
+      "id": "stem",
+      "title": "DetailPreservingStem",
+      "sub": "2× Conv 3×3 (s=1) + BN + GELU",
+      "css": "p-stem",
+      "className": "DetailPreservingStem",
+      "file": "ngochung/model.py",
+      "lines": "31-46",
+      "startLine": 31,
+      "params": "19.488 params",
+      "principle": "Giữ nguyên 64×64 qua 2 tầng tích chập stride=1 kèm phi tuyến GELU để tách sạch biên cạnh mảnh trước khi thu nhỏ.",
+      "shapeTrace": [
+        "[B, 3, 64, 64] -> [B, 32, 64, 64] -> [B, 64, 64, 64]"
+      ],
+      "impacts": [
+        "Bảo toàn chi tiết cho ảnh < 32 px (đạt ~99% Accuracy)."
+      ],
+      "code": "class DetailPreservingStem(nn.Module):\n    \"\"\"Two-layer stride-1 3x3 convolutional stem preserving full 64x64 detail for <32px signs.\"\"\"\n\n    def __init__(self, in_channels: int = 3, mid_channels: int = 32, out_channels: int = 64) -> None:\n        super().__init__()\n        self.block = nn.Sequential(\n            nn.Conv2d(in_channels, mid_channels, kernel_size=3, stride=1, padding=1, bias=False),\n            nn.BatchNorm2d(mid_channels),\n            nn.GELU(),\n            nn.Conv2d(mid_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False),\n            nn.BatchNorm2d(out_channels),\n            nn.GELU(),\n        )\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        return self.block(x)"
+    },
+    {
+      "id": "tok1",
+      "title": "ConvTokenizer Stage 1",
+      "sub": "Conv 3×3 (s=2) → 32×32×128",
+      "css": "p-tok",
+      "className": "ConvTokenizer.stage1",
+      "file": "ngochung/model.py",
+      "lines": "78-103",
+      "startLine": 78,
+      "params": "73.984 params (chưa tính CoordAtt)",
+      "principle": "Giảm kích thước không gian một nửa xuống 32×32 và mở rộng lên 128 kênh trước khối chú ý tọa độ.",
+      "shapeTrace": [
+        "[B, 64, 64, 64] -> [B, 128, 32, 32]"
+      ],
+      "impacts": [
+        "Thu gọn từ từ giúp tránh đứt nét biên so với PatchEmbed stride=16 của ViT gốc."
+      ],
+      "code": "class ConvTokenizer(nn.Module):\n    \"\"\"Two-stage convolutional tokenizer:\n    - Stage 1: Conv3x3(64 -> 128, s=2) -> 32x32 + CoordAtt (directional spatial encoding)\n    - Stage 2: Conv3x3(128 -> embed_dim, s=2) -> 16x16 (clean projection into token grid)\n    \"\"\"\n\n    def __init__(self, in_channels: int = 64, stage1_channels: int = 128, embed_dim: int = 192) -> None:\n        super().__init__()\n        self.stage1 = nn.Sequential(\n            nn.Conv2d(in_channels, stage1_channels, kernel_size=3, stride=2, padding=1, bias=False),\n            nn.BatchNorm2d(stage1_channels),\n            nn.GELU(),\n            CoordAtt(stage1_channels, reduction=8),\n        )\n        self.stage2 = nn.Sequential(\n            nn.Conv2d(stage1_channels, embed_dim, kernel_size=3, stride=2, padding=1, bias=False),\n            nn.BatchNorm2d(embed_dim),\n            nn.GELU(),\n        )\n\n    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, tuple[int, int]]:\n        x = self.stage1(x)\n        x = self.stage2(x)\n        b, c, h, w = x.shape\n        tokens = x.flatten(2).transpose(1, 2).contiguous()  # [B, H*W, C]\n        return tokens, (h, w)"
+    },
+    {
+      "id": "coord",
+      "title": "Coordinate Attention (r = 8)",
+      "sub": "Tách H×1 & 1×W định vị mũi tên",
+      "css": "p-attn",
+      "className": "CoordAtt",
+      "file": "ngochung/model.py",
+      "lines": "49-75",
+      "startLine": 49,
+      "params": "6.432 params (0,4% mô hình)",
+      "principle": "Chiếu theo 2 trục dọc H×1 và ngang 1×W thay vì ép 1×1 như SE-Block, giữ nguyên tọa độ trái/phải/trên/dưới cho mũi tên và chữ số.",
+      "shapeTrace": [
+        "[B, 128, 32, 32] -> pool_h & pool_w -> Conv1×1(128->16) -> Sigmoid * x -> [B, 128, 32, 32]"
+      ],
+      "impacts": [
+        "Có CoordAtt (60 epochs): Macro F1 98,36%, Confusable F1 97,59%, Tail F1 93,33%.",
+        "Nếu gỡ bỏ (Model 04): Macro F1 -0,70% (97,66%), Confusable F1 -1,46% (96,13%), Tail F1 -5,55% (87,78%)."
+      ],
+      "code": "class CoordAtt(nn.Module):\n    \"\"\"Coordinate Attention (Hou et al., CVPR 2021) decomposing spatial pooling along H and W axes.\"\"\"\n\n    def __init__(self, channels: int, reduction: int = 8) -> None:\n        super().__init__()\n        mid_channels = max(8, channels // reduction)\n        self.conv1 = nn.Conv2d(channels, mid_channels, kernel_size=1, stride=1, padding=0, bias=False)\n        self.bn1 = nn.BatchNorm2d(mid_channels)\n        self.act = nn.Hardswish()\n        self.conv_h = nn.Conv2d(mid_channels, channels, kernel_size=1, stride=1, padding=0, bias=True)\n        self.conv_w = nn.Conv2d(mid_channels, channels, kernel_size=1, stride=1, padding=0, bias=True)\n\n    def forward(self, x: torch.Tensor) -> torch.Tensor:\n        b, c, h, w = x.size()\n        # Directional pooling along horizontal (H x 1) and vertical (1 x W) axes\n        x_h = x.mean(dim=3, keepdim=True)                       # [B, C, H, 1]\n        x_w = x.mean(dim=2, keepdim=True).permute(0, 1, 3, 2)   # [B, C, W, 1]\n\n        y = torch.cat([x_h, x_w], dim=2)                        # [B, C, H+W, 1]\n        y = self.act(self.bn1(self.conv1(y)))\n\n        y_h, y_w = torch.split(y, [h, w], dim=2)\n        y_w = y_w.permute(0, 1, 3, 2)                           # [B, mid, 1, W]\n\n        attn_h = torch.sigmoid(self.conv_h(y_h))                # [B, C, H, 1]\n        attn_w = torch.sigmoid(self.conv_w(y_w))                # [B, C, 1, W]\n        return x * attn_h * attn_w"
+    },
+    {
+      "id": "tok2",
+      "title": "Tokenizer Stage 2 + Flatten",
+      "sub": "s=2 → 16×16 → [B, 256, 192]",
+      "css": "p-embed",
+      "className": "ConvTokenizer.stage2",
+      "file": "ngochung/model.py",
+      "lines": "78-103",
+      "startLine": 78,
+      "params": "221.568 params",
+      "principle": "Thu xuống lưới 16×16×192 rồi dùng flatten(2).transpose(1,2) trải thành 256 tokens chiều D=192 (tương đương Input Embedding của paper Transformer).",
+      "shapeTrace": [
+        "[B, 128, 32, 32] -> [B, 192, 16, 16] -> [B, 256, 192]"
+      ],
+      "impacts": [
+        "Biến ảnh 2D thành chuỗi 256 tokens chuẩn đầu vào Transformer Encoder."
+      ],
+      "code": "class ConvTokenizer(nn.Module):\n    \"\"\"Two-stage convolutional tokenizer:\n    - Stage 1: Conv3x3(64 -> 128, s=2) -> 32x32 + CoordAtt (directional spatial encoding)\n    - Stage 2: Conv3x3(128 -> embed_dim, s=2) -> 16x16 (clean projection into token grid)\n    \"\"\"\n\n    def __init__(self, in_channels: int = 64, stage1_channels: int = 128, embed_dim: int = 192) -> None:\n        super().__init__()\n        self.stage1 = nn.Sequential(\n            nn.Conv2d(in_channels, stage1_channels, kernel_size=3, stride=2, padding=1, bias=False),\n            nn.BatchNorm2d(stage1_channels),\n            nn.GELU(),\n            CoordAtt(stage1_channels, reduction=8),\n        )\n        self.stage2 = nn.Sequential(\n            nn.Conv2d(stage1_channels, embed_dim, kernel_size=3, stride=2, padding=1, bias=False),\n            nn.BatchNorm2d(embed_dim),\n            nn.GELU(),\n        )\n\n    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, tuple[int, int]]:\n        x = self.stage1(x)\n        x = self.stage2(x)\n        b, c, h, w = x.shape\n        tokens = x.flatten(2).transpose(1, 2).contiguous()  # [B, H*W, C]\n        return tokens, (h, w)"
+    },
+    {
+      "id": "pos",
+      "title": "Positional Encoding (⊕)",
+      "sub": "2D Learnable [1, 256, 192]",
+      "css": "p-embed",
+      "className": "SignCCTCoord.pos_embed",
+      "file": "ngochung/model.py",
+      "lines": "249, 305",
+      "startLine": 249,
+      "params": "49.152 params",
+      "principle": "Cộng thẻ tọa độ 2D học được vào 256 tokens để Transformer phân biệt vị trí trên/dưới/trái/phải.",
+      "shapeTrace": [
+        "tokens [B, 256, 192] + pos_embed [1, 256, 192] -> [B, 256, 192]"
+      ],
+      "impacts": [
+        "Khắc phục tính bất biến hoán vị của Self-Attention."
+      ],
+      "code": "        self.stem = DetailPreservingStem(in_channels=3, mid_channels=32, out_channels=64)\n        self.tokenizer = ConvTokenizer(in_channels=64, stage1_channels=128, embed_dim=embed_dim)\n        self.pos_embed = nn.Parameter(torch.zeros(1, self.num_tokens, embed_dim))\n        self.pos_drop = nn.Dropout(dropout)\n\n        dpr = [x.item() for x in torch.linspace(0, drop_path, num_layers)]\n        self.blocks = nn.ModuleList(\n            [\n                TransformerEncoderBlock(\n                    embed_dim=embed_dim,\n                    num_heads=num_heads,\n                    mlp_ratio=mlp_ratio,\n                    dropout=dropout,\n                    drop_path=dpr[i],\n                )\n                for i in range(num_layers)\n            ]\n        )\n        self.norm = nn.LayerNorm(embed_dim)\n        self.seq_pool = SequencePooling(embed_dim=embed_dim)\n        self.feat_drop = nn.Dropout(dropout)\n        self.classifier = CosineClassifier(embed_dim=embed_dim, num_classes=num_classes, init_tau=init_tau)"
+    },
+    {
+      "id": "mhsa",
+      "title": "Multi-Head Attention",
+      "sub": "6 Heads (Q, K, V) • Chú ý toàn cục",
+      "css": "p-attn",
+      "className": "MultiHeadSelfAttention",
+      "file": "ngochung/model.py",
+      "lines": "106-142",
+      "startLine": 106,
+      "params": "148.224 params / block",
+      "principle": "Chiếu X qua Wq, Wk, Wv thành 6 heads × 32 chiều, tính Softmax(Q·Kᵀ/√32)·V kết nối toàn bộ 256 mảnh ghép 1-1.",
+      "shapeTrace": [
+        "[B, 256, 192] -> Q,K,V [B, 6, 256, 32] -> [B, 256, 192]"
+      ],
+      "impacts": [
+        "Ở 60 epochs, 4 Blocks đứng đầu về Combined Acc 99,24% và Macro F1 98,36%, đạt 94,87% Supplemental, 89,47% vn_other, Confusable F1 97,59% và Tail F1 93,33%."
+      ],
+      "code": "class MultiHeadSelfAttention(nn.Module):\n    \"\"\"Multi-Head Self-Attention built from scratch using explicit linear projections.\"\"\"\n\n    def __init__(self, embed_dim: int = 192, num_heads: int = 6, attn_drop: float = 0.0, proj_drop: float = 0.1) -> None:\n        super().__init__()\n        if embed_dim % num_heads != 0:\n            raise ValueError(f\"embed_dim ({embed_dim}) must be divisible by num_heads ({num_heads})\")\n        self.embed_dim = embed_dim\n        self.num_heads = num_heads\n        self.head_dim = embed_dim // num_heads\n        self.scale = self.head_dim ** -0.5\n\n        self.qkv = nn.Linear(embed_dim, embed_dim * 3, bias=True)\n        self.attn_drop_p = float(attn_drop)\n        self.attn_drop = nn.Dropout(attn_drop)\n        self.proj = nn.Linear(embed_dim, embed_dim, bias=True)\n        self.proj_drop = nn.Dropout(proj_drop)\n\n    def forward(self, x: torch.Tensor, return_attn: bool = False) -> tuple[torch.Tensor, torch.Tensor | None]:\n        b, n, c = x.shape\n        qkv = self.qkv(x).reshape(b, n, 3, self.num_heads, self.head_dim).permute(2, 0, 3, 1, 4)\n        q, k, v = qkv.unbind(0)  # each [B, heads, N, head_dim]\n\n        if return_attn:\n            attn = (q * self.scale) @ k.transpose(-2, -1)\n            attn = attn.softmax(dim=-1)\n            attn_dropped = self.attn_drop(attn)\n            out = attn_dropped @ v\n        else:\n            out = F.scaled_dot_product_attention(\n                q, k, v, dropout_p=self.attn_drop_p if self.training else 0.0\n            )\n            attn = None\n\n        out = out.transpose(1, 2).reshape(b, n, c)\n        out = self.proj_drop(self.proj(out))\n        return out, attn"
+    },
+    {
+      "id": "norm1",
+      "title": "Add & Norm (Skip 1)",
+      "sub": "x + DropPath(MHSA(LN1(x)))",
+      "css": "p-norm",
+      "className": "TransformerEncoderBlock.forward",
+      "file": "ngochung/model.py",
+      "lines": "145-178",
+      "startLine": 145,
+      "params": "384 params / block",
+      "principle": "Cộng nhánh đường tắt (Residual Skip) bảo toàn thông tin gốc kết hợp LayerNorm chuẩn hóa ổn định gradient.",
+      "shapeTrace": [
+        "[B, 256, 192] ⊕ DropPath(MHSA) -> [B, 256, 192]"
+      ],
+      "impacts": [
+        "Cho phép train 100% from scratch không cần pre-train."
+      ],
+      "code": "class TransformerEncoderBlock(nn.Module):\n    \"\"\"Pre-LayerNorm Transformer Encoder Block with MHSA, DropPath, and GELU FFN.\"\"\"\n\n    def __init__(\n        self,\n        embed_dim: int = 192,\n        num_heads: int = 6,\n        mlp_ratio: float = 2.0,\n        dropout: float = 0.1,\n        drop_path: float = 0.0,\n    ) -> None:\n        super().__init__()\n        hidden_dim = int(embed_dim * mlp_ratio)\n        self.norm1 = nn.LayerNorm(embed_dim)\n        self.attn = MultiHeadSelfAttention(\n            embed_dim=embed_dim, num_heads=num_heads, attn_drop=dropout * 0.5, proj_drop=dropout\n        )\n        self.drop_path1 = DropPath(drop_path)\n\n        self.norm2 = nn.LayerNorm(embed_dim)\n        self.ffn = nn.Sequential(\n            nn.Linear(embed_dim, hidden_dim),\n            nn.GELU(),\n            nn.Dropout(dropout),\n            nn.Linear(hidden_dim, embed_dim),\n            nn.Dropout(dropout),\n        )\n        self.drop_path2 = DropPath(drop_path)\n\n    def forward(self, x: torch.Tensor, return_attn: bool = False) -> tuple[torch.Tensor, torch.Tensor | None]:\n        attn_out, attn_map = self.attn(self.norm1(x), return_attn=return_attn)\n        x = x + self.drop_path1(attn_out)\n        x = x + self.drop_path2(self.ffn(self.norm2(x)))\n        return x, attn_map"
+    },
+    {
+      "id": "ffn",
+      "title": "Feed Forward (MLP)",
+      "sub": "192 → 384 (GELU) → 192",
+      "css": "p-ffn",
+      "className": "TransformerEncoderBlock.ffn",
+      "file": "ngochung/model.py",
+      "lines": "165-171",
+      "startLine": 165,
+      "params": "148.032 params / block",
+      "principle": "Xử lý phi tuyến độc lập từng token với tỷ lệ mở rộng mlp_ratio=2.0 (384 chiều ẩn).",
+      "shapeTrace": [
+        "[B, 256, 192] -> [B, 256, 384] -> GELU -> [B, 256, 192]"
+      ],
+      "impacts": [
+        "Ở 60 epochs, 4 Blocks đứng đầu về Combined Acc 99,24% và Macro F1 98,36%, đạt 94,87% Supplemental, 89,47% vn_other, Confusable F1 97,59% và Tail F1 93,33%."
+      ],
+      "code": "class TransformerEncoderBlock(nn.Module):\n    \"\"\"Pre-LayerNorm Transformer Encoder Block with MHSA, DropPath, and GELU FFN.\"\"\"\n\n    def __init__(\n        self,\n        embed_dim: int = 192,\n        num_heads: int = 6,\n        mlp_ratio: float = 2.0,\n        dropout: float = 0.1,\n        drop_path: float = 0.0,\n    ) -> None:\n        super().__init__()\n        hidden_dim = int(embed_dim * mlp_ratio)\n        self.norm1 = nn.LayerNorm(embed_dim)\n        self.attn = MultiHeadSelfAttention(\n            embed_dim=embed_dim, num_heads=num_heads, attn_drop=dropout * 0.5, proj_drop=dropout\n        )\n        self.drop_path1 = DropPath(drop_path)\n\n        self.norm2 = nn.LayerNorm(embed_dim)\n        self.ffn = nn.Sequential(\n            nn.Linear(embed_dim, hidden_dim),\n            nn.GELU(),\n            nn.Dropout(dropout),\n            nn.Linear(hidden_dim, embed_dim),\n            nn.Dropout(dropout),\n        )\n        self.drop_path2 = DropPath(drop_path)\n\n    def forward(self, x: torch.Tensor, return_attn: bool = False) -> tuple[torch.Tensor, torch.Tensor | None]:\n        attn_out, attn_map = self.attn(self.norm1(x), return_attn=return_attn)\n        x = x + self.drop_path1(attn_out)\n        x = x + self.drop_path2(self.ffn(self.norm2(x)))\n        return x, attn_map"
+    },
+    {
+      "id": "norm2",
+      "title": "Add & Norm (Skip 2)",
+      "sub": "x + DropPath(FFN(LN2(x)))",
+      "css": "p-norm",
+      "className": "TransformerEncoderBlock.forward",
+      "file": "ngochung/model.py",
+      "lines": "176-178",
+      "startLine": 176,
+      "params": "384 params / block (+ final LN)",
+      "principle": "Khép lại 1 tầng Encoder Block bằng kết nối dư thứ hai, lặp lại 4× lần nối tiếp.",
+      "shapeTrace": [
+        "[B, 256, 192] ⊕ DropPath(FFN) -> [B, 256, 192]"
+      ],
+      "impacts": [
+        "Ở 60 epochs, 4 Blocks đứng đầu về Combined Acc 99,24% và Macro F1 98,36%, đạt 94,87% Supplemental, 89,47% vn_other, Confusable F1 97,59% và Tail F1 93,33%."
+      ],
+      "code": "class TransformerEncoderBlock(nn.Module):\n    \"\"\"Pre-LayerNorm Transformer Encoder Block with MHSA, DropPath, and GELU FFN.\"\"\"\n\n    def __init__(\n        self,\n        embed_dim: int = 192,\n        num_heads: int = 6,\n        mlp_ratio: float = 2.0,\n        dropout: float = 0.1,\n        drop_path: float = 0.0,\n    ) -> None:\n        super().__init__()\n        hidden_dim = int(embed_dim * mlp_ratio)\n        self.norm1 = nn.LayerNorm(embed_dim)\n        self.attn = MultiHeadSelfAttention(\n            embed_dim=embed_dim, num_heads=num_heads, attn_drop=dropout * 0.5, proj_drop=dropout\n        )\n        self.drop_path1 = DropPath(drop_path)\n\n        self.norm2 = nn.LayerNorm(embed_dim)\n        self.ffn = nn.Sequential(\n            nn.Linear(embed_dim, hidden_dim),\n            nn.GELU(),\n            nn.Dropout(dropout),\n            nn.Linear(hidden_dim, embed_dim),\n            nn.Dropout(dropout),\n        )\n        self.drop_path2 = DropPath(drop_path)\n\n    def forward(self, x: torch.Tensor, return_attn: bool = False) -> tuple[torch.Tensor, torch.Tensor | None]:\n        attn_out, attn_map = self.attn(self.norm1(x), return_attn=return_attn)\n        x = x + self.drop_path1(attn_out)\n        x = x + self.drop_path2(self.ffn(self.norm2(x)))\n        return x, attn_map"
+    },
+    {
+      "id": "seq",
+      "title": "SequencePooling",
+      "sub": "Softmax % trên 256 tokens → [B, 192]",
+      "css": "p-pool",
+      "className": "SequencePooling",
+      "file": "ngochung/model.py",
+      "lines": "181-192",
+      "startLine": 181,
+      "params": "577 params (gồm LayerNorm)",
+      "principle": "Học trọng số động qua Softmax để dồn tỷ trọng vào ruột biển báo và loại rác nền 4 góc.",
+      "shapeTrace": [
+        "[B, 256, 192] -> weights [B, 256, 1] · x -> [B, 192]"
+      ],
+      "impacts": [
+        "Thay thế nhu cầu dùng [CLS] token hoặc GAP chia đều."
+      ],
+      "code": "class SequencePooling(nn.Module):\n    \"\"\"Attention-weighted Sequence Pooling (Hassani et al., 2021) over token grid.\"\"\"\n\n    def __init__(self, embed_dim: int = 192) -> None:\n        super().__init__()\n        self.attn_pool = nn.Linear(embed_dim, 1)\n\n    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:\n        # x: [B, N, D]\n        weights = F.softmax(self.attn_pool(x), dim=1)               # [B, N, 1]\n        pooled = torch.matmul(weights.transpose(1, 2), x).squeeze(1)  # [B, D]\n        return pooled, weights.squeeze(-1)"
+    },
+    {
+      "id": "head",
+      "title": "CosineClassifier (Linear L2)",
+      "sub": "L2-Norm(f)·L2-Norm(W)ᵀ × τ",
+      "css": "p-linear",
+      "className": "CosineClassifier",
+      "file": "ngochung/model.py",
+      "lines": "195-220",
+      "startLine": 195,
+      "params": "9.985 params",
+      "principle": "Chuẩn hóa độ dài Py-ta-go bằng 1 cho cả đặc trưng và 52 vector mẫu, nhân vô hướng ra cosθ × τ.",
+      "shapeTrace": [
+        "[B, 192] × [192, 52] -> logits [B, 52] & max_cos [B]"
+      ],
+      "impacts": [
+        "Công bằng cho lớp hiếm 246,5× & hỗ trợ lọc nền max_cos < 0.45."
+      ],
+      "code": "class CosineClassifier(nn.Module):\n    \"\"\"L2-normalized Cosine Classifier with learnable scale tau (initialized to 16.0).\n\n    Returns both scaled `logits` [B, num_classes] and `max_cosine_sim` [B] for Open-Set\n    background rejection in Two-Stage Detection.\n    \"\"\"\n\n    def __init__(self, embed_dim: int = 192, num_classes: int = 52, init_tau: float = 16.0) -> None:\n        super().__init__()\n        self.embed_dim = embed_dim\n        self.num_classes = num_classes\n        self.weight = nn.Parameter(torch.empty(num_classes, embed_dim))\n        self.log_tau = nn.Parameter(torch.tensor(math.log(float(init_tau)), dtype=torch.float32))\n        nn.init.kaiming_normal_(self.weight, nonlinearity=\"linear\")\n\n    @property\n    def tau(self) -> torch.Tensor:\n        return self.log_tau.exp().clamp(min=1.0, max=64.0)\n\n    def forward(self, x: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:\n        f_norm = F.normalize(x.float(), p=2, dim=-1)\n        w_norm = F.normalize(self.weight.float(), p=2, dim=-1)\n        cosine_sim = F.linear(f_norm, w_norm)                       # [B, num_classes]\n        max_cosine_sim = cosine_sim.max(dim=-1).values              # [B]\n        logits = (self.tau.float() * cosine_sim).to(dtype=x.dtype)  # [B, num_classes]\n        return logits, max_cosine_sim"
+    },
+    {
+      "id": "softmax",
+      "title": "Softmax Probabilities (52 Lớp)",
+      "sub": "LogitAdj Loss (Train) / Dự đoán (Test)",
+      "css": "p-softmax",
+      "className": "SignCCTCoord output",
+      "file": "ngochung/losses.py",
+      "lines": "10-58",
+      "startLine": 10,
+      "params": "Output Head",
+      "principle": "Chuyển logits [B, 52] sang xác suất 52 lớp; khi train dùng LogitAdjustedSmoothLoss để mở rộng biên cho lớp ít mẫu.",
+      "shapeTrace": [
+        "logits [B, 52] -> probs [B, 52]"
+      ],
+      "impacts": [
+        "Cho kết quả cuối cùng trên 1.721 ảnh test."
+      ],
+      "code": "class SignCCTCoord(nn.Module):\n    \"\"\"Full SignCCT-Coord architecture for 52-class Traffic Sign Recognition.\"\"\"\n\n    def __init__(\n        self,\n        img_size: int = 64,\n        num_classes: int = 52,\n        embed_dim: int = 192,\n        num_heads: int = 6,\n        num_layers: int = 4,\n        mlp_ratio: float = 2.0,\n        dropout: float = 0.1,\n        drop_path: float = 0.1,\n        init_tau: float = 16.0,\n    ) -> None:\n        super().__init__()\n        if img_size % 4 != 0:\n            raise ValueError(f\"img_size ({img_size}) must be divisible by 4\")\n        self.img_size = img_size\n        self.num_classes = num_classes\n        self.embed_dim = embed_dim\n        grid_size = img_size // 4\n        self.num_tokens = grid_size * grid_size\n\n        self.stem = DetailPreservingStem(in_channels=3, mid_channels=32, out_channels=64)\n        self.tokenizer = ConvTokenizer(in_channels=64, stage1_channels=128, embed_dim=embed_dim)\n        self.pos_embed = nn.Parameter(torch.zeros(1, self.num_tokens, embed_dim))\n        self.pos_drop = nn.Dropout(dropout)\n\n        dpr = [x.item() for x in torch.linspace(0, drop_path, num_layers)]\n        self.blocks = nn.ModuleList(\n            [\n                TransformerEncoderBlock(\n                    embed_dim=embed_dim,\n                    num_heads=num_heads,\n                    mlp_ratio=mlp_ratio,\n                    dropout=dropout,\n                    drop_path=dpr[i],\n                )\n                for i in range(num_layers)\n            ]\n        )\n        self.norm = nn.LayerNorm(embed_dim)\n        self.seq_pool = SequencePooling(embed_dim=embed_dim)\n        self.feat_drop = nn.Dropout(dropout)\n        self.classifier = CosineClassifier(embed_dim=embed_dim, num_classes=num_classes, init_tau=init_tau)\n\n        self._init_weights()\n\n    def _init_weights(self) -> None:\n        nn.init.trunc_normal_(self.pos_embed, std=0.02)\n        for name, m in self.named_modules():\n            if isinstance(m, nn.Conv2d):\n                nn.init.kaiming_normal_(m.weight, mode=\"fan_out\", nonlinearity=\"relu\")\n                if m.bias is not None:\n                    nn.init.zeros_(m.bias)\n            elif isinstance(m, (nn.BatchNorm2d, nn.LayerNorm)):\n                if m.weight is not None:\n                    nn.init.ones_(m.weight)\n                if m.bias is not None:\n                    nn.init.zeros_(m.bias)\n            elif isinstance(m, nn.Linear):\n                nn.init.trunc_normal_(m.weight, std=0.02)\n                if m.bias is not None:\n                    nn.init.zeros_(m.bias)\n        # Re-initialize normalized prototype matrix after generic loop\n        nn.init.kaiming_normal_(self.classifier.weight, nonlinearity=\"linear\")\n\n    def forward_features(\n        self, x: torch.Tensor, return_maps: bool = False\n    ) -> tuple[torch.Tensor, dict[str, torch.Tensor] | None]:\n        x = self.stem(x)\n        tokens, (gh, gw) = self.tokenizer(x)\n        if tokens.size(1) != self.pos_embed.size(1):\n            # Support arbitrary resolution inference via bicubic 2D pos_embed interpolation\n            orig_g = int(math.isqrt(self.pos_embed.size(1)))\n            pe = self.pos_embed.transpose(1, 2).reshape(1, self.embed_dim, orig_g, orig_g)\n            pe = F.interpolate(pe, size=(gh, gw), mode=\"bicubic\", align_corners=False)\n            pe = pe.flatten(2).transpose(1, 2)\n        else:\n            pe = self.pos_embed\n\n        tokens = self.pos_drop(tokens + pe)\n        last_attn = None\n        for idx, blk in enumerate(self.blocks):\n            need_attn = return_maps and (idx == len(self.blocks) - 1)\n            tokens, attn_map = blk(tokens, return_attn=need_attn)\n            if need_attn:\n                last_attn = attn_map\n\n        tokens = self.norm(tokens)\n        pooled, pool_weights = self.seq_pool(tokens)\n        pooled = self.feat_drop(pooled)\n\n        maps = None\n        if return_maps:\n            maps = {\n                \"pool_weights\": pool_weights.reshape(-1, gh, gw),\n                \"last_mhsa\": last_attn,\n            }\n        return pooled, maps\n\n    def forward(\n        self,\n        x: torch.Tensor,\n        return_sim: bool = False,\n        return_maps: bool = False,\n    ) -> torch.Tensor | tuple[torch.Tensor, ...]:\n        pooled, maps = self.forward_features(x, return_maps=return_maps)\n        logits, max_cosine_sim = self.classifier(pooled)\n        if return_maps:\n            return logits, max_cosine_sim, maps\n        if return_sim:\n            return logits, max_cosine_sim\n        return logits"
+    }
+  ],
+  "edges": [
+    {
+      "from": "inputs",
+      "to": "stem",
+      "style": "bt"
+    },
+    {
+      "from": "stem",
+      "to": "tok1",
+      "style": "bt"
+    },
+    {
+      "from": "tok1",
+      "to": "coord",
+      "style": "bt"
+    },
+    {
+      "from": "coord",
+      "to": "tok2",
+      "style": "bt"
+    },
+    {
+      "from": "tok2",
+      "to": "pos",
+      "style": "bt"
+    },
+    {
+      "from": "pos",
+      "to": "mhsa",
+      "style": "qkv-fan"
+    },
+    {
+      "from": "mhsa",
+      "to": "norm1",
+      "style": "bt"
+    },
+    {
+      "from": "pos",
+      "to": "norm1",
+      "style": "skip-left",
+      "offset": 36
+    },
+    {
+      "from": "norm1",
+      "to": "ffn",
+      "style": "bt"
+    },
+    {
+      "from": "ffn",
+      "to": "norm2",
+      "style": "bt"
+    },
+    {
+      "from": "norm1",
+      "to": "norm2",
+      "style": "skip-right",
+      "offset": 36
+    },
+    {
+      "from": "norm2",
+      "to": "seq",
+      "style": "bt"
+    },
+    {
+      "from": "seq",
+      "to": "head",
+      "style": "bt"
+    },
+    {
+      "from": "head",
+      "to": "softmax",
+      "style": "bt"
+    }
+  ],
+  "simSequence": [
+    {
+      "nodeIds": [
+        "inputs",
+        "stem"
+      ],
+      "message": "Đáy -> Lên: Ảnh [B,3,64,64] qua DetailPreservingStem giữ nguyên 64×64×64."
+    },
+    {
+      "nodeIds": [
+        "tok1",
+        "coord",
+        "tok2"
+      ],
+      "message": "Tokenizer Stage 1 (32×32) -> CoordAtt -> Stage 2 trải thành [B, 256, 192]."
+    },
+    {
+      "nodeIds": [
+        "pos",
+        "mhsa",
+        "norm1"
+      ],
+      "message": "Cộng Positional Encoding ⊕ -> Tách nhánh Q, K, V qua MHSA + Skip 1 vào Add & Norm."
+    },
+    {
+      "nodeIds": [
+        "ffn",
+        "norm2"
+      ],
+      "message": "Qua Feed Forward (192→384→192) + Skip 2, lặp tuần tự 4× lần."
+    },
+    {
+      "nodeIds": [
+        "seq",
+        "head",
+        "softmax"
+      ],
+      "message": "Đỉnh: SequencePooling [B,192] -> CosineClassifier -> Xác suất 52 lớp!"
+    }
+  ]
+};
+  </script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
