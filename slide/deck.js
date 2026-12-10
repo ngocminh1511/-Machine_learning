@@ -1,82 +1,75 @@
 (() => {
-  const slides = [...document.querySelectorAll('[data-slide]')];
-  const viewer = document.getElementById('viewer');
   const stage = document.getElementById('stage');
-  const prev = document.getElementById('prev');
-  const next = document.getElementById('next');
-  const position = document.getElementById('position');
-  const notes = document.getElementById('notes');
-  const panel = document.getElementById('note-panel');
-  const full = document.getElementById('full');
-  let index = 0;
+  const slides = [...document.querySelectorAll('.slide')];
+  const prog = document.getElementById('progress');
+  const counter = document.getElementById('counter');
+  const notesBox = document.getElementById('notes');
+  const notesText = document.getElementById('notes-text');
+  const notesTitle = document.getElementById('notes-title');
+  const lb = document.getElementById('lightbox');
+  const ALL = /[?&]all/.test(location.search);   // ?all: chế độ in PDF, không bật ghi chú
+  const NOTES_KEY = 'dut-deck-notes';
+  let cur = 0;
 
-  function resize() {
-    stage.style.setProperty('--scale', Math.min(viewer.clientWidth / 1440, viewer.clientHeight / 810));
+  // đánh số trang ở chân slide
+  slides.forEach((s, i) => s.querySelectorAll('.pg').forEach(p => p.textContent = String(i + 1).padStart(2, '0')));
+
+  if (!ALL && localStorage.getItem(NOTES_KEY) === '1') document.body.classList.add('notes-on');
+
+  function fit() {
+    const np = document.body.classList.contains('notes-on') ? notesBox.offsetWidth : 0;
+    const s = Math.min((innerWidth - np) / 1600, innerHeight / 900);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
+  addEventListener('resize', fit); fit();
 
   function show(i) {
-    index = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach((slide, number) => {
-      const active = number === index;
-      slide.classList.toggle('active', active);
-      slide.inert = !active;
-    });
-    prev.disabled = index === 0;
-    next.disabled = index === slides.length - 1;
-    position.textContent = `${index + 1} / ${slides.length}`;
-    document.getElementById('note-text').textContent =
-      slides[index].querySelector('.speaker-note').content.textContent;
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    cur = i;
+    prog.style.width = `calc((100vw - var(--np)) * ${(i + 1) / slides.length})`;
+    counter.textContent = `${i + 1} / ${slides.length}`;
+    const n = slides[i].querySelector('.notes');
+    notesText.innerHTML = n ? n.innerHTML : '';
+    notesTitle.textContent = `${i + 1}. ` + (slides[i].dataset.title || slides[i].querySelector('h1,h2')?.textContent || '');
+    notesBox.scrollTop = 0;
+    history.replaceState(null, '', '#' + (i + 1));
   }
 
-  function fromHash() {
-    const target = slides.findIndex(slide => `#${slide.id}` === location.hash);
-    show(target < 0 ? 0 : target);
-  }
-
-  function go(i) {
-    if (i < 0 || i >= slides.length || index === i) return;
-    location.hash = slides[i].id;
-  }
-
+  const next = () => show(cur + 1);
+  const prev = () => show(cur - 1);
   function toggleNotes() {
-    panel.hidden = !panel.hidden;
-    notes.setAttribute('aria-expanded', String(!panel.hidden));
+    const on = document.body.classList.toggle('notes-on');
+    localStorage.setItem(NOTES_KEY, on ? '1' : '0');
+    setTimeout(fit, 320);
   }
 
-  async function toggleFull() {
-    try {
-      if (document.fullscreenElement) await document.exitFullscreen();
-      else await document.documentElement.requestFullscreen();
-    } catch {
-      full.title = 'Trình duyệt không cho bật toàn màn hình trực tiếp.';
-    }
-  }
+  addEventListener('keydown', e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (lb.classList.contains('show')) { if (['Escape', ' ', 'Enter'].includes(e.key)) lb.classList.remove('show'); return; }
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1);
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {}); }
+    else if (e.key === 'n' || e.key === 'N') toggleNotes();
+  });
 
-  document.documentElement.classList.add('js');
-  prev.addEventListener('click', () => go(index - 1));
-  next.addEventListener('click', () => go(index + 1));
-  notes.addEventListener('click', toggleNotes);
-  full.addEventListener('click', toggleFull);
-  window.addEventListener('hashchange', fromHash);
-  window.addEventListener('resize', resize);
-  document.addEventListener('fullscreenchange', () => {
-    full.textContent = document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình';
-    resize();
+  document.addEventListener('click', e => {
+    if (e.target.matches('.fig img')) { lb.querySelector('img').src = e.target.src; lb.classList.add('show'); return; }
+    if (e.target.closest('#lightbox')) { lb.classList.remove('show'); return; }
+    if (e.target.closest('#notes')) return;
+    const a = e.target.closest('a[href^="#"]');
+    if (a) { e.preventDefault(); const k = slides.findIndex(s => s.id === a.getAttribute('href').slice(1)); if (k >= 0) show(k); return; }
+    if (e.target.closest('a')) return;
+    (e.clientX < innerWidth * 0.25 ? prev : next)();
   });
-  document.addEventListener('keydown', event => {
-    if (event.altKey || event.ctrlKey || event.metaKey || (event.target instanceof Element && event.target.matches('input, textarea, select'))) return;
-    if (event.key === ' ' && event.target instanceof Element && event.target.closest('button, a')) return;
-    const commands = {
-      ArrowRight: () => go(index + 1), PageDown: () => go(index + 1), ' ': () => go(index + 1),
-      ArrowLeft: () => go(index - 1), PageUp: () => go(index - 1),
-      Home: () => go(0), End: () => go(slides.length - 1),
-      n: toggleNotes, f: toggleFull,
-    };
-    if (commands[event.key]) {
-      event.preventDefault();
-      commands[event.key]();
-    }
-  });
-  resize();
-  fromHash();
+
+  let tx = null;
+  addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });
+
+  setTimeout(() => document.getElementById('hint').style.opacity = 0, 6000);
+  const start = parseInt(location.hash.slice(1)) - 1;
+  show(isNaN(start) ? 0 : start);
 })();

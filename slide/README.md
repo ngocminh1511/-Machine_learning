@@ -1,17 +1,42 @@
-# Kế hoạch thuyết trình
+# Slide thuyết trình
 
-Mở `index.html` bằng trình duyệt. Tất cả hình minh họa cần thiết nằm trong `assets/`, nên có thể trình bày ngoại tuyến. Bộ chính gồm 18 slide, ba slide cuối dành cho hỏi đáp. Mục tiêu thời lượng khoảng **14–16 phút**.
+Mở `index.html` bằng trình duyệt (Chrome hoặc Edge). Bộ slide theo template DUT (`Template-DUT-Total - Copy.pptx`), mọi hình nằm trong `assets/` nên chạy được khi không có mạng.
 
-| Slide | Phần trình bày | Gợi ý người trình bày | Thời lượng |
+- Đề tài: Phân loại biển báo giao thông Việt Nam bằng học sâu
+- GVHD: PGS.TS. Phạm Công Thắng
+- 32 slide, thời lượng mục tiêu khoảng **18–20 phút**, sau đó hỏi đáp
+
+## Khung trình bày
+
+| Slide | Phần | Người trình bày | Thời lượng |
 |---|---|---|---:|
-| 1–4 | Giới thiệu, bài toán và phân công | Nguyễn Thị Huyền Trang | 2 phút |
-| 5–8 | Cào ảnh, crop, phân bố và chia tập | Nguyễn Thị Huyền Trang | 4 phút |
-| 9–10 | Kiến trúc và thiết lập huấn luyện | Thành viên M1 | 2 phút |
-| 11–13 | Kết quả gộp, theo tập và theo lỗi | Phạm Ngọc Hưng | 3 phút |
-| 14–18 | Ablation, chọn mô hình, demo và kết luận | Thành viên M3 | 4 phút |
-| 19–21 | Tài liệu, kiểm thử và đường cong huấn luyện | Cả nhóm | Khi hỏi đáp |
+| 1–2 | Trang bìa, nội dung | Nguyễn Thị Huyền Trang | 1 phút |
+| 3–8 | Phần 1 · Bài toán và dữ liệu: bài toán, thu thập, crop, khảo sát, chia tập | Nguyễn Thị Huyền Trang | 4 phút |
+| 9–18 | Phần 2 · Mô hình 1 STN-SE-ResNet: ý tưởng, kiến trúc, STN, SE-ResBlock, huấn luyện, kết quả, ablation, phân tích STN, Grad-CAM | Đoàn Ngọc Minh | 6 phút |
+| 19–23 | Phần 3 · Mô hình 2 SignCCT-Coord: kiến trúc, huấn luyện, kết quả, lớp dễ nhầm | Phạm Ngọc Hưng | 4 phút |
+| 24–30 | Phần 4 · So sánh và kết luận: thiết lập, kết quả, lỗi, lựa chọn mô hình, demo, kết luận | Phạm Ngọc Hưng | 4 phút |
+| 31–32 | Cảm ơn, tài liệu tham khảo | Cả nhóm | Hỏi đáp |
 
-- Dùng **← / →** hoặc **Page Up / Page Down** để chuyển slide, **F** để bật toàn màn hình và **N** để xem ghi chú. Tắt ghi chú trước khi chiếu cho người xem.
-- Sửa chữ và ghi chú trong `index.html`. Ghi chú mỗi trang nằm trong phần tử `template.speaker-note`. CSS trong `deck.css` dùng bố cục ngang 16:9 theo màu xanh đậm, xanh ngọc, nền trắng và họa tiết lưới của mẫu PDF.
-- Điều chỉnh tên hai thành viên còn thiếu ở slide 4. Ma trận kiểm thử trong phụ lục ghi rõ ca nào chưa chạy. Hình top-3 là output đã lưu của M1, dùng được khi chưa có checkpoint local để demo trực tiếp.
-- Có thể in từ trình duyệt để lưu PDF. Chọn bật hình nền khi in.
+Mô hình 3 (Đặng Nguyễn Hữu Huy) không có trong bộ slide vì bạn Huy không tham gia buổi trình bày.
+
+## Điều khiển
+
+| Phím | Tác dụng |
+|---|---|
+| → / Space / bấm chuột | Sang slide sau |
+| ← | Lùi lại |
+| F | Toàn màn hình |
+| N | Ẩn/hiện khung ghi chú người nói bên phải (tắt trước khi chiếu cho người xem) |
+| Bấm vào ảnh | Phóng to ảnh |
+
+- Mỗi slide có ghi chú người nói gồm **Cần nói**, **Nhận xét**, **Nếu bị hỏi** và câu chuyển ý, nằm trong thẻ `<aside class="notes">` của slide đó trong `index.html`.
+- In PDF: mở `index.html?all` rồi Ctrl+P, bật "Background graphics"; mỗi slide một trang.
+- Muốn mở thẳng một slide: thêm `#số` vào đường dẫn, ví dụ `index.html#15`.
+
+## Cấu trúc thư mục
+
+- `index.html`: nội dung slide và ghi chú
+- `deck.css`: giao diện theo template DUT (xanh `#075289`, vàng `#FDDF08`)
+- `deck.js`: chuyển slide, phóng to ảnh, ghi chú
+- `assets/dut/`: nền và logo lấy từ template DUT
+- `assets/m1/`: sơ đồ và hình phân tích của mô hình 1
