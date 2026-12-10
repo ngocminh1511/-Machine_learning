@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>02. SignCCT-Coord Presentation Deck — VN-TSR Atlas</title>
+  <link rel="stylesheet" href="assets/style.css" />
+  <style>
+    html, body {
+      height: 100%;
+      overflow: hidden;
+      background: #F1F5F9;
+    }
+    .pres-shell {
+      position: fixed;
+      top: 60px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      display: grid;
+      grid-template-columns: 248px 1fr;
+      overflow: hidden;
+    }
+    .pres-sidebar {
+      background: #FFFFFF;
+      border-right: 1.5px solid #CBD5E1;
+      padding: 12px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      overflow-y: auto;
+    }
+    .sb-caption {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #64748B;
+      padding: 3px 8px 5px 8px;
+    }
+    .sb-tab {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      text-align: left;
+      padding: 8px 9px;
+      border-radius: 9px;
+      border: 1.5px solid transparent;
+      background: #F8FAFC;
+      color: #1E293B;
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .sb-tab:hover {
+      background: #E0F2FE;
+      border-color: #7DD3FC;
+      color: #0369A1;
+    }
+    .sb-tab.active {
+      background: #0F172A;
+      border-color: #0F172A;
+      color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.16);
+    }
+    .sb-num {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #E2E8F0;
+      color: #0F172A;
+      flex-shrink: 0;
+    }
+    .sb-tab.active .sb-num {
+      background: #EA580C;
+      color: #FFFFFF;
+    }
+    .sb-footer {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #E2E8F0;
+      display: flex;
+      gap: 6px;
+    }
+    .sb-nav-btn {
+      flex: 1;
+      padding: 7px 6px;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 700;
+      border-radius: 8px;
+      border: 1.5px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #0F172A;
+      cursor: pointer;
+    }
+    .sb-nav-btn:hover {
+      border-color: #0284C7;
+      color: #0284C7;
+      background: #F0F9FF;
+    }
+
+    .pres-main {
+      padding: 12px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+    .slide-panel {
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100%;
+    }
+    .slide-panel.active {
+      display: flex;
+    }
+    .panel-head {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 13px;
+      padding: 11px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.04);
+    }
+    .panel-head.compact {
+      padding: 8px 14px;
+    }
+    .panel-head.compact .panel-title {
+      font-size: 16.5px;
+    }
+    .panel-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #FFEDD5;
+      color: #9A3412;
+      border: 1px solid #EA580C;
+      margin-bottom: 3px;
+    }
+    .panel-title {
+      margin: 0 0 2px 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: #0F172A;
+    }
+    .panel-tagline {
+      margin: 0;
+      font-size: 12.5px;
+      color: #475569;
+      line-height: 1.4;
+      max-width: 720px;
+    }
+    .panel-stats {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(175px, 1fr));
+      gap: 6px;
+    }
+    .stat-pill {
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 7px;
+      padding: 4px 8px;
+    }
+    .stat-k {
+      display: block;
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748B;
+      text-transform: uppercase;
+    }
+    .stat-v {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      color: #0F172A;
+    }
+
+    /* Overview 1-Page Compact Grid (fits cleanly inside 100vh without scroll) */
+    .ov-grid-wrap {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex: 1;
+      justify-content: space-between;
+    }
+    .ov-lane-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #0369A1;
+      letter-spacing: 0.04em;
+    }
+    .ov-row {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+    }
+    .ov-arr {
+      display: flex;
+      align-items: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #334155;
+      flex-shrink: 0;
+    }
+    .ov-card {
+      flex: 1;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 11px;
+      border: 2px solid;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      font-family: var(--font-sans);
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .ov-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 14px rgba(15, 23, 42, 0.12);
+    }
+    .ov-step {
+      display: inline-block;
+      align-self: flex-start;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 800;
+      background: #0F172A;
+      color: #FFFFFF;
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .ov-name {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0F172A;
+      line-height: 1.25;
+    }
+    .ov-io {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #0369A1;
+    }
+    .ov-note {
+      font-size: 11px;
+      color: #334155;
+      line-height: 1.3;
+    }
+    .ov-bridge {
+      text-align: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #9A3412;
+      background: #FFF7ED;
+      border: 1.5px dashed #EA580C;
+      border-radius: 8px;
+      padding: 4px 10px;
+    }
+    .ov-takeaway-strip {
+      background: #F0F9FF;
+      border: 1.5px solid #0284C7;
+      border-radius: 9px;
+      padding: 7px 12px;
+      font-size: 12px;
+      line-height: 1.4;
+      color: #0F172A;
+    }
+
+    /* Vertical Top-to-Bottom Diagram (Tab 00B) */
+    .vf-shell {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 14px;
+      padding: 14px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .vf-header-bar {
+      display: grid;
+      grid-template-columns: 270px 300px 1fr;
+      gap: 16px;
+      padding: 8px 12px;
+      background: #0F172A;
+      color: #FFFFFF;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 6px;
+    }
+    .vf-row {
+      display: grid;
+      grid-template-columns: 270px 300px 1fr;
+      gap: 16px;
+      align-items: center;
+      padding: 7px 12px;
+      border-radius: 10px;
+      border: 1px solid #E2E8F0;
+      background: #F8FAFC;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .vf-row:hover {
+      background: #EFF6FF;
+      border-color: #0284C7;
+      transform: translateX(2px);
+    }
+    .vf-io {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .vf-chip {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 6px;
+      width: fit-content;
+    }
+    .vf-chip.in {
+      background: #E2E8F0;
+      color: #334155;
+    }
+    .vf-chip.out {
+      background: #DCFCE7;
+      color: #14532D;
+    }
+    .vf-mid {
+      display: flex;
+      justify-content: center;
+    }
+    .vf-box {
+      width: 100%;
+      text-align: center;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 2px solid;
+      font-size: 13px;
+      color: #0F172A;
+    }
+    .vf-func {
+      font-size: 12.5px;
+      line-height: 1.45;
+      color: #1E293B;
+    }
+    .vf-arrow-row {
+      display: grid;
+      grid-template-columns: 270px 300px 1fr;
+      gap: 16px;
+      line-height: 1;
+    }
+    .vf-arrow {
+      text-align: center;
+      font-size: 16px;
+      font-weight: 800;
+      color: #0284C7;
+    }
+
+    /* Dark Showcase Visual Stage */
+    .visual-stage {
+      background: #0F172A;
+      border: 2px solid #1E293B;
+      border-radius: 13px;
+      padding: 11px 15px 9px 15px;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.10);
+    }
+    .vs-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #E2E8F0;
+      margin-bottom: 5px;
+    }
+    .vs-svg {
+      width: 100%;
+      height: auto;
+      max-height: 265px;
+      display: block;
+    }
+
+    /* Crisp Academic Theory + Application Panels */
+    .theory-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(290px, 1fr));
+      gap: 12px;
+    }
+    .exp-box {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 12px;
+      padding: 12px 15px;
+    }
+    .exp-box h4 {
+      margin: 0 0 7px 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: #0369A1;
+    }
+    .exp-box ul {
+      margin: 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+      line-height: 1.52;
+      color: #1E293B;
+    }
+    .exp-box code, .vf-row code, .ov-bridge code, .ov-takeaway-strip code {
+      background: #E0F2FE;
+      color: #0C4A6E;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-size: 0.92em;
+      font-weight: 600;
+    }
+    .code-toggle {
+      background: #FFFFFF;
+      border: 1.5px solid #CBD5E1;
+      border-radius: 11px;
+      overflow: hidden;
+    }
+    .code-toggle summary {
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #0F172A;
+      background: #F8FAFC;
+      cursor: pointer;
+    }
+    .code-toggle .code-pre {
+      margin: 0;
+      padding: 12px 14px;
+      background: #0F172A;
+      color: #E2E8F0;
+      font-size: 11.5px;
+      max-height: 260px;
+      overflow: auto;
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute;">
+    <defs>
+      <marker id="vs-arr" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse">
+        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38BDF8"/>
+      </marker>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-home" href="index.html">🚦 VN-TSR Atlas</a>
+      <div class="page-title-wrap">
+        <h1 class="page-title">02. SignCCT-Coord — Slide Thuyết Trình Từng Khối (Ngọc Hưng)</h1>
+        <span class="page-subtitle">1.569.282 Params • Tổng quan + Chu trình dọc + Lý thuyết chi tiết (Phím ← / → chuyển slide)</span>
+      </div>
+    </div>
+    <nav class="topbar-nav-links">
+      <a class="nav-pill" href="index.html">Tổng Quan</a>
+      <a class="nav-pill" href="01_pipeline_overview_flow.html">01. Pipeline</a>
+      <a class="nav-pill active" href="02_model_ngochung_architecture.html">02. Ngọc Hưng</a>
+      <a class="nav-pill" href="03_model_huuhuy_architecture.html">03. Hữu Huy</a>
+      <a class="nav-pill" href="04_model_minh_architecture.html">04. Ngọc Minh</a>
+      <a class="nav-pill" href="05_models_comparison_and_metrics.html">05. So Sánh</a>
+    </nav>
+  </header>
+
+  <div class="pres-shell">
+    <aside class="pres-sidebar">
+      <div class="sb-caption">Luồng Thuyết Trình</div>
+      <button type="button" class="sb-tab active" data-tab="overview" onclick="selectTab('overview')"><span class="sb-num">00A</span><span class="sb-label">Tổng Quan (1 Trang)</span></button><button type="button" class="sb-tab" data-tab="vflow" onclick="selectTab('vflow')"><span class="sb-num">00B</span><span class="sb-label">Chu Trình Dọc (Top→Down)</span></button><button type="button" class="sb-tab" data-tab="prep" onclick="selectTab('prep')"><span class="sb-num">01</span><span class="sb-label">Tiền Xử Lý &amp; CLAHE</span></button><button type="button" class="sb-tab" data-tab="stem" onclick="selectTab('stem')"><span class="sb-num">02</span><span class="sb-label">DetailPreservingStem</span></button><button type="button" class="sb-tab" data-tab="tok1" onclick="selectTab('tok1')"><span class="sb-num">03</span><span class="sb-label">ConvTokenizer 1 &amp; 2</span></button><button type="button" class="sb-tab" data-tab="coord" onclick="selectTab('coord')"><span class="sb-num">04</span><span class="sb-label">Coordinate Attention</span></button><button type="button" class="sb-tab" data-tab="encoder" onclick="selectTab('encoder')"><span class="sb-num">05</span><span class="sb-label">PosEmbed &amp; 4× Encoder</span></button><button type="button" class="sb-tab" data-tab="seqpool" onclick="selectTab('seqpool')"><span class="sb-num">06</span><span class="sb-label">SequencePooling</span></button><button type="button" class="sb-tab" data-tab="cosine" onclick="selectTab('cosine')"><span class="sb-num">07</span><span class="sb-label">CosineClassifier (L2)</span></button><button type="button" class="sb-tab" data-tab="loss" onclick="selectTab('loss')"><span class="sb-num">08</span><span class="sb-label">LogitAdjusted Loss</span></button><button type="button" class="sb-tab" data-tab="detect" onclick="selectTab('detect')"><span class="sb-num">09</span><span class="sb-label">Two-Stage Detection</span></button>
+      <div class="sb-footer">
+        <button type="button" class="sb-nav-btn" onclick="stepTab(-1)">← Trước</button>
+        <button type="button" class="sb-nav-btn" onclick="stepTab(1)">Tiếp →</button>
+      </div>
+    </aside>
+
+    <main class="pres-main">
+      
+            <section class="slide-panel active" id="panel-overview">
+              <div class="panel-head compact">
+                <div>
+                  <span class="panel-badge">TOÀN MẠNG • 1 TRANG</span>
+                  <h2 class="panel-title">00A. Tổng Quan Kiến Trúc SignCCT-Coord (Gọn 1 Trang)</h2>
+                  <p class="panel-tagline">Toàn bộ 10 bước từ ảnh thô đến 52 lớp thu gọn trong đúng 1 khung nhìn. Click từng khối (hoặc sang Tab 00B để xem chu trình dọc).</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Tham số</span><span class="stat-v">1.569.282 (From Scratch)</span></div><div class="stat-pill"><span class="stat-k">Input → Tokens</span><span class="stat-v">[B,3,64,64] → [B,256,192]</span></div><div class="stat-pill"><span class="stat-k">Test (Colab Ep 20)</span><span class="stat-v">98.84% Acc • 97.55% F1</span></div><div class="stat-pill"><span class="stat-k">Detection</span><span class="stat-v">mAP@0.5: 74.72%</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="ov-grid-wrap">
+              <div class="ov-lane-title">GIAI ĐOẠN A — TIỀN XỬ LÝ &amp; TRÍCH ĐẶC TRƯNG GIỮ NÉT (64×64 → 256 TOKENS)</div>
+              <div class="ov-row">
+                <button class="ov-card tone-slate" onclick="selectTab('prep')">
+                  <span class="ov-step">01</span>
+                  <div class="ov-name">Tiền Xử Lý &amp; Tensor</div>
+                  <div class="ov-io">Ảnh thô → [B, 3, 64, 64]</div>
+                  <div class="ov-note">Bicubic 4×4 + Adaptive CLAHE kênh L + Cấm lật ngang</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-sky" onclick="selectTab('stem')">
+                  <span class="ov-step">02</span>
+                  <div class="ov-name">DetailPreservingStem</div>
+                  <div class="ov-io">→ [B, 64, 64, 64]</div>
+                  <div class="ov-note">2× Conv 3×3 (s=1) + BN + GELU • Giữ nguyên 64×64</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-blue" onclick="selectTab('tok1')">
+                  <span class="ov-step">03</span>
+                  <div class="ov-name">ConvTokenizer Stage 1</div>
+                  <div class="ov-io">→ [B, 128, 32, 32]</div>
+                  <div class="ov-note">Conv 3×3 (s=2) thu nửa ảnh, nhân đôi lên 128 kênh</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-amber" onclick="selectTab('coord')">
+                  <span class="ov-step">04</span>
+                  <div class="ov-name">Coordinate Attention</div>
+                  <div class="ov-io">[B, 128, 32, 32]</div>
+                  <div class="ov-note">Tách trục H×1 &amp; 1×W (r=8) • Giữ hướng mũi tên</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-blue" onclick="selectTab('tok1')">
+                  <span class="ov-step">05</span>
+                  <div class="ov-name">Tokenizer 2 + Flatten</div>
+                  <div class="ov-io">→ [B, 256, 192]</div>
+                  <div class="ov-note">Nén 16×16 rồi trải thành bảng 256 tokens × 192</div>
+                </button>
+              </div>
+
+              <div class="ov-bridge">↓ Cộng <code>pos_embed [1, 256, 192]</code> (ghim thẻ tọa độ lưới 16×16) ↓</div>
+
+              <div class="ov-lane-title">GIAI ĐOẠN B — CHÚ Ý TOÀN CỤC, PHÂN LOẠI SIÊU CẦU &amp; TWO-STAGE DETECTION</div>
+              <div class="ov-row">
+                <button class="ov-card tone-amber" onclick="selectTab('encoder')">
+                  <span class="ov-step">06</span>
+                  <div class="ov-name">4× Transformer Encoder</div>
+                  <div class="ov-io">[B, 256, 192] → [B, 256, 192]</div>
+                  <div class="ov-note">MHSA (X·Wq/Wk/Wv, 6 heads) + MLP • Nối 256 mảnh</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-purple" onclick="selectTab('seqpool')">
+                  <span class="ov-step">07</span>
+                  <div class="ov-name">SequencePooling</div>
+                  <div class="ov-io">[B, 256, 192] → [B, 192]</div>
+                  <div class="ov-note">Softmax % trọng số từng mảnh rồi cộng gộp matmul</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-green" onclick="selectTab('cosine')">
+                  <span class="ov-step">08</span>
+                  <div class="ov-name">CosineClassifier</div>
+                  <div class="ov-io">[B, 192] → logits [B, 52]</div>
+                  <div class="ov-note">Chuẩn hóa L2 dài 1 • Nhân w_norm [52,192] × τ</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-rose" onclick="selectTab('loss')">
+                  <span class="ov-step">09</span>
+                  <div class="ov-name">LogitAdj Loss (Train)</div>
+                  <div class="ov-io">logits + τ_la·log(π_y)</div>
+                  <div class="ov-note">Trị long-tail 246,5× &amp; hỗ trợ Mixup/CutMix</div>
+                </button>
+                <div class="ov-arr">→</div>
+                <button class="ov-card tone-yellow" onclick="selectTab('detect')">
+                  <span class="ov-step">10</span>
+                  <div class="ov-name">2-Stage Detection</div>
+                  <div class="ov-io">78 cảnh • mAP@0.5: 74.72%</div>
+                  <div class="ov-note">HSV/LAB+MSER khoanh vùng &amp; Cosine Reject ≥ 0.45</div>
+                </button>
+              </div>
+
+              <div class="ov-takeaway-strip">
+                <strong>💡 Câu chốt thuyết trình:</strong> <em>“SignCCT-Coord giữ nguyên độ phân giải <code>64×64</code> ở Stem để không làm nhòe biển nhỏ &lt;32px, kẹp <code>CoordAtt</code> tại <code>32×32</code> để định vị hướng mũi tên, dùng <code>4× Transformer</code> liên kết toàn cục 256 mảnh ghép, và chốt bằng <code>CosineClassifier + Logit Adjustment</code> để phân loại công bằng trên tập mất cân bằng <code>246,5×</code>.”</em>
+              </div>
+            </div>
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-vflow">
+              <div class="panel-head compact">
+                <div>
+                  <span class="panel-badge">SƠ ĐỒ CHU TRÌNH DỌC</span>
+                  <h2 class="panel-title">00B. Chu Trình Dữ Liệu Từ Trên Xuống Dưới (Ghi Chú I/O &amp; Chức Năng)</h2>
+                  <p class="panel-tagline">Cột trái: Đầu vào → Đầu ra ở từng bước | Cột giữa: Khối xử lý | Cột phải: Chức năng cốt lõi (Click hàng bất kỳ để mở chi tiết).</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Số bước</span><span class="stat-v">10 chặng liên tiếp</span></div><div class="stat-pill"><span class="stat-k">Đầu vào đầu tiên</span><span class="stat-v">Ảnh thô [H, W, 3]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra Classifier</span><span class="stat-v">logits [B, 52]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra Detection</span><span class="stat-v">BBoxes + Tên biển</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="vf-shell">
+              <div class="vf-header-bar">
+                <div>ĐẦU VÀO → ĐẦU RA (SHAPE)</div>
+                <div style="text-align:center;">KHỐI XỬ LÝ (TRÊN → DƯỚI)</div>
+                <div>CHỨC NĂNG &amp; VAI TRÒ TỪNG KHỐI</div>
+              </div>
+              
+            <div class="vf-row" onclick="selectTab('prep')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>Ảnh thô [H,W,3]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 3, 64, 64]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-slate">
+                  <strong>1. Tiền xử lý: Adaptive CLAHE + Bicubic</strong>
+                </div>
+              </div>
+              <div class="vf-func">Chuyển sang CIELAB tăng sáng cục bộ kênh L giữ nguyên màu, nội suy Bicubic 4×4 lên 64×64, chuẩn hóa Z-score (cấm lật ngang).</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('stem')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 3, 64, 64]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 64, 64, 64]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-sky">
+                  <strong>2. DetailPreservingStem (2× Conv3×3 s=1)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Trích 64 bản đồ biên/góc ở độ phân giải gốc 64×64 kèm phi tuyến GELU để không làm nhòe nét biển &lt; 32 px.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('tok1')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 64, 64, 64]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 128, 32, 32]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-blue">
+                  <strong>3. ConvTokenizer Stage 1 (Conv3×3 s=2)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Giảm một nửa kích thước không gian xuống 32×32 và nhân đôi độ sâu lên 128 kênh đặc trưng.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('coord')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 128, 32, 32]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 128, 32, 32]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-amber">
+                  <strong>4. Coordinate Attention (r = 8)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Tách Pooling trục Dọc (H×1) &amp; Ngang (1×W) để giữ tọa độ hướng mũi tên, dìm nhiễu nền thừa.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('tok1')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 128, 32, 32]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 256, 192]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-blue">
+                  <strong>5. ConvTokenizer Stage 2 (s=2 + Flatten)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Nén tiếp xuống lưới 16×16×192 rồi flatten(2).transpose(1,2) thành bảng 256 tokens × 192 số.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('encoder')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 256, 192]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 256, 192]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-amber">
+                  <strong>6. + PosEmbed &amp; 4× Transformer Encoder</strong>
+                </div>
+              </div>
+              <div class="vf-func">Cộng thẻ vị trí 2D rồi qua 4 tầng nối tiếp (MHSA 6 heads + MLP 192→384→192) liên kết toàn cục.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('seqpool')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 256, 192]</code></span>
+                <span class="vf-chip out">Out: <code>[B, 192]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-purple">
+                  <strong>7. SequencePooling (Attention Pooling)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Chấm điểm % bằng Softmax trên 256 mảnh rồi cộng có trọng số thành 1 vector đại diện duy nhất.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('cosine')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>[B, 192]</code></span>
+                <span class="vf-chip out">Out: <code>logits [B, 52]</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-green">
+                  <strong>8. CosineClassifier (L2-Norm + Scale τ)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Chuẩn hóa vector ảnh &amp; 52 vector mẫu về độ dài 1, nhân ma trận lấy cosθ rồi nhân nhiệt độ τ.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('loss')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>logits [B, 52]</code></span>
+                <span class="vf-chip out">Out: <code>Scalar Loss</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-rose">
+                  <strong>9. LogitAdjustedSmoothLoss (Train)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Cộng tiên nghiệm τ_la·log(π_y) khi train để mở rộng biên lớp hiếm 246,5× + Smoothing 0.05.</div>
+            </div>
+            <div class="vf-arrow-row"><div class="vf-spacer"></div><div class="vf-arrow">↓</div><div class="vf-spacer"></div></div>
+            <div class="vf-row" onclick="selectTab('detect')" title="Bấm để mở lý thuyết chi tiết bước này">
+              <div class="vf-io">
+                <span class="vf-chip in">In: <code>Ảnh đường phố</code></span>
+                <span class="vf-chip out">Out: <code>BBoxes + 52 Lớp</code></span>
+              </div>
+              <div class="vf-mid">
+                <div class="vf-box tone-yellow">
+                  <strong>10. Two-Stage Detection (Inference)</strong>
+                </div>
+              </div>
+              <div class="vf-func">Stage 1 (HSV+LAB+MSER+NMS) tìm 100% ứng viên → Stage 2 lọc nền giả khi max_cos &lt; 0.45.</div>
+            </div>
+            
+            </div>
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-prep">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 0</span>
+                  <h2 class="panel-title">01. Tiền Xử Lý Ảnh Nhỏ (&lt; 32px), Adaptive CLAHE &amp; Tạo Tensor</h2>
+                  <p class="panel-tagline">Giải quyết cùng lúc 3 bệnh của dữ liệu thực tế: ảnh siêu nhỏ (&lt; 32px chiếm 44,8%), ngược sáng tối (&lt; 60 luma) và dễ sai hướng nếu lật ngang.</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Đầu vào</span><span class="stat-v">Ảnh RGB [H_raw, W_raw, 3]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra</span><span class="stat-v">x: FloatTensor [B, 3, 64, 64]</span></div><div class="stat-pill"><span class="stat-k">Công thức chính</span><span class="stat-v">Bicubic (4×4) + CLAHE(L) + Z-score</span></div><div class="stat-pill"><span class="stat-k">Augment an toàn</span><span class="stat-v">Affine ±12°, Blur, Gamma (NO Flip)</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Minh họa luồng biến đổi 1 bức ảnh đầu vào (kể cả ảnh nhỏ &lt; 32 px)</div>
+              <svg viewBox="0 0 920 205" class="vs-svg">
+                <rect x="16" y="34" width="138" height="130" rx="12" fill="#1E293B" stroke="#475569" stroke-width="1.5"/>
+                <text x="85" y="58" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">1. ẢNH GỐC</text>
+                <polygon points="85,72 52,130 118,130" fill="#FACC15" stroke="#EF4444" stroke-width="6"/>
+                <line x1="77" y1="95" x2="77" y2="122" stroke="#0F172A" stroke-width="4"/>
+                <line x1="93" y1="95" x2="93" y2="122" stroke="#0F172A" stroke-width="4"/>
+                <text x="85" y="152" text-anchor="middle" fill="#E2E8F0" font-size="11" font-family="JetBrains Mono">[H×W×3] (vd 20×20)</text>
+
+                <path d="M 158 99 L 194 99" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+                <text x="176" y="88" text-anchor="middle" fill="#7DD3FC" font-size="10" font-weight="700">4×4</text>
+
+                <rect x="200" y="34" width="175" height="130" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="287" y="58" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="700">2. BICUBIC (INTER_CUBIC)</text>
+                <text x="287" y="84" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Dùng lưới 16 điểm (4×4)</text>
+                <text x="287" y="104" text-anchor="middle" fill="#E2E8F0" font-size="11.5">uốn cong bậc 3 chữ S</text>
+                <text x="287" y="124" text-anchor="middle" fill="#FDE047" font-size="11">Mép biên mượt, đỡ răng cưa</text>
+                <text x="287" y="152" text-anchor="middle" fill="#38BDF8" font-size="11" font-family="JetBrains Mono">→ [64×64×3] uint8</text>
+
+                <path d="M 380 99 L 414 99" stroke="#FB923C" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="420" y="24" width="235" height="150" rx="12" fill="#1E293B" stroke="#FB923C" stroke-width="1.8"/>
+                <text x="537" y="47" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="700">3. ADAPTIVE CLAHE (CIELAB)</text>
+                <rect x="434" y="60" width="94" height="58" rx="7" fill="#0F172A" stroke="#F97316"/>
+                <text x="481" y="80" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="700">Kênh L (Sáng)</text>
+                <text x="481" y="97" text-anchor="middle" fill="#E2E8F0" font-size="10">Chia lưới 4×4 ô</text>
+                <text x="481" y="111" text-anchor="middle" fill="#E2E8F0" font-size="10">Kéo tương phản</text>
+
+                <rect x="538" y="60" width="104" height="58" rx="7" fill="#0F172A" stroke="#22C55E"/>
+                <text x="590" y="80" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="700">Kênh a, b (Màu)</text>
+                <text x="590" y="97" text-anchor="middle" fill="#E2E8F0" font-size="10">GIỮ NGUYÊN 100%</text>
+                <text x="590" y="111" text-anchor="middle" fill="#86EFAC" font-size="10">Đỏ/Vàng không lệch</text>
+                <text x="537" y="138" text-anchor="middle" fill="#FDE047" font-size="10.5">Trộn α: tối(0.85) • vừa(0.55) • sáng(0.25)</text>
+                <text x="537" y="160" text-anchor="middle" fill="#FB923C" font-size="11" font-family="JetBrains Mono">→ [64×64×3] sắc nét</text>
+
+                <path d="M 660 99 L 694 99" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="700" y="34" width="204" height="130" rx="12" fill="#1E293B" stroke="#4ADE80" stroke-width="1.8"/>
+                <text x="802" y="58" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="700">4. TENSOR &amp; Z-SCORE</text>
+                <text x="802" y="82" text-anchor="middle" fill="#E2E8F0" font-size="11">permute(2,0,1) / 255.0</text>
+                <text x="802" y="102" text-anchor="middle" fill="#E2E8F0" font-size="11">(Train) Affine ±12°, Blur, γ</text>
+                <text x="802" y="122" text-anchor="middle" fill="#F87171" font-size="11" font-weight="700">KHÔNG Horizontal Flip!</text>
+                <text x="802" y="152" text-anchor="middle" fill="#4ADE80" font-size="11.5" font-weight="700" font-family="JetBrains Mono">x [B, 3, 64, 64]</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết &amp; Phép toán cốt lõi</h4>
+                <ul>
+                  <li><strong>Nội suy Bicubic (<code>4×4</code> = 16 điểm lân cận):</strong> Thay vì nhân bản pixel răng cưa (Nearest) hay kẻ đoạn thẳng mờ (Bilinear), Bicubic uốn đường cong bậc 3 dạng chữ S qua 4 điểm mỗi chiều với trọng số <code>[-1, 9, 9, -1] / 16</code>. Nhờ 2 trọng số âm ở rìa tạo độ dốc sắc nhẹ, đường chéo tam giác hay nét cong chữ số trên ảnh <code>&lt; 32 px</code> được kéo lên <code>64×64</code> mượt mà không bệt nét.</li>
+                  <li><strong>Adaptive CLAHE trên không gian CIELAB:</strong> Chuyển RGB sang <code>(L, a, b)</code> để tách <em>độ sáng L</em> khỏi <em>màu sắc a, b</em>. Chia kênh L thành lưới <code>4×4</code> (16 ô <code>16×16 px</code>) để kéo sáng cục bộ và giới hạn ngọn biểu đồ bằng <code>clipLimit</code>, cuối cùng trộn êm <code>L_out = α·L_eq + (1-α)·L</code> rồi ghép lại với <code>(a, b)</code> nguyên vẹn.</li>
+                  <li><strong>Chuẩn hóa Tensor:</strong> Đổi trục <code>[64,64,3] → [3,64,64]</code>, chia <code>255.0</code> rồi tính Z-score <code>(chw - mean) / std</code> đưa giá trị về quanh <code>0</code> để Conv ở bước sau hội tụ ổn định.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Ba ngưỡng thích nghi theo ánh sáng thực:</strong> Ảnh ngược sáng tối (<code>mean_luma &lt; 60</code>) dùng mạnh <code>clip=2.5, α=0.85</code> để hiện chữ số chìm trong bóng; ảnh mờ trung bình (<code>&lt; 110</code> hoặc <code>std &lt; 35</code>) dùng <code>1.8, α=0.55</code>; ảnh đã rõ sáng dùng nhẹ <code>1.2, α=0.25</code> (giữ 75% ảnh gốc) để tránh tạo nhiễu giả trên nền vàng/trắng.</li>
+                  <li><strong>Bảo toàn ngữ nghĩa giao thông khi Augment:</strong> Lúc Train có xoay nhẹ <code>±12°</code>, phối cảnh <code>0.14</code>, mờ chuyển động (kernel <code>3/5</code>) và đổi gamma <code>[0.6, 1.6]</code>, nhưng <strong>cấm tuyệt đối Horizontal Flip</strong> vì lật ngang sẽ biến <code>P.123a</code> (Cấm rẽ trái) thành <code>P.123b</code> (Cấm rẽ phải).</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Nhờ tách kênh L của CIELAB và nội suy Bicubic, 44,8% ảnh nhỏ dưới 32px và các mẫu ngược sáng giữ nguyên sắc độ đỏ-vàng-xanh chuẩn xác trước khi vào mạng nơ-ron.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/dataset.py:L180-219 &amp; ngochung/dataset.py:L360-403)</summary>
+      <pre class="code-pre"><code>def adaptive_clahe_bicubic(rgb: np.ndarray, img_size: int = 64) -&gt; np.ndarray:
+    &quot;&quot;&quot;Resize crop to <code>img_size x img_size</code> via Bicubic interpolation and apply luminance-adaptive
+    CLAHE on L channel (CIELAB) preserving Red/Blue/Yellow traffic sign chromaticity.
+    &quot;&quot;&quot;
+    if HAS_CV2:
+        resized_rgb = _cv2.resize(rgb, (img_size, img_size), interpolation=_cv2.INTER_CUBIC)
+        lab = _cv2.cvtColor(resized_rgb, _cv2.COLOR_RGB2LAB)
+        l_chan, a_chan, b_chan = _cv2.split(lab)
+        mean_luma = float(l_chan.mean())
+        std_luma = float(l_chan.std())
+
+        if mean_luma &lt; 60.0:
+            clip_lim, alpha = 2.5, 0.85
+        elif mean_luma &lt; 110.0 or std_luma &lt; 35.0:
+            clip_lim, alpha = 1.8, 0.55
+        else:
+            clip_lim, alpha = 1.2, 0.25
+
+        clahe = _cv2.createCLAHE(clipLimit=clip_lim, tileGridSize=(4, 4))
+        l_eq = clahe.apply(l_chan)
+        l_out = _cv2.addWeighted(l_eq, alpha, l_chan, 1.0 - alpha, 0.0)
+        return _cv2.cvtColor(_cv2.merge([l_out, a_chan, b_chan]), _cv2.COLOR_LAB2RGB)
+
+    pil_img = Image.fromarray(rgb).resize((img_size, img_size), resample=Image.Resampling.BICUBIC)
+    resized_rgb = np.asarray(pil_img, dtype=np.uint8)
+    l_f, a_f, b_f = _rgb_to_lab_numpy(resized_rgb)
+    l_u8 = np.clip(np.round(l_f), 0.0, 255.0).astype(np.uint8)
+    mean_luma = float(l_u8.mean())
+    std_luma = float(l_u8.std())
+
+    if mean_luma &lt; 60.0:
+        clip_lim, alpha = 2.5, 0.85
+    elif mean_luma &lt; 110.0 or std_luma &lt; 35.0:
+        clip_lim, alpha = 1.8, 0.55
+    else:
+        clip_lim, alpha = 1.2, 0.25
+
+    l_eq = _clahe_channel_numpy(l_u8, clip_limit=clip_lim, grid=4).astype(np.float32)
+    l_out = alpha * l_eq + (1.0 - alpha) * l_f
+    return _lab_to_rgb_numpy(l_out, a_f, b_f)
+
+class TrafficSignDataset(Dataset):
+    &quot;&quot;&quot;Dataset for Vietnamese traffic sign crops with targeted tail oversampling and safe augmentations.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        images: np.ndarray,
+        labels: np.ndarray,
+        mean: list[float],
+        std: list[float],
+        is_train: bool = False,
+        indices: np.ndarray | None = None,
+    ) -&gt; None:
+        super().__init__()
+        self.images = images
+        self.labels = labels.astype(np.int64)
+        self.indices = indices if indices is not None else np.arange(len(labels), dtype=np.int64)
+        self.is_train = bool(is_train)
+        self.mean = torch.tensor(mean, dtype=torch.float32).view(3, 1, 1)
+        self.std = torch.tensor(std, dtype=torch.float32).view(3, 1, 1)
+
+    def __len__(self) -&gt; int:
+        return len(self.indices)
+
+    def __getitem__(self, idx: int) -&gt; tuple[torch.Tensor, torch.Tensor]:
+        real_idx = int(self.indices[idx])
+        img = self.images[real_idx]  # uint8 [H, W, 3]
+        label = int(self.labels[real_idx])
+
+        chw = torch.from_numpy(np.ascontiguousarray(img)).permute(2, 0, 1).float().div_(255.0)
+
+        if self.is_train:
+            seed_val = int(torch.randint(0, 2**31 - 1, (1,)).item())
+            rng = random.Random(seed_val)
+            if rng.random() &lt; 0.85:
+                chw = _apply_random_affine_tensor(chw, rng)
+            if rng.random() &lt; 0.30:
+                chw = _apply_random_perspective_tensor(chw, rng, distortion=0.14)
+            if rng.random() &lt; 0.20:
+                chw = _apply_motion_blur_tensor(chw, rng)
+            if rng.random() &lt; 0.60:
+                chw = _apply_gamma_and_photometric_tensor(chw, rng)
+
+        chw = (chw - self.mean) / self.std
+        return chw, torch.tensor(label, dtype=torch.long)</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-stem">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 1</span>
+                  <h2 class="panel-title">02. DetailPreservingStem — Bảo Toàn 64×64 &amp; Phép Biến Đổi Phi Tuyến GELU</h2>
+                  <p class="panel-tagline">Chuyển đổi 3 kênh màu RGB thô thành 64 bản đồ đặc trưng biên/góc ở nguyên độ phân giải 64×64 (stride=1) trước khi thu nhỏ.</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Đầu vào</span><span class="stat-v">[B, 3, 64, 64]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra</span><span class="stat-v">[B, 64, 64, 64] (giữ nguyên 64×64)</span></div><div class="stat-pill"><span class="stat-k">Phép toán</span><span class="stat-v">2× [Conv3×3(s=1, p=1) + BN + GELU]</span></div><div class="stat-pill"><span class="stat-k">Tham số</span><span class="stat-v">19.488 params</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Biến đổi từ 3 lớp màu thô RGB thành 64 bản đồ đặc trưng phi tuyến [B, 64, 64, 64]</div>
+              <svg viewBox="0 0 920 215" class="vs-svg">
+                <rect x="26" y="42" width="76" height="90" rx="8" fill="#EF4444" opacity="0.85" stroke="#fff"/>
+                <rect x="38" y="54" width="76" height="90" rx="8" fill="#22C55E" opacity="0.85" stroke="#fff"/>
+                <rect x="50" y="66" width="76" height="90" rx="8" fill="#3B82F6" opacity="0.90" stroke="#fff"/>
+                <text x="88" y="114" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">R G B</text>
+                <text x="76" y="185" text-anchor="middle" fill="#7DD3FC" font-size="12" font-family="JetBrains Mono">[B, 3, 64, 64]</text>
+
+                <path d="M 140 105 L 188 105" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+                <text x="164" y="92" text-anchor="middle" fill="#E2E8F0" font-size="10.5">s=1, p=1</text>
+
+                <rect x="195" y="34" width="185" height="142" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="287" y="58" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="800">TẦNG 1: 3 → 32 KÊNH</text>
+                <text x="287" y="82" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Conv 3×3 (stride=1, pad=1)</text>
+                <text x="287" y="102" text-anchor="middle" fill="#E2E8F0" font-size="11.5">+ BatchNorm2d(32)</text>
+                <rect x="215" y="114" width="144" height="32" rx="6" fill="#7C2D12" stroke="#FB923C"/>
+                <text x="287" y="134" text-anchor="middle" fill="#FFEDD5" font-size="11.5" font-weight="700">+ GELU (Van phi tuyến)</text>
+                <text x="287" y="166" text-anchor="middle" fill="#93C5FD" font-size="11" font-family="JetBrains Mono">→ [B, 32, 64, 64]</text>
+
+                <path d="M 386 105 L 430 105" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+                <text x="408" y="92" text-anchor="middle" fill="#E2E8F0" font-size="10.5">s=1, p=1</text>
+
+                <rect x="436" y="34" width="185" height="142" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="528" y="58" text-anchor="middle" fill="#38BDF8" font-size="12" font-weight="800">TẦNG 2: 32 → 64 KÊNH</text>
+                <text x="528" y="82" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Conv 3×3 (stride=1, pad=1)</text>
+                <text x="528" y="102" text-anchor="middle" fill="#E2E8F0" font-size="11.5">+ BatchNorm2d(64)</text>
+                <rect x="456" y="114" width="144" height="32" rx="6" fill="#7C2D12" stroke="#FB923C"/>
+                <text x="528" y="134" text-anchor="middle" fill="#FFEDD5" font-size="11.5" font-weight="700">+ GELU (Van phi tuyến)</text>
+                <text x="528" y="166" text-anchor="middle" fill="#93C5FD" font-size="11" font-family="JetBrains Mono">→ [B, 64, 64, 64]</text>
+
+                <path d="M 626 105 L 664 105" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <g transform="translate(672,28)">
+                  <rect x="0" y="0" width="90" height="90" rx="8" fill="#0369A1" stroke="#38BDF8"/>
+                  <rect x="10" y="10" width="90" height="90" rx="8" fill="#0284C7" stroke="#7DD3FC"/>
+                  <rect x="20" y="20" width="90" height="90" rx="8" fill="#0EA5E9" stroke="#BAE6FD"/>
+                  <rect x="30" y="30" width="90" height="90" rx="8" fill="#0F172A" stroke="#4ADE80" stroke-width="2"/>
+                  <text x="75" y="60" text-anchor="middle" fill="#4ADE80" font-size="12" font-weight="800">64 Lớp</text>
+                  <text x="75" y="79" text-anchor="middle" fill="#E2E8F0" font-size="10.5">Nét viền tam giác</text>
+                  <text x="75" y="95" text-anchor="middle" fill="#E2E8F0" font-size="10.5">Nét 2 mũi tên đen</text>
+                  <text x="75" y="111" text-anchor="middle" fill="#FDE047" font-size="10.5">Đã qua van GELU</text>
+                </g>
+                <text x="750" y="185" text-anchor="middle" fill="#4ADE80" font-size="12" font-weight="800" font-family="JetBrains Mono">[B, 64, 64, 64]</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết &amp; Cơ chế toán học</h4>
+                <ul>
+                  <li><strong>Giữ nguyên kích thước không gian (<code>stride=1, padding=1</code>):</strong> Công thức đầu ra <code>H_out = ⌊(64 + 2·1 - 3)/1⌋ + 1 = 64</code>. Đầu vào là <code>[B, 3, 64, 64]</code> (<code>B</code> là số ảnh trong batch: <code>1</code> khi suy luận, <code>64</code> khi train) tăng chiều sâu qua hai tầng tích chập thành <code>[B, 64, 64, 64]</code> — tức 64 bản đồ đặc trưng, mỗi bản đồ giữ nguyên <code>64×64</code> điểm ảnh.</li>
+                  <li><strong>Biến đổi phi tuyến qua <code>GELU(z) = z · Φ(z)</code>:</strong> <code>Conv2d</code> và <code>BatchNorm</code> thuần túy chỉ là phép nhân cộng tuyến tính (không phân định được điều kiện phức hợp). Hàm <code>GELU</code> đóng vai trò như van chọn lọc phi tuyến ở cuối cả 2 tầng: tín hiệu khớp nét cạnh (số dương, vd <code>+3.5</code>) đi qua trọn vẹn, còn vùng nền thừa (số âm, vd <code>-2.0</code>) bị dìm về gần <code>0</code> nhưng vẫn uốn cong mượt vùng quanh <code>0</code> để giữ chuyển tiếp mảnh từ Bicubic.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Cứu chi tiết mảnh của biển nhỏ <code>&lt; 32 px</code>:</strong> Nếu giảm kích thước ngay bằng <code>Conv 7×7 stride=2</code> + <code>MaxPool</code> như ResNet ImageNet, khe hở giữa hai thân mũi tên ngược chiều hoặc đường cong chữ số tốc độ <code>40/50/60/80</code> sẽ bị nhòe dính vào nhau. <code>DetailPreservingStem</code> bắt mạng phải tách xong biên tam giác, nét thẳng và đầu nhọn ở độ phân giải <code>64×64</code> trước khi nén.</li>
+                  <li><strong>Làm cầu nối train từ con số 0 (From Scratch) cho Transformer:</strong> Cung cấp biểu diễn biên liên tục cho bộ Tokenizer phía dưới, giúp mô hình hội tụ tốt chỉ với ~10k ảnh mà không cần pre-trained weights.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Đầu ra của bước này là khối <code>[B, 64, 64, 64]</code> đã qua phi tuyến GELU: không gian 64×64 được bảo toàn 100%, đồng thời 3 kênh RGB thô đã biến thành 64 bản đồ góc-cạnh sạch nền.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/model.py:L31-46)</summary>
+      <pre class="code-pre"><code>class DetailPreservingStem(nn.Module):
+    &quot;&quot;&quot;Two-layer stride-1 3x3 convolutional stem preserving full 64x64 detail for &lt;32px signs.&quot;&quot;&quot;
+
+    def __init__(self, in_channels: int = 3, mid_channels: int = 32, out_channels: int = 64) -&gt; None:
+        super().__init__()
+        self.block = nn.Sequential(
+            nn.Conv2d(in_channels, mid_channels, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(mid_channels),
+            nn.GELU(),
+            nn.Conv2d(mid_channels, out_channels, kernel_size=3, stride=1, padding=1, bias=False),
+            nn.BatchNorm2d(out_channels),
+            nn.GELU(),
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        return self.block(x)</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-tok1">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 2 &amp; 4</span>
+                  <h2 class="panel-title">03. ConvTokenizer (Stage 1 &amp; Stage 2) — Nén Ảnh 2 Nấc &amp; Biến Thành 256 Tokens</h2>
+                  <p class="panel-tagline">Thu nhỏ không gian từ 64×64 → 32×32 (Stage 1, có CoordAtt) → 16×16 (Stage 2), rồi flatten và transpose thành chuỗi [B, 256, 192].</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Stage 1</span><span class="stat-v">[B,64,64,64] → [B,128,32,32] (+CoordAtt)</span></div><div class="stat-pill"><span class="stat-k">Stage 2</span><span class="stat-v">[B,128,32,32] → [B,192,16,16]</span></div><div class="stat-pill"><span class="stat-k">Gộp &amp; Đảo chiều</span><span class="stat-v">flatten(2).transpose(1,2) → [B,256,192]</span></div><div class="stat-pill"><span class="stat-k">Tham số</span><span class="stat-v">Stage1: 80.416 • Stage2: 221.568</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Quá trình nén 2 nhịp (64→32→16) và gộp-đảo chiều thành bảng Tokens màu [B, 256, 192]</div>
+              <svg viewBox="0 0 920 225" class="vs-svg">
+                <rect x="18" y="42" width="170" height="122" rx="10" fill="#1E293B" stroke="#3B82F6" stroke-width="1.8"/>
+                <text x="103" y="66" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="800">STAGE 1 (stride=2)</text>
+                <text x="103" y="88" text-anchor="middle" fill="#E2E8F0" font-size="11">64×64×64 → 32×32×128</text>
+                <rect x="33" y="102" width="140" height="28" rx="6" fill="#7C2D12" stroke="#FB923C"/>
+                <text x="103" y="120" text-anchor="middle" fill="#FFEDD5" font-size="11" font-weight="700">+ CoordAtt (tại 32×32)</text>
+                <text x="103" y="150" text-anchor="middle" fill="#7DD3FC" font-size="11" font-family="JetBrains Mono">[B, 128, 32, 32]</text>
+
+                <path d="M 192 103 L 226 103" stroke="#38BDF8" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="232" y="42" width="166" height="122" rx="10" fill="#1E293B" stroke="#3B82F6" stroke-width="1.8"/>
+                <text x="315" y="66" text-anchor="middle" fill="#93C5FD" font-size="11.5" font-weight="800">STAGE 2 (stride=2)</text>
+                <text x="315" y="88" text-anchor="middle" fill="#E2E8F0" font-size="11">Conv3×3(128→192)+BN+GELU</text>
+                <text x="315" y="110" text-anchor="middle" fill="#FDE047" font-size="11">Không gắn CoordAtt</text>
+                <text x="315" y="128" text-anchor="middle" fill="#CBD5E1" font-size="10">Lưới 16×16 ô ảnh</text>
+                <text x="315" y="150" text-anchor="middle" fill="#7DD3FC" font-size="11" font-family="JetBrains Mono">[B, 192, 16, 16]</text>
+
+                <path d="M 402 103 L 456 103" stroke="#FB923C" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+                <text x="429" y="84" text-anchor="middle" fill="#FDBA74" font-size="10" font-weight="700">flatten(2)</text>
+                <text x="429" y="121" text-anchor="middle" fill="#FDBA74" font-size="10" font-weight="700">transpose(1,2)</text>
+
+                <rect x="464" y="20" width="438" height="184" rx="12" fill="#0B1120" stroke="#F97316" stroke-width="2"/>
+                <text x="683" y="44" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="800">BẢNG 256 TOKENS (MA TRẬN X: [B, 256, 192])</text>
+
+                <text x="582" y="72" text-anchor="end" fill="#E2E8F0" font-size="11">Token 0 (Góc nền trắng)</text>
+                <g transform="translate(592,58)">
+                  <rect x="0" y="0" width="22" height="18" fill="#475569" stroke="#0F172A"/><rect x="23" y="0" width="22" height="18" fill="#64748B" stroke="#0F172A"/>
+                  <rect x="46" y="0" width="22" height="18" fill="#334155" stroke="#0F172A"/><rect x="69" y="0" width="22" height="18" fill="#475569" stroke="#0F172A"/>
+                  <rect x="92" y="0" width="22" height="18" fill="#64748B" stroke="#0F172A"/><rect x="115" y="0" width="22" height="18" fill="#334155" stroke="#0F172A"/>
+                </g>
+
+                <text x="582" y="102" text-anchor="end" fill="#FCA5A5" font-size="11" font-weight="700">Token 24 (Đỉnh tam giác đỏ)</text>
+                <g transform="translate(592,88)">
+                  <rect x="0" y="0" width="22" height="18" fill="#EF4444" stroke="#0F172A"/><rect x="23" y="0" width="22" height="18" fill="#F97316" stroke="#0F172A"/>
+                  <rect x="46" y="0" width="22" height="18" fill="#FACC15" stroke="#0F172A"/><rect x="69" y="0" width="22" height="18" fill="#EF4444" stroke="#0F172A"/>
+                  <rect x="92" y="0" width="22" height="18" fill="#FB7185" stroke="#0F172A"/><rect x="115" y="0" width="22" height="18" fill="#FBBF24" stroke="#0F172A"/>
+                </g>
+
+                <text x="582" y="132" text-anchor="end" fill="#7DD3FC" font-size="11" font-weight="700">Token 118 (Mũi tên xuống)</text>
+                <g transform="translate(592,118)">
+                  <rect x="0" y="0" width="22" height="18" fill="#38BDF8" stroke="#0F172A"/><rect x="23" y="0" width="22" height="18" fill="#818CF8" stroke="#0F172A"/>
+                  <rect x="46" y="0" width="22" height="18" fill="#FACC15" stroke="#0F172A"/><rect x="69" y="0" width="22" height="18" fill="#22D3EE" stroke="#0F172A"/>
+                  <rect x="92" y="0" width="22" height="18" fill="#A855F7" stroke="#0F172A"/><rect x="115" y="0" width="22" height="18" fill="#38BDF8" stroke="#0F172A"/>
+                </g>
+
+                <text x="582" y="162" text-anchor="end" fill="#86EFAC" font-size="11" font-weight="700">Token 121 (Mũi tên lên)</text>
+                <g transform="translate(592,148)">
+                  <rect x="0" y="0" width="22" height="18" fill="#22C55E" stroke="#0F172A"/><rect x="23" y="0" width="22" height="18" fill="#10B981" stroke="#0F172A"/>
+                  <rect x="46" y="0" width="22" height="18" fill="#FDE047" stroke="#0F172A"/><rect x="69" y="0" width="22" height="18" fill="#34D399" stroke="#0F172A"/>
+                  <rect x="92" y="0" width="22" height="18" fill="#0EA5E9" stroke="#0F172A"/><rect x="115" y="0" width="22" height="18" fill="#4ADE80" stroke="#0F172A"/>
+                </g>
+                <text x="770" y="120" fill="#94A3B8" font-size="11" font-family="JetBrains Mono">... 192 số / token</text>
+                <text x="683" y="190" text-anchor="middle" fill="#4ADE80" font-size="11" font-family="JetBrains Mono">256 hàng (mảnh) × 192 cột (đặc trưng)</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết &amp; Phép biến đổi kích thước Tensor</h4>
+                <ul>
+                  <li><strong>Gom không gian 2 nấc (<code>stride=2</code>):</strong> Stage 1 giảm <code>64×64 → 32×32</code> (<code>128</code> kênh), Stage 2 giảm tiếp <code>32×32 → 16×16</code> (<code>192</code> kênh = <code>embed_dim</code>). Việc thu nhỏ từ từ qua <code>Conv 3×3 (s=2)</code> giữ các đường biên chồng lấn liên tục, tránh gãy nét so với kiểu cắt ô vuông thô <code>stride=4</code> của ViT gốc.</li>
+                  <li><strong>Sự khác biệt rõ giữa 2 Stage:</strong> Stage 1 giữ dạng ảnh 2D và <strong>gắn thêm <code>CoordAtt</code> ở 32×32</strong> để định vị hướng; Stage 2 không cần <code>CoordAtt</code> vì ngay sau đó sẽ dùng <code>pos_embed + Self-Attention</code> ở <code>16×16</code>.</li>
+                  <li><strong>Chuyển từ ảnh 2D sang chuỗi 1D (<code>L102</code>):</strong> Lệnh <code>x.flatten(2).transpose(1, 2)</code> thực hiện tuần tự 2 bước: gộp lưới <code>16×16</code> thành <code>256</code> (<code>[B, 192, 256]</code>) rồi đảo vị trí hai chiều cuối thành <strong><code>[B, 256, 192]</code></strong> — biến mỗi bức ảnh thành bảng <code>256</code> mảnh ghép (tokens), mỗi mảnh mô tả bằng 1 vector <code>192</code> số.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Điểm ngọt <code>16×16 = 256 tokens</code>:</strong> Mỗi token lúc này đại diện cho 1 vùng <code>4×4 px</code> của ảnh <code>64×64</code> — vừa đủ nhỏ để tách riêng đỉnh tam giác đỏ, mũi tên trái, mũi tên phải hay từng chữ số của biển tốc độ <code>P.127*</code>, vừa giữ độ phức tạp <code>O(256²)</code> gọn nhẹ để chạy nhanh trên GPU phổ thông.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Transformer chỉ đọc được danh sách token 1D chứ không đọc trực tiếp ảnh 2D. Vì vậy ConvTokenizer nén ảnh theo 2 nhịp 64→32→16 rồi dùng <code>flatten + transpose</code> trải thành bảng 256 tokens chiều 192 chuẩn bị cho Self-Attention.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/model.py:L78-103)</summary>
+      <pre class="code-pre"><code>class ConvTokenizer(nn.Module):
+    &quot;&quot;&quot;Two-stage convolutional tokenizer:
+    - Stage 1: Conv3x3(64 -&gt; 128, s=2) -&gt; 32x32 + CoordAtt (directional spatial encoding)
+    - Stage 2: Conv3x3(128 -&gt; embed_dim, s=2) -&gt; 16x16 (clean projection into token grid)
+    &quot;&quot;&quot;
+
+    def __init__(self, in_channels: int = 64, stage1_channels: int = 128, embed_dim: int = 192) -&gt; None:
+        super().__init__()
+        self.stage1 = nn.Sequential(
+            nn.Conv2d(in_channels, stage1_channels, kernel_size=3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(stage1_channels),
+            nn.GELU(),
+            CoordAtt(stage1_channels, reduction=8),
+        )
+        self.stage2 = nn.Sequential(
+            nn.Conv2d(stage1_channels, embed_dim, kernel_size=3, stride=2, padding=1, bias=False),
+            nn.BatchNorm2d(embed_dim),
+            nn.GELU(),
+        )
+
+    def forward(self, x: torch.Tensor) -&gt; tuple[torch.Tensor, tuple[int, int]]:
+        x = self.stage1(x)
+        x = self.stage2(x)
+        b, c, h, w = x.shape
+        tokens = x.flatten(2).transpose(1, 2).contiguous()  # [B, H*W, C]
+        return tokens, (h, w)</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-coord">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 3</span>
+                  <h2 class="panel-title">04. Coordinate Attention (r = 8) — Định Vị Tọa Độ Dọc H &amp; Ngang W</h2>
+                  <p class="panel-tagline">Giải quyết điểm mù mất tọa độ không gian của SE-Block bằng quy trình Tách (H,1 &amp; 1,W) → Gộp → Nén 16 kênh → Tách lại &amp; Nhân trọng số.</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Vị trí đặt</span><span class="stat-v">Cuối Tokenizer Stage 1: [B, 128, 32, 32]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra</span><span class="stat-v">[B, 128, 32, 32] (Tái trọng số hóa)</span></div><div class="stat-pill"><span class="stat-k">Phép toán</span><span class="stat-v">a_h [H,1] * a_w [1,W] * x</span></div><div class="stat-pill"><span class="stat-k">Hệ số nén</span><span class="stat-v">reduction = 8 (128 → 16 kênh)</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Cơ chế 4 bước: Tách → Gộp → Nén (r=8) → Tách lại &amp; Nhân như bút highlight</div>
+              <svg viewBox="0 0 920 220" class="vs-svg">
+                <rect x="14" y="48" width="128" height="118" rx="10" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="78" y="72" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="800">INPUT x</text>
+                <text x="78" y="96" text-anchor="middle" fill="#E2E8F0" font-size="11">32×32 = 1.024 ô</text>
+                <text x="78" y="116" text-anchor="middle" fill="#94A3B8" font-size="10">128 kênh</text>
+                <text x="78" y="150" text-anchor="middle" fill="#38BDF8" font-size="10.5" font-family="JetBrains Mono">[B, 128, 32, 32]</text>
+
+                <path d="M 146 82 L 188 64" stroke="#FBBF24" stroke-width="2" marker-end="url(#vs-arr)"/>
+                <path d="M 146 132 L 188 152" stroke="#FBBF24" stroke-width="2" marker-end="url(#vs-arr)"/>
+
+                <rect x="194" y="28" width="145" height="68" rx="8" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+                <text x="266" y="50" text-anchor="middle" fill="#FDE047" font-size="11" font-weight="800">1. TÁCH TRỤC DỌC</text>
+                <text x="266" y="68" text-anchor="middle" fill="#E2E8F0" font-size="10.5">pool_h(H,1) → [32×1]</text>
+                <text x="266" y="84" text-anchor="middle" fill="#94A3B8" font-size="10">Biết độ cao y</text>
+
+                <rect x="194" y="118" width="145" height="68" rx="8" fill="#1E293B" stroke="#FBBF24" stroke-width="1.6"/>
+                <text x="266" y="140" text-anchor="middle" fill="#FDE047" font-size="11" font-weight="800">1. TÁCH TRỤC NGANG</text>
+                <text x="266" y="158" text-anchor="middle" fill="#E2E8F0" font-size="10.5">pool_w(1,W) → [32×1]</text>
+                <text x="266" y="174" text-anchor="middle" fill="#94A3B8" font-size="10">Biết cột trái/phải x</text>
+
+                <path d="M 344 62 L 386 96" stroke="#38BDF8" stroke-width="2"/>
+                <path d="M 344 152 L 386 116" stroke="#38BDF8" stroke-width="2" marker-end="url(#vs-arr)"/>
+
+                <rect x="392" y="42" width="180" height="130" rx="10" fill="#1E293B" stroke="#FB923C" stroke-width="1.8"/>
+                <text x="482" y="64" text-anchor="middle" fill="#FDBA74" font-size="11" font-weight="800">2. GỘP &amp; NÉN (r=8)</text>
+                <text x="482" y="86" text-anchor="middle" fill="#E2E8F0" font-size="10.5">cat → [B, 128, 64, 1]</text>
+                <text x="482" y="106" text-anchor="middle" fill="#FDE047" font-size="10.5">Conv1×1 (128 → 16)</text>
+                <text x="482" y="124" text-anchor="middle" fill="#E2E8F0" font-size="10.5">+ BN + Hardswish</text>
+                <text x="482" y="152" text-anchor="middle" fill="#94A3B8" font-size="9.5">Cho trục H và W nói chuyện nhau</text>
+
+                <path d="M 576 107 L 610 107" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="616" y="42" width="144" height="130" rx="10" fill="#1E293B" stroke="#4ADE80" stroke-width="1.8"/>
+                <text x="688" y="64" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="800">3. TÁCH &amp; SIGMOID</text>
+                <text x="688" y="88" text-anchor="middle" fill="#E2E8F0" font-size="10.5">attn_h [B,128,32,1]</text>
+                <text x="688" y="108" text-anchor="middle" fill="#E2E8F0" font-size="10.5">attn_w [B,128,1,32]</text>
+                <text x="688" y="132" text-anchor="middle" fill="#4ADE80" font-size="10.5">Giá trị trong [0 .. 1]</text>
+                <text x="688" y="154" text-anchor="middle" fill="#94A3B8" font-size="9.5">Cửa trọng số H &amp; W</text>
+
+                <path d="M 764 107 L 796 107" stroke="#F97316" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="802" y="48" width="104" height="118" rx="10" fill="#7C2D12" stroke="#F97316" stroke-width="2"/>
+                <text x="854" y="74" text-anchor="middle" fill="#FFEDD5" font-size="11.5" font-weight="800">4. NHÂN x</text>
+                <text x="854" y="96" text-anchor="middle" fill="#FDE047" font-size="11" font-family="JetBrains Mono">x * a_h * a_w</text>
+                <text x="854" y="118" text-anchor="middle" fill="#E2E8F0" font-size="10">Sáng mũi tên</text>
+                <text x="854" y="134" text-anchor="middle" fill="#E2E8F0" font-size="10">Dìm góc nền</text>
+                <text x="854" y="154" text-anchor="middle" fill="#86EFAC" font-size="10" font-family="JetBrains Mono">[B,128,32,32]</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết &amp; Chuỗi Tách → Gộp → Nén → Nhân</h4>
+                <ul>
+                  <li><strong>Tách 2 trục để nhẹ gấp 16 lần mà không mất vị trí:</strong> Lưới <code>32×32</code> có <code>1.024</code> ô. Nếu nén về <code>1×1</code> như SE-Block thì mất sạch tọa độ trái/phải. <code>CoordAtt</code> lấy trung bình theo từng hàng <code>x_h = [B,128,32,1]</code> và từng cột <code>x_w = [B,128,1,32]</code> — chỉ tốn <code>32 + 32 = 64</code> điểm nhưng giữ nguyên cả tọa độ cao <code>H</code> lẫn ngang <code>W</code>.</li>
+                  <li><strong>Gộp &amp; Nén (<code>128 → 16</code> kênh):</strong> Ghép 2 thanh thành <code>[B,128,64,1]</code> cho đi qua chung <code>Conv1×1</code> giảm 8 lần (<code>r=8</code>) + <code>Hardswish</code>. Việc gộp chung giúp thông tin chiều dọc và chiều ngang trao đổi được với nhau để phát hiện đúng giao điểm của vùng biển báo mà không bị tăng tham số.</li>
+                  <li><strong>Tách lại &amp; Nhân vào <code>x</code>:</strong> Cắt đôi lại thành 2 bản đồ trọng số <code>attn_h</code>, <code>attn_w ∈ [0, 1]</code> qua <code>Sigmoid</code>, rồi nhân <code>y = x · attn_h · attn_w</code> — đóng vai trò như bút highlight tăng độ sáng ở giao điểm biển báo và làm mờ nền thừa.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Phân biệt hướng rẽ trái/phải &amp; chiều mũi tên:</strong> Với các cặp dễ nhầm hình học đối xứng như <code>P.123a</code> (Cấm rẽ trái) vs <code>P.123b</code> (Cấm rẽ phải), hay vị trí đầu nhọn trên/dưới của biển <code>W.235</code>, <code>attn_w</code> và <code>attn_h</code> giữ lại chính xác tọa độ phân bố của nét mũi tên thay vì đánh đồng toàn ảnh.</li>
+                  <li><strong>Loại bỏ STN gây méo ảnh nhỏ:</strong> Đặt <code>CoordAtt</code> tại <code>32×32</code> giúp mô hình định vị chuẩn xác ngay trong không gian đặc trưng mà không cần biến dạng điểm ảnh bằng <code>STN</code> (vốn làm giảm accuracy trên ảnh <code>&lt; 32 px</code>).</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“CoordAtt nâng cấp từ SE-Block bằng cách chiếu theo hai trục H và W rồi hợp tác qua cổ chai r=8, giúp làm nổi bật đúng vùng chứa mũi tên/chữ số trước khi đưa vào Transformer.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/model.py:L49-75)</summary>
+      <pre class="code-pre"><code>class CoordAtt(nn.Module):
+    &quot;&quot;&quot;Coordinate Attention (Hou et al., CVPR 2021) decomposing spatial pooling along H and W axes.&quot;&quot;&quot;
+
+    def __init__(self, channels: int, reduction: int = 8) -&gt; None:
+        super().__init__()
+        mid_channels = max(8, channels // reduction)
+        self.conv1 = nn.Conv2d(channels, mid_channels, kernel_size=1, stride=1, padding=0, bias=False)
+        self.bn1 = nn.BatchNorm2d(mid_channels)
+        self.act = nn.Hardswish()
+        self.conv_h = nn.Conv2d(mid_channels, channels, kernel_size=1, stride=1, padding=0, bias=True)
+        self.conv_w = nn.Conv2d(mid_channels, channels, kernel_size=1, stride=1, padding=0, bias=True)
+
+    def forward(self, x: torch.Tensor) -&gt; torch.Tensor:
+        b, c, h, w = x.size()
+        # Directional pooling along horizontal (H x 1) and vertical (1 x W) axes
+        x_h = x.mean(dim=3, keepdim=True)                       # [B, C, H, 1]
+        x_w = x.mean(dim=2, keepdim=True).permute(0, 1, 3, 2)   # [B, C, W, 1]
+
+        y = torch.cat([x_h, x_w], dim=2)                        # [B, C, H+W, 1]
+        y = self.act(self.bn1(self.conv1(y)))
+
+        y_h, y_w = torch.split(y, [h, w], dim=2)
+        y_w = y_w.permute(0, 1, 3, 2)                           # [B, mid, 1, W]
+
+        attn_h = torch.sigmoid(self.conv_h(y_h))                # [B, C, H, 1]
+        attn_w = torch.sigmoid(self.conv_w(y_w))                # [B, C, 1, W]
+        return x * attn_h * attn_w</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-encoder">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 5</span>
+                  <h2 class="panel-title">05. + PosEmbed &amp; 4× Transformer Encoder (Q, K, V &amp; Ngữ Cảnh Toàn Cục)</h2>
+                  <p class="panel-tagline">Cộng mã tọa độ 2D [1, 256, 192] rồi chạy tuần tự qua 4 khối EncoderBlock (Pre-LN, MHSA 6 heads, MLP tỷ lệ 2.0, DropPath 0→0.1).</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Đầu vào</span><span class="stat-v">tokens [B,256,192] + pos_embed [1,256,192]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra</span><span class="stat-v">[B, 256, 192] (qua LayerNorm cuối)</span></div><div class="stat-pill"><span class="stat-k">Phép toán MHSA</span><span class="stat-v">Softmax(Q·Kᵀ / √32) · V (6 heads)</span></div><div class="stat-pill"><span class="stat-k">Tham số</span><span class="stat-v">pos: 49.152 • 4× Blocks: 1.188.096 (75,7%)</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Minh họa cơ chế tạo Q, K, V bên trong MHSA (ma trận ô màu trên 256 tokens biển báo)</div>
+              <svg viewBox="0 0 920 265" class="vs-svg">
+                <text x="68" y="34" text-anchor="middle" fill="#94A3B8" font-size="11" font-weight="700">256 Mảnh (Tokens)</text>
+
+                <text x="74" y="72" text-anchor="end" fill="#94A3B8" font-size="10.5">Nền trắng</text>
+                <g transform="translate(82,60)"><rect width="14" height="14" fill="#475569"/><rect x="15" width="14" height="14" fill="#64748B"/><rect x="30" width="14" height="14" fill="#334155"/></g>
+
+                <text x="74" y="112" text-anchor="end" fill="#FCA5A5" font-size="10.5" font-weight="700">Đỉnh đỏ</text>
+                <g transform="translate(82,100)"><rect width="14" height="14" fill="#EF4444"/><rect x="15" width="14" height="14" fill="#F97316"/><rect x="30" width="14" height="14" fill="#FACC15"/></g>
+
+                <text x="74" y="152" text-anchor="end" fill="#7DD3FC" font-size="10.5" font-weight="700">Tên trái</text>
+                <g transform="translate(82,140)"><rect width="14" height="14" fill="#38BDF8"/><rect x="15" width="14" height="14" fill="#818CF8"/><rect x="30" width="14" height="14" fill="#FDE047"/></g>
+
+                <text x="74" y="192" text-anchor="end" fill="#86EFAC" font-size="10.5" font-weight="700">Tên phải</text>
+                <g transform="translate(82,180)"><rect width="14" height="14" fill="#22C55E"/><rect x="15" width="14" height="14" fill="#34D399"/><rect x="30" width="14" height="14" fill="#0EA5E9"/></g>
+
+                <path d="M 134 70 L 182 115" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#vs-arr)"/>
+                <path d="M 134 108 L 182 122" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#vs-arr)"/>
+                <path d="M 134 148 L 182 135" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#vs-arr)"/>
+                <path d="M 134 185 L 182 145" stroke="#94A3B8" stroke-width="1.6" marker-end="url(#vs-arr)"/>
+
+                <text x="218" y="84" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="800">X (+ Pos)</text>
+                <g transform="translate(188,92)">
+                  <rect x="0" y="0" width="20" height="18" fill="#475569" stroke="#0B1120"/><rect x="20" y="0" width="20" height="18" fill="#64748B" stroke="#0B1120"/><rect x="40" y="0" width="20" height="18" fill="#334155" stroke="#0B1120"/>
+                  <rect x="0" y="18" width="20" height="18" fill="#EF4444" stroke="#0B1120"/><rect x="20" y="18" width="20" height="18" fill="#F97316" stroke="#0B1120"/><rect x="40" y="18" width="20" height="18" fill="#FACC15" stroke="#0B1120"/>
+                  <rect x="0" y="36" width="20" height="18" fill="#38BDF8" stroke="#0B1120"/><rect x="20" y="36" width="20" height="18" fill="#818CF8" stroke="#0B1120"/><rect x="40" y="36" width="20" height="18" fill="#FDE047" stroke="#0B1120"/>
+                  <rect x="0" y="54" width="20" height="18" fill="#22C55E" stroke="#0B1120"/><rect x="20" y="54" width="20" height="18" fill="#34D399" stroke="#0B1120"/><rect x="40" y="54" width="20" height="18" fill="#0EA5E9" stroke="#0B1120"/>
+                </g>
+                <text x="218" y="180" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-family="JetBrains Mono">[B, 256, 192]</text>
+
+                <path d="M 252 128 L 328 54" stroke="#E2E8F0" stroke-width="1.8" marker-end="url(#vs-arr)"/>
+                <path d="M 252 128 L 328 130" stroke="#E2E8F0" stroke-width="1.8" marker-end="url(#vs-arr)"/>
+                <path d="M 252 128 L 328 206" stroke="#E2E8F0" stroke-width="1.8" marker-end="url(#vs-arr)"/>
+                <text x="288" y="78" fill="#FDE047" font-size="15" font-weight="800">*</text>
+                <text x="292" y="122" fill="#FDE047" font-size="15" font-weight="800">*</text>
+                <text x="288" y="182" fill="#FDE047" font-size="15" font-weight="800">*</text>
+
+                <rect x="322" y="14" width="92" height="238" rx="8" fill="none" stroke="#A3E635" stroke-width="2.5"/>
+
+                <text x="368" y="32" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="800">Wq</text>
+                <g transform="translate(342,38)">
+                  <rect width="17" height="14" fill="#2DD4BF"/><rect x="17" width="17" height="14" fill="#38BDF8"/><rect x="34" width="17" height="14" fill="#818CF8"/>
+                  <rect y="14" width="17" height="14" fill="#FACC15"/><rect x="17" y="14" width="17" height="14" fill="#FB923C"/><rect x="34" y="14" width="17" height="14" fill="#F472B6"/>
+                  <rect y="28" width="17" height="14" fill="#C084FC"/><rect x="17" y="28" width="17" height="14" fill="#EF4444"/><rect x="34" y="28" width="17" height="14" fill="#991B1B"/>
+                </g>
+
+                <text x="368" y="106" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="800">Wk</text>
+                <g transform="translate(342,112)">
+                  <rect width="17" height="14" fill="#FDE047"/><rect x="17" width="17" height="14" fill="#2DD4BF"/><rect x="34" width="17" height="14" fill="#0EA5E9"/>
+                  <rect y="14" width="17" height="14" fill="#F59E0B"/><rect x="17" y="14" width="17" height="14" fill="#EC4899"/><rect x="34" y="14" width="17" height="14" fill="#F43F5E"/>
+                  <rect y="28" width="17" height="14" fill="#8B5CF6"/><rect x="17" y="28" width="17" height="14" fill="#10B981"/><rect x="34" y="28" width="17" height="14" fill="#3B82F6"/>
+                </g>
+
+                <text x="368" y="180" text-anchor="middle" fill="#F8FAFC" font-size="12" font-weight="800">Wv</text>
+                <g transform="translate(342,186)">
+                  <rect width="17" height="14" fill="#34D399"/><rect x="17" width="17" height="14" fill="#22D3EE"/><rect x="34" width="17" height="14" fill="#6366F1"/>
+                  <rect y="14" width="17" height="14" fill="#FBBF24"/><rect x="17" y="14" width="17" height="14" fill="#F87171"/><rect x="34" y="14" width="17" height="14" fill="#A855F7"/>
+                  <rect y="28" width="17" height="14" fill="#FB7185"/><rect x="17" y="28" width="17" height="14" fill="#4ADE80"/><rect x="34" y="28" width="17" height="14" fill="#FACC15"/>
+                </g>
+
+                <text x="436" y="64" text-anchor="middle" fill="#E2E8F0" font-size="18" font-weight="800">=</text>
+                <text x="436" y="138" text-anchor="middle" fill="#E2E8F0" font-size="18" font-weight="800">=</text>
+                <text x="436" y="212" text-anchor="middle" fill="#E2E8F0" font-size="18" font-weight="800">=</text>
+
+                <text x="492" y="26" text-anchor="middle" fill="#38BDF8" font-size="11.5" font-weight="800">Query (Tôi tìm gì?)</text>
+                <g transform="translate(464,32)">
+                  <rect width="26" height="13" fill="#0EA5E9"/><rect x="27" width="26" height="13" fill="#22C55E"/>
+                  <rect y="14" width="26" height="13" fill="#4ADE80"/><rect x="27" y="14" width="26" height="13" fill="#EC4899"/>
+                  <rect y="28" width="26" height="13" fill="#991B1B"/><rect x="27" y="28" width="26" height="13" fill="#EA580C"/>
+                  <rect y="42" width="26" height="13" fill="#FBBF24"/><rect x="27" y="42" width="26" height="13" fill="#2DD4BF"/>
+                </g>
+
+                <text x="492" y="102" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">Key (Tôi có gì?)</text>
+                <g transform="translate(464,108)">
+                  <rect width="26" height="13" fill="#FACC15"/><rect x="27" width="26" height="13" fill="#EA580C"/>
+                  <rect y="14" width="26" height="13" fill="#FB923C"/><rect x="27" y="14" width="26" height="13" fill="#3B82F6"/>
+                  <rect y="28" width="26" height="13" fill="#38BDF8"/><rect x="27" y="28" width="26" height="13" fill="#22D3EE"/>
+                  <rect y="42" width="26" height="13" fill="#15803D"/><rect x="27" y="42" width="26" height="13" fill="#2DD4BF"/>
+                </g>
+
+                <text x="492" y="176" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">Value (Nội dung gửi)</text>
+                <g transform="translate(464,182)">
+                  <rect width="26" height="13" fill="#EA580C"/><rect x="27" width="26" height="13" fill="#22C55E"/>
+                  <rect y="14" width="26" height="13" fill="#16A34A"/><rect x="27" y="14" width="26" height="13" fill="#9333EA"/>
+                  <rect y="28" width="26" height="13" fill="#14532D"/><rect x="27" y="28" width="26" height="13" fill="#EC4899"/>
+                  <rect y="42" width="26" height="13" fill="#9F1239"/><rect x="27" y="42" width="26" height="13" fill="#2DD4BF"/>
+                </g>
+
+                <path d="M 526 60 L 584 110" stroke="#38BDF8" stroke-width="1.8" marker-end="url(#vs-arr)"/>
+                <path d="M 526 134 L 584 134" stroke="#FB923C" stroke-width="1.8" marker-end="url(#vs-arr)"/>
+                <path d="M 526 208 L 584 156" stroke="#4ADE80" stroke-width="1.8" marker-end="url(#vs-arr)"/>
+
+                <rect x="590" y="34" width="314" height="196" rx="12" fill="#1E293B" stroke="#F97316" stroke-width="2"/>
+                <text x="747" y="58" text-anchor="middle" fill="#FDBA74" font-size="12" font-weight="800">CHÚ Ý ĐA ĐẦU (6 HEADS) + FFN</text>
+                <text x="747" y="84" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="700" font-family="JetBrains Mono">Softmax(Q·Kᵀ / √32) · V</text>
+                <text x="747" y="108" text-anchor="middle" fill="#E2E8F0" font-size="11">→ Skip 1: x = x + DropPath(MHSA(LN1(x)))</text>
+                <text x="747" y="132" text-anchor="middle" fill="#86EFAC" font-size="11">→ MLP: 192 → 384 (GELU) → 192</text>
+                <text x="747" y="156" text-anchor="middle" fill="#E2E8F0" font-size="11">→ Skip 2: x = x + DropPath(MLP(LN2(x)))</text>
+                <rect x="615" y="172" width="264" height="42" rx="8" fill="#0F172A" stroke="#38BDF8"/>
+                <text x="747" y="190" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="700">Lặp tuần tự 4 Block (Block 0 → 1 → 2 → 3)</text>
+                <text x="747" y="206" text-anchor="middle" fill="#94A3B8" font-size="10">Đầu ra giữ nguyên [B, 256, 192] qua LayerNorm(192)</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết Positional Embedding &amp; 4× Encoder Block</h4>
+                <ul>
+                  <li><strong>Cộng <code>pos_embed [1, 256, 192]</code>:</strong> Self-Attention xem 256 tokens như một tập hợp không thứ tự. Việc cộng thẳng mã tọa độ học được (làm tròn <code>trunc_normal std=0.02</code>) giữ nguyên kích thước <code>[B, 256, 192]</code> nhưng ghim vị trí lưới <code>16×16</code> vào từng mảnh ghép.</li>
+                  <li><strong>Cơ chế <code>Q, K, V</code> trong 1 Encoder Block:</strong> Mỗi Block gồm đúng <strong>2 chặng con nối tiếp</strong>: (1) <code>LayerNorm 1 → MHSA</code>: chiếu <code>X</code> qua <code>W_q, W_k, W_v</code> tách làm <code>6 heads × 32 dim</code>, tính điểm liên kết giữa toàn bộ <code>256 × 256</code> cặp mảnh rồi cộng nối tắt Skip 1; (2) <code>LayerNorm 2 → MLP (192→384→192)</code> + GELU để từng mảnh tự tiêu hóa thông tin, rồi cộng Skip 2.</li>
+                  <li><strong>Cấu trúc 4 Block tuần tự:</strong> Bốn khối chạy lần lượt <code>Block 0 → 1 → 2 → 3</code>, giống hệt nhau về bộ khung nhưng <strong>mỗi khối sở hữu trọng số riêng</strong> và có <code>DropPath</code> tăng dần tuyến tính từ <code>0 → 0.1</code> (<code>0.0, 0.033, 0.067, 0.100</code>).</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Tầm nhìn toàn cục khắc phục điểm yếu CNN thuần:</strong> Chỉ trong một phép tính Attention, mảnh chứa <strong>đỉnh tam giác đỏ</strong> có thể đối chiếu trực tiếp với <strong>hai mũi tên song song ngược chiều</strong> và nền vàng bên trong, tách biệt các lớp na ná nhau như <code>P.127*40/50/60/80</code> hay <code>W.205a/b/c</code>.</li>
+                  <li><strong>Tại sao chọn đúng 4 tầng Encoder:</strong> Vì ảnh đã đi qua CNN Stem &amp; Tokenizer trước đó và tập train chỉ có <code>9.977</code> ảnh (train 100% from scratch), 4 tầng (<code>1.188.096</code> params) đủ sâu để gom ngữ nghĩa toàn cục mà không bị phình tham số gây học vẹt như 6–12 tầng.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“4× Transformer Encoder là bộ não liên kết toàn cục của SignCCT-Coord: cho phép cả 256 mảnh ghép giao tiếp trực tiếp 1-1 qua 6 heads Q-K-V trước khi bước vào tổng hợp đặc trưng.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/model.py:L106-142 &amp; ngochung/model.py:L145-178)</summary>
+      <pre class="code-pre"><code>class MultiHeadSelfAttention(nn.Module):
+    &quot;&quot;&quot;Multi-Head Self-Attention built from scratch using explicit linear projections.&quot;&quot;&quot;
+
+    def __init__(self, embed_dim: int = 192, num_heads: int = 6, attn_drop: float = 0.0, proj_drop: float = 0.1) -&gt; None:
+        super().__init__()
+        if embed_dim % num_heads != 0:
+            raise ValueError(f&quot;embed_dim ({embed_dim}) must be divisible by num_heads ({num_heads})&quot;)
+        self.embed_dim = embed_dim
+        self.num_heads = num_heads
+        self.head_dim = embed_dim // num_heads
+        self.scale = self.head_dim ** -0.5
+
+        self.qkv = nn.Linear(embed_dim, embed_dim * 3, bias=True)
+        self.attn_drop_p = float(attn_drop)
+        self.attn_drop = nn.Dropout(attn_drop)
+        self.proj = nn.Linear(embed_dim, embed_dim, bias=True)
+        self.proj_drop = nn.Dropout(proj_drop)
+
+    def forward(self, x: torch.Tensor, return_attn: bool = False) -&gt; tuple[torch.Tensor, torch.Tensor | None]:
+        b, n, c = x.shape
+        qkv = self.qkv(x).reshape(b, n, 3, self.num_heads, self.head_dim).permute(2, 0, 3, 1, 4)
+        q, k, v = qkv.unbind(0)  # each [B, heads, N, head_dim]
+
+        if return_attn:
+            attn = (q * self.scale) @ k.transpose(-2, -1)
+            attn = attn.softmax(dim=-1)
+            attn_dropped = self.attn_drop(attn)
+            out = attn_dropped @ v
+        else:
+            out = F.scaled_dot_product_attention(
+                q, k, v, dropout_p=self.attn_drop_p if self.training else 0.0
+            )
+            attn = None
+
+        out = out.transpose(1, 2).reshape(b, n, c)
+        out = self.proj_drop(self.proj(out))
+        return out, attn
+
+class TransformerEncoderBlock(nn.Module):
+    &quot;&quot;&quot;Pre-LayerNorm Transformer Encoder Block with MHSA, DropPath, and GELU FFN.&quot;&quot;&quot;
+
+    def __init__(
+        self,
+        embed_dim: int = 192,
+        num_heads: int = 6,
+        mlp_ratio: float = 2.0,
+        dropout: float = 0.1,
+        drop_path: float = 0.0,
+    ) -&gt; None:
+        super().__init__()
+        hidden_dim = int(embed_dim * mlp_ratio)
+        self.norm1 = nn.LayerNorm(embed_dim)
+        self.attn = MultiHeadSelfAttention(
+            embed_dim=embed_dim, num_heads=num_heads, attn_drop=dropout * 0.5, proj_drop=dropout
+        )
+        self.drop_path1 = DropPath(drop_path)
+
+        self.norm2 = nn.LayerNorm(embed_dim)
+        self.ffn = nn.Sequential(
+            nn.Linear(embed_dim, hidden_dim),
+            nn.GELU(),
+            nn.Dropout(dropout),
+            nn.Linear(hidden_dim, embed_dim),
+            nn.Dropout(dropout),
+        )
+        self.drop_path2 = DropPath(drop_path)
+
+    def forward(self, x: torch.Tensor, return_attn: bool = False) -&gt; tuple[torch.Tensor, torch.Tensor | None]:
+        attn_out, attn_map = self.attn(self.norm1(x), return_attn=return_attn)
+        x = x + self.drop_path1(attn_out)
+        x = x + self.drop_path2(self.ffn(self.norm2(x)))
+        return x, attn_map</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-seqpool">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 6</span>
+                  <h2 class="panel-title">06. SequencePooling — Tính Trọng Số Softmax &amp; Gộp Thành 1 Vector [B, 192]</h2>
+                  <p class="panel-tagline">Đánh giá độ quan trọng của từng mảnh trong 256 mảnh bằng Linear(192→1) + Softmax, rồi nhân matmul để gom thành 1 vector đại diện duy nhất.</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Đầu vào</span><span class="stat-v">x: [B, 256, 192] (sau LayerNorm)</span></div><div class="stat-pill"><span class="stat-k">Cột trọng số</span><span class="stat-v">weights: [B, 256, 1] (tổng = 1.0)</span></div><div class="stat-pill"><span class="stat-k">Công thức gộp</span><span class="stat-v">matmul(weightsᵀ, x).squeeze(1)</span></div><div class="stat-pill"><span class="stat-k">Đầu ra (pooled)</span><span class="stat-v">[B, 192] (193 params)</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Ví dụ thu nhỏ 3 mảnh minh họa đúng 2 dòng code L190–L191 (weights [B,N,1] → pooled [B,D])</div>
+              <svg viewBox="0 0 920 225" class="vs-svg">
+                <text x="125" y="34" text-anchor="middle" fill="#7DD3FC" font-size="11.5" font-weight="800">1. MA TRẬN x [B, 256, 192]</text>
+                <text x="114" y="76" text-anchor="end" fill="#94A3B8" font-size="10.5">Mảnh 0 (Nền):</text>
+                <g transform="translate(122,62)"><rect width="24" height="18" fill="#475569"/><rect x="25" width="24" height="18" fill="#64748B"/></g>
+                <text x="176" y="75" fill="#94A3B8" font-size="10" font-family="JetBrains Mono">[0.1, 0.2]</text>
+
+                <text x="114" y="116" text-anchor="end" fill="#7DD3FC" font-size="10.5" font-weight="700">Mảnh 1 (Mũi tên):</text>
+                <g transform="translate(122,102)"><rect width="24" height="18" fill="#38BDF8"/><rect x="25" width="24" height="18" fill="#FACC15"/></g>
+                <text x="176" y="115" fill="#7DD3FC" font-size="10" font-family="JetBrains Mono">[5.0, 2.0]</text>
+
+                <text x="114" y="156" text-anchor="end" fill="#86EFAC" font-size="10.5" font-weight="700">Mảnh 2 (Viền đỏ):</text>
+                <g transform="translate(122,142)"><rect width="24" height="18" fill="#EF4444"/><rect x="25" width="24" height="18" fill="#22C55E"/></g>
+                <text x="176" y="155" fill="#86EFAC" font-size="10" font-family="JetBrains Mono">[3.0, 4.0]</text>
+
+                <path d="M 248 110 L 314 110" stroke="#FB923C" stroke-width="2.2" marker-end="url(#vs-arr)"/>
+                <text x="281" y="90" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="700">Linear(192→1)</text>
+                <text x="281" y="128" text-anchor="middle" fill="#FDBA74" font-size="9.5" font-weight="700">+ Softmax</text>
+
+                <rect x="322" y="26" width="280" height="172" rx="12" fill="#1E293B" stroke="#FB923C" stroke-width="1.8"/>
+                <text x="462" y="48" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">2. WEIGHTS [B, 256, 1] (TÍNH %)</text>
+                <text x="462" y="72" text-anchor="middle" fill="#94A3B8" font-size="11">Điểm thô: -1.0  →  e⁻¹ = 0.37  →  3.5%</text>
+                <text x="462" y="102" text-anchor="middle" fill="#7DD3FC" font-size="11" font-weight="700">Điểm thô: +2.0  →  e² = 7.39  →  70.5%</text>
+                <text x="462" y="132" text-anchor="middle" fill="#86EFAC" font-size="11" font-weight="700">Điểm thô: +1.0  →  e¹ = 2.72  →  26.0%</text>
+                <line x1="340" y1="150" x2="584" y2="150" stroke="#475569"/>
+                <text x="462" y="170" text-anchor="middle" fill="#FDE047" font-size="11">Tổng = 10.48 • Chia tổng → Đúng 100% (1.0)</text>
+                <text x="462" y="187" text-anchor="middle" fill="#94A3B8" font-size="9.5">(Lấy mũ e^z để xóa số âm trước khi chia tổng)</text>
+
+                <path d="M 608 110 L 664 110" stroke="#4ADE80" stroke-width="2.2" marker-end="url(#vs-arr)"/>
+                <text x="636" y="90" text-anchor="middle" fill="#86EFAC" font-size="10" font-weight="700">matmul</text>
+                <text x="636" y="128" text-anchor="middle" fill="#86EFAC" font-size="10" font-weight="700">squeeze(1)</text>
+
+                <rect x="670" y="34" width="234" height="156" rx="12" fill="#0B1120" stroke="#4ADE80" stroke-width="2"/>
+                <text x="787" y="58" text-anchor="middle" fill="#86EFAC" font-size="12" font-weight="800">3. ĐẦU RA POOLED [B, 192]</text>
+                <text x="787" y="84" text-anchor="middle" fill="#E2E8F0" font-size="10.5">0.035·x[0] + 0.705·x[1] + 0.260·x[2]</text>
+                <g transform="translate(709,98)">
+                  <rect width="26" height="22" fill="#38BDF8" stroke="#fff"/><rect x="27" width="26" height="22" fill="#F97316" stroke="#fff"/>
+                  <rect x="54" width="26" height="22" fill="#22C55E" stroke="#fff"/><rect x="81" width="26" height="22" fill="#FACC15" stroke="#fff"/>
+                  <rect x="108" width="26" height="22" fill="#A855F7" stroke="#fff"/><rect x="135" width="26" height="22" fill="#0EA5E9" stroke="#fff"/>
+                </g>
+                <text x="787" y="142" text-anchor="middle" fill="#FDE047" font-size="11.5" font-weight="700" font-family="JetBrains Mono">= [4.3085, 2.457, ...]</text>
+                <text x="787" y="168" text-anchor="middle" fill="#4ADE80" font-size="11" font-family="JetBrains Mono">1 hàng / ảnh → [B, 192]</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết toán học: Softmax &amp; Matmul có trọng số</h4>
+                <ul>
+                  <li><strong>Bước 1 — Chấm điểm &amp; chuyển ra phần trăm (<code>[B, 256, 1]</code>):</strong> Lớp <code>attn_pool = Linear(192 → 1)</code> thu chiều <code>192 → 1</code> để chấm cho từng mảnh 1 điểm thô <i>z<sub>i</sub></i>. Sau đó hàm <code>Softmax</code> (dọc <code>dim=1</code>, tức 256 mảnh của cùng 1 ảnh) tính <code>w_i = e^(z_i) / Σ e^(z_j)</code>. Việc lấy mũ <code>e^(z_i)</code> biến mọi điểm âm lẫn dương thành số dương trước khi chia tổng để tổng <code>256</code> trọng số luôn bằng đúng <code>100%</code> (<code>1.0</code>).</li>
+                  <li><strong>Bước 2 — Nhân trọng số &amp; cộng gộp (<code>[B, 192]</code>):</strong> <code>weights</code> (<code>[B, 256, 1]</code>) được xoay ngang thành <code>[B, 1, 256]</code> rồi nhân ma trận <code>matmul</code> với bảng gốc <code>x</code> (<code>[B, 256, 192]</code>) tương đương phép tính <code>pooled = Σ w_i · x_i</code> (i = 1..256). Lệnh <code>.squeeze(1)</code> xóa chiều <code>1</code> thừa ở giữa, trả về gọn <strong>1 vector 192 số cho mỗi ảnh (<code>[B, 192]</code>)</strong>.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Lọc bỏ rác viền ngoài ở ảnh crop thực tế:</strong> Khi cắt ảnh biển tròn hoặc tam giác từ khung hình chữ nhật ngoài đường phố (<code>street_coco</code>, <code>supplemental_test</code>), 4 góc luôn dính nền trời, cây cối hoặc mái nhà. Nếu dùng <code>Global Average Pooling</code> chia đều <code>1/256</code>, rác nền kéo loãng tín hiệu mũi tên; còn <code>SequencePooling</code> chỉ tốn đúng <code>193</code> tham số nhưng biết dìm trọng số nền xuống gần 0% và dồn tỷ trọng vào tâm biển báo.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“SequencePooling thay thế trung bình cộng đều bằng trung bình có trọng số học được: mảnh nào chứa chữ số và mũi tên thì đóng góp phần trăm lớn vào vector [B, 192], còn nền thừa bị gạt bỏ.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/model.py:L181-192)</summary>
+      <pre class="code-pre"><code>class SequencePooling(nn.Module):
+    &quot;&quot;&quot;Attention-weighted Sequence Pooling (Hassani et al., 2021) over token grid.&quot;&quot;&quot;
+
+    def __init__(self, embed_dim: int = 192) -&gt; None:
+        super().__init__()
+        self.attn_pool = nn.Linear(embed_dim, 1)
+
+    def forward(self, x: torch.Tensor) -&gt; tuple[torch.Tensor, torch.Tensor]:
+        # x: [B, N, D]
+        weights = F.softmax(self.attn_pool(x), dim=1)               # [B, N, 1]
+        pooled = torch.matmul(weights.transpose(1, 2), x).squeeze(1)  # [B, D]
+        return pooled, weights.squeeze(-1)</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-cosine">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 7</span>
+                  <h2 class="panel-title">07. CosineClassifier — Chuẩn Hóa Py-ta-go L2 &amp; Nhân Ma Trận Ra 52 Lớp</h2>
+                  <p class="panel-tagline">Chia vector [B, 192] và 52 vector mẫu [52, 192] cho độ dài Euclid của chính nó (vẫn giữ nguyên kích thước!), rồi nhân ma trận lấy cosθ × τ.</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Đầu vào</span><span class="stat-v">pooled [B, 192]</span></div><div class="stat-pill"><span class="stat-k">Bảng mẫu học được</span><span class="stat-v">weight [52, 192]</span></div><div class="stat-pill"><span class="stat-k">Chuẩn hóa L2</span><span class="stat-v">Chia Py-ta-go [B,1] → giữ [B,192]</span></div><div class="stat-pill"><span class="stat-k">Đầu ra</span><span class="stat-v">logits [B, 52] &amp; max_cosine_sim [B]</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Vì sao chia độ dài Py-ta-go vẫn giữ nguyên [B, 192], và nhân ma trận lại ra Cosine?</div>
+              <svg viewBox="0 0 920 225" class="vs-svg">
+                <rect x="16" y="28" width="278" height="170" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="155" y="52" text-anchor="middle" fill="#7DD3FC" font-size="11.5" font-weight="800">1. CHUẨN HÓA ĐỘ DÀI BẰNG 1</text>
+                <text x="155" y="76" text-anchor="middle" fill="#E2E8F0" font-size="11">VD ảnh 1: [3, 4] (vẫn đủ số phần tử!)</text>
+                <text x="155" y="98" text-anchor="middle" fill="#FDE047" font-size="11">Độ dài tạm L = √(3²+4²) = 5 ([B, 1])</text>
+                <text x="155" y="122" text-anchor="middle" fill="#4ADE80" font-size="11.5" font-weight="700">Chia ngược lại: [3/5, 4/5] = [0.6, 0.8]</text>
+                <text x="155" y="144" text-anchor="middle" fill="#CBD5E1" font-size="10.5">Kiểm tra: √(0.6²+0.8²) = 1.0 • Vẫn đủ 192 số!</text>
+                <text x="155" y="176" text-anchor="middle" fill="#38BDF8" font-size="11" font-family="JetBrains Mono">f_norm [B,192] &amp; w_norm [52,192]</text>
+
+                <path d="M 300 112 L 336 112" stroke="#FB923C" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="342" y="28" width="318" height="170" rx="12" fill="#0B1120" stroke="#FB923C" stroke-width="1.8"/>
+                <text x="501" y="52" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">2. NHÂN MA TRẬN = COSINE (‖a‖=‖b‖=1)</text>
+                <text x="501" y="76" text-anchor="middle" fill="#FDE047" font-size="11" font-family="JetBrains Mono">[B, 192] × [192, 52] → [B, 52]</text>
+                <g transform="translate(366,92)">
+                  <rect width="16" height="16" fill="#38BDF8"/><rect x="17" width="16" height="16" fill="#FACC15"/><rect x="34" width="16" height="16" fill="#22C55E"/>
+                  <rect y="18" width="16" height="16" fill="#F97316"/><rect x="17" y="18" width="16" height="16" fill="#A855F7"/><rect x="34" y="18" width="16" height="16" fill="#0EA5E9"/>
+                </g>
+                <text x="434" y="114" fill="#fff" font-size="15" font-weight="800">×</text>
+                <g transform="translate(454,90)">
+                  <rect width="14" height="14" fill="#EF4444"/><rect x="15" width="14" height="14" fill="#3B82F6"/><rect x="30" width="14" height="14" fill="#FACC15"/><rect x="45" width="14" height="14" fill="#22C55E"/>
+                  <rect y="15" width="14" height="14" fill="#22C55E"/><rect x="15" y="15" width="14" height="14" fill="#FB923C"/><rect x="30" y="15" width="14" height="14" fill="#38BDF8"/><rect x="45" y="15" width="14" height="14" fill="#A855F7"/>
+                  <rect y="30" width="14" height="14" fill="#F97316"/><rect x="15" y="30" width="14" height="14" fill="#2DD4BF"/><rect x="30" y="30" width="14" height="14" fill="#F43F5E"/><rect x="45" y="30" width="14" height="14" fill="#818CF8"/>
+                </g>
+                <text x="530" y="114" fill="#fff" font-size="15" font-weight="800">=</text>
+                <g transform="translate(548,92)">
+                  <rect width="18" height="16" fill="#475569"/><rect x="19" width="18" height="16" fill="#22C55E" stroke="#FDE047" stroke-width="1.5"/><rect x="38" width="18" height="16" fill="#64748B"/><rect x="57" width="18" height="16" fill="#334155"/>
+                  <rect y="18" width="18" height="16" fill="#64748B"/><rect x="19" y="18" width="18" height="16" fill="#475569"/><rect x="38" y="18" width="18" height="16" fill="#38BDF8" stroke="#FDE047" stroke-width="1.5"/><rect x="57" width="18" height="16" fill="#475569"/>
+                </g>
+                <text x="501" y="156" text-anchor="middle" fill="#E2E8F0" font-size="10.5">Ô (i, j) = cos(θ) giữa ảnh i và biển mẫu j ∈ [-1, +1]</text>
+                <text x="501" y="178" text-anchor="middle" fill="#FB923C" font-size="11" font-family="JetBrains Mono">max_cosine_sim [B] (dùng đuổi nền lạ)</text>
+
+                <path d="M 666 112 L 698 112" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="704" y="38" width="200" height="150" rx="12" fill="#1E293B" stroke="#4ADE80" stroke-width="2"/>
+                <text x="804" y="64" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">3. NHÂN NHIỆT ĐỘ τ</text>
+                <text x="804" y="90" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="700" font-family="JetBrains Mono">logits = τ · cosine_sim</text>
+                <text x="804" y="114" text-anchor="middle" fill="#E2E8F0" font-size="10.5">τ init = 16.0 (Ep20: ~11.78)</text>
+                <text x="804" y="134" text-anchor="middle" fill="#CBD5E1" font-size="10">Giãn điểm từ [-1,1] ra [-16,16]</text>
+                <text x="804" y="166" text-anchor="middle" fill="#4ADE80" font-size="12.5" font-weight="800" font-family="JetBrains Mono">logits [B, 52]</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết &amp; Phép tính đại số hình cầu</h4>
+                <ul>
+                  <li><strong>Chuẩn hóa độ dài L<sub>2</sub> không làm mất chiều vector:</strong> Với từng vector hàng <code>192</code> số, máy tính độ dài Py-ta-go tạm thời <code>L = √(Σ v_k²)</code> (cỡ <code>[B, 1]</code>), rồi lấy từng phần tử chia cho <i>L</i> (<code>F.normalize(p=2, dim=-1)</code>). Do đó kết quả <code>f_norm [B, 192]</code> và bảng mẫu <code>w_norm [52, 192]</code> <strong>giữ nguyên đủ 192 chiều</strong>, nhưng mọi vector đều nằm trên mặt cầu bán kính <code>= 1</code>.</li>
+                  <li><strong>Nhân 2 ma trận cho ra ngay ma trận Cosine:</strong> Vì <code>‖f_norm‖ = 1</code> và <code>‖w_norm‖ = 1</code>, công thức góc <code>cos(θ) = (a · b) / (‖a‖‖b‖)</code> rút gọn thành tích vô hướng <code>a · b</code>. Lệnh <code>F.linear</code> thực hiện phép nhân <code>[B, 192] × [192, 52] → [B, 52]</code>, mỗi ô <code>(i, j)</code> chính xác là <code>cos(θ) ∈ [-1, +1]</code> giữa ảnh <code>i</code> và lớp <code>j</code>.</li>
+                  <li><strong>Hệ số nhiệt độ <code>τ</code>:</strong> Nhân <code>cosine_sim</code> với tham số học được <code>τ</code> (khởi tạo <code>16.0</code>, đạt <code>~11.78</code> ở Epoch 20) để kéo giãn hiệu số nhỏ trên <code>[-1, +1]</code> thành <code>logits [B, 52]</code> sắc nét cho Softmax.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Trị thiên vị độ dài trọng số trên dữ liệu 246,5×:</strong> Ở lớp <code>Linear</code> thường, lớp phổ biến hay đẩy độ dài vector trọng số <code>|W_j|</code> phình to để chiếm ưu thế. Chuẩn hóa <code>L2</code> buộc 52 lớp thi đấu công bằng 100% dựa trên <strong>hình dáng (góc vector)</strong>.</li>
+                  <li><strong>Chốt chặn từ chối nền giả (<code>max_cosine_sim</code>):</strong> Giá trị Cosine lớn nhất trên 52 lớp được xuất kèm giúp Pipeline Detection từ chối thẳng các vùng nền hoặc vật thể lạ ngoài 52 lớp khi <code>max_cosine_sim &lt; 0.45</code>.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“CosineClassifier đưa đặc trưng ảnh và 52 khuôn mẫu về cùng độ dài bằng 1 trên siêu cầu, giúp nhận diện công bằng cho lớp cực hiếm và cung cấp chỉ số max_cosine_sim để loại nền đường khi detect.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/model.py:L195-220)</summary>
+      <pre class="code-pre"><code>class CosineClassifier(nn.Module):
+    &quot;&quot;&quot;L2-normalized Cosine Classifier with learnable scale tau (initialized to 16.0).
+
+    Returns both scaled <code>logits</code> [B, num_classes] and <code>max_cosine_sim</code> [B] for Open-Set
+    background rejection in Two-Stage Detection.
+    &quot;&quot;&quot;
+
+    def __init__(self, embed_dim: int = 192, num_classes: int = 52, init_tau: float = 16.0) -&gt; None:
+        super().__init__()
+        self.embed_dim = embed_dim
+        self.num_classes = num_classes
+        self.weight = nn.Parameter(torch.empty(num_classes, embed_dim))
+        self.log_tau = nn.Parameter(torch.tensor(math.log(float(init_tau)), dtype=torch.float32))
+        nn.init.kaiming_normal_(self.weight, nonlinearity=&quot;linear&quot;)
+
+    @property
+    def tau(self) -&gt; torch.Tensor:
+        return self.log_tau.exp().clamp(min=1.0, max=64.0)
+
+    def forward(self, x: torch.Tensor) -&gt; tuple[torch.Tensor, torch.Tensor]:
+        f_norm = F.normalize(x.float(), p=2, dim=-1)
+        w_norm = F.normalize(self.weight.float(), p=2, dim=-1)
+        cosine_sim = F.linear(f_norm, w_norm)                       # [B, num_classes]
+        max_cosine_sim = cosine_sim.max(dim=-1).values              # [B]
+        logits = (self.tau.float() * cosine_sim).to(dtype=x.dtype)  # [B, num_classes]
+        return logits, max_cosine_sim</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-loss">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 8</span>
+                  <h2 class="panel-title">08. LogitAdjustedSmoothLoss — Cân Bằng Mất Cân Bằng Lớp 246,5× Khi Train</h2>
+                  <p class="panel-tagline">Dịch chuyển logit lúc train bằng τ_la·log(π_y) kết hợp Label Smoothing (0.05) và tương thích nhãn mềm Mixup/CutMix [B, 52].</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Đầu vào</span><span class="stat-v">logits [B,52] &amp; targets [B] hoặc [B,52]</span></div><div class="stat-pill"><span class="stat-k">Tiên nghiệm</span><span class="stat-v">priors π_y = tần suất 52 lớp (9.977 ảnh)</span></div><div class="stat-pill"><span class="stat-k">Công thức</span><span class="stat-v">adj = logits + 1.0 · log(π_y)</span></div><div class="stat-pill"><span class="stat-k">Label Smoothing</span><span class="stat-v">ε = 0.05 (tương thích Mixup/CutMix)</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Cơ chế dịch chuyển Logit lúc Train để mở rộng biên cho lớp hiếm</div>
+              <svg viewBox="0 0 920 185" class="vs-svg">
+                <rect x="20" y="28" width="240" height="128" rx="12" fill="#1E293B" stroke="#F472B6" stroke-width="1.8"/>
+                <text x="140" y="54" text-anchor="middle" fill="#F9A8D4" font-size="11.5" font-weight="800">1. CỘNG TIÊN NGHIỆM log(π_y)</text>
+                <text x="140" y="80" text-anchor="middle" fill="#E2E8F0" font-size="11">Lớp đông: π lớn → trừ ít</text>
+                <text x="140" y="102" text-anchor="middle" fill="#FDE047" font-size="11">Lớp hiếm: π bé → trừ RẤT SÂU</text>
+                <text x="140" y="132" text-anchor="middle" fill="#7DD3FC" font-size="10.5" font-family="JetBrains Mono">adj = logits + τ_la·log(π_y)</text>
+
+                <path d="M 268 92 L 320 92" stroke="#F472B6" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="328" y="28" width="275" height="128" rx="12" fill="#1E293B" stroke="#FB923C" stroke-width="1.8"/>
+                <text x="465" y="54" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">2. LABEL SMOOTHING (ε=0.05)</text>
+                <text x="465" y="80" text-anchor="middle" fill="#E2E8F0" font-size="11">Nhãn cứng: one_hot → 0.95 &amp; 0.05/52</text>
+                <text x="465" y="102" text-anchor="middle" fill="#86EFAC" font-size="11">Nhãn mềm Mixup/CutMix [B,52]: hỗ trợ thẳng!</text>
+                <text x="465" y="132" text-anchor="middle" fill="#CBD5E1" font-size="10">Không ép 100% cứng nhắc → chống overfit</text>
+
+                <path d="M 610 92 L 660 92" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="668" y="28" width="232" height="128" rx="12" fill="#0B1120" stroke="#4ADE80" stroke-width="2"/>
+                <text x="784" y="54" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">3. CROSS-ENTROPY &amp; TEST</text>
+                <text x="784" y="82" text-anchor="middle" fill="#E2E8F0" font-size="11">-Σ smooth_targets · log_softmax(adj)</text>
+                <text x="784" y="110" text-anchor="middle" fill="#FDE047" font-size="11" font-weight="700">Lúc Test: BỎ cộng log(π_y)!</text>
+                <text x="784" y="134" text-anchor="middle" fill="#94A3B8" font-size="10">→ Biên cho lớp hiếm rộng hẳn ra</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết Logit Adjustment &amp; Label Smoothing</h4>
+                <ul>
+                  <li><strong>Cơ chế dịch chuyển tiên nghiệm (Menon et al., ICLR 2021):</strong> Trong lúc huấn luyện, hàm loss cộng <code>τ_la · log(π_y)</code> vào logits thô (<code>τ_la = 1.0</code>). Do <code>π_y ∈ (0, 1)</code>, lớp càng hiếm có <code>π_y</code> càng nhỏ nên <code>log(π_y)</code> càng âm sâu — khiến <code>adj_logits</code> của lớp hiếm bị kéo tụt mạnh lúc train. Để giảm được Loss, mạng buộc phải học đặc trưng cực sắc nhằm đẩy <code>logits</code> gốc của lớp hiếm lên cao hơn nhiều so với lớp đông.</li>
+                  <li><strong>Hòa hợp với Mixup/CutMix &amp; Smoothing:</strong> Thay Focal Loss (dễ gây nhiễu trên nhãn mềm và lớp siêu ít mẫu) bằng Label Smoothing <code>ε = 0.05</code>: <code>smooth = (1 - ε)·target + ε/52</code>, chạy thống nhất cho cả nhãn cứng <code>[B]</code> và nhãn trộn <code>[B, 52]</code>.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Kết quả thực đo</h4>
+                <ul>
+                  <li><strong>Combo trị đuôi dài 246,5×:</strong> Kết hợp oversampling tối thiểu <strong>20 mẫu/epoch</strong> cho các lớp <code>&lt; 15</code> mẫu (như <code>W.246c</code>) cùng <code>LogitAdjustedSmoothLoss</code> và lịch <code>Warmup (4 ep) + Cosine Annealing (max_cycle_epochs=60)</code> nối tiếp mượt khi <code>--resume</code>.</li>
+                  <li><strong>Hiệu quả thực tế (Colab T4 Epoch 20):</strong> Đạt <strong>98.84% Combined Acc / 97.55% Macro F1</strong> trên <code>1.721</code> ảnh test, riêng nhóm lớp đuôi dài (<code>&lt; 30</code> mẫu) đạt <strong>85.78% Mean F1</strong> và nhóm <code>&lt; 32 px</code> đạt <strong>98.95% Acc</strong>.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Bỏ phần bù tiên nghiệm lúc Test giúp ranh giới quyết định của lớp hiếm tự động mở rộng ra, khắc phục tình trạng thiên vị đa số của Cross-Entropy truyền thống.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/losses.py:L10-58)</summary>
+      <pre class="code-pre"><code>class LogitAdjustedSmoothLoss(nn.Module):
+    &quot;&quot;&quot;Logit Adjustment Cross-Entropy (Menon et al., ICLR 2021) + Label Smoothing.
+
+    Adjusts raw logits during training by adding <code>tau_la * log(pi_y)</code> so rare tail
+    classes (e.g., W.246c with 4 samples) obtain wider classification margins without
+    distorting soft-target gradients from Mixup/CutMix.
+    &quot;&quot;&quot;
+
+    def __init__(
+        self,
+        priors: np.ndarray | torch.Tensor,
+        tau_la: float = 1.0,
+        label_smoothing: float = 0.05,
+    ) -&gt; None:
+        super().__init__()
+        if isinstance(priors, np.ndarray):
+            priors_t = torch.from_numpy(priors).float()
+        else:
+            priors_t = priors.detach().clone().float()
+
+        priors_t = priors_t / priors_t.sum().clamp_min(1e-12)
+        logit_adj = float(tau_la) * torch.log(priors_t.clamp_min(1e-8))
+        self.register_buffer(&quot;logit_adj&quot;, logit_adj.unsqueeze(0))  # [1, C]
+        self.tau_la = float(tau_la)
+        self.label_smoothing = float(label_smoothing)
+
+    def forward(self, logits: torch.Tensor, targets: torch.Tensor) -&gt; torch.Tensor:
+        &quot;&quot;&quot;Compute Logit-Adjusted Cross-Entropy Loss.
+
+        Args:
+            logits: Raw model logits of shape [B, C].
+            targets: Either integer class indices [B] or soft target probabilities [B, C].
+        &quot;&quot;&quot;
+        num_classes = logits.size(-1)
+        adj_logits = logits + self.logit_adj.to(device=logits.device, dtype=logits.dtype)
+        log_probs = F.log_softmax(adj_logits, dim=-1)
+
+        eps = self.label_smoothing
+        if targets.ndim == 1:
+            one_hot = F.one_hot(targets.long(), num_classes=num_classes).to(dtype=logits.dtype)
+            smooth_targets = (1.0 - eps) * one_hot + (eps / num_classes)
+        elif targets.ndim == 2:
+            soft = targets.to(device=logits.device, dtype=logits.dtype)
+            smooth_targets = (1.0 - eps) * soft + (eps / num_classes)
+        else:
+            raise ValueError(f&quot;Expected targets of rank 1 or 2, got shape {tuple(targets.shape)}&quot;)
+
+        loss = -(smooth_targets * log_probs).sum(dim=-1).mean()
+        return loss</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+            <section class="slide-panel" id="panel-detect">
+              <div class="panel-head">
+                <div>
+                  <span class="panel-badge">LÝ THUYẾT &amp; ÁP DỤNG • BƯỚC 9</span>
+                  <h2 class="panel-title">09. Two-Stage Detection Toàn Cảnh — Khoanh Vùng &amp; Lọc Open-Set</h2>
+                  <p class="panel-tagline">Giải pháp phát hiện + phân loại 100% From Scratch từ dữ liệu train chỉ có ảnh crop: Proposer HSV/LAB+MSER kết hợp Cosine Rejection.</p>
+                </div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Proposal Recall@0.5</span><span class="stat-v">100.0% (8.46 khung/cảnh)</span></div><div class="stat-pill"><span class="stat-k">Ngưỡng lọc Stage 2</span><span class="stat-v">max_cos &gt;= 0.45 &amp; prob &gt;= 0.35</span></div><div class="stat-pill"><span class="stat-k">Loại nền giả</span><span class="stat-v">77.12% khung nền bị từ chối</span></div><div class="stat-pill"><span class="stat-k">mAP@0.5 / Mean IoU</span><span class="stat-v">74.72% / 82.75% (78 cảnh)</span></div></div>
+              </div>
+              <div class="panel-body">
+                
+            <div class="visual-stage">
+              <div class="vs-title">Pipeline phát hiện + phân loại 2 giai đoạn trên ảnh đường phố thực tế</div>
+              <svg viewBox="0 0 920 195" class="vs-svg">
+                <rect x="16" y="28" width="278" height="140" rx="12" fill="#1E293B" stroke="#38BDF8" stroke-width="1.8"/>
+                <text x="155" y="52" text-anchor="middle" fill="#7DD3FC" font-size="11.5" font-weight="800">GIAI ĐOẠN 1: REGION PROPOSER</text>
+                <text x="155" y="76" text-anchor="middle" fill="#E2E8F0" font-size="11">1. Gray-World + CLAHE khử ám nắng</text>
+                <text x="155" y="98" text-anchor="middle" fill="#E2E8F0" font-size="11">2. Lọc 3 màu VN (Đỏ, Xanh, Vàng) HSV+LAB</text>
+                <text x="155" y="120" text-anchor="middle" fill="#E2E8F0" font-size="11">3. Contour approxPolyDP + MSER + NMS 0.45</text>
+                <text x="155" y="150" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="700">Recall 100% • TB ~8.46 khung/ảnh</text>
+
+                <path d="M 300 98 L 342 98" stroke="#FB923C" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="348" y="28" width="265" height="140" rx="12" fill="#1E293B" stroke="#FB923C" stroke-width="1.8"/>
+                <text x="480" y="52" text-anchor="middle" fill="#FDBA74" font-size="11.5" font-weight="800">GIAI ĐOẠN 2: SIGNCCT + COSINE REJECT</text>
+                <text x="480" y="78" text-anchor="middle" fill="#E2E8F0" font-size="11">Cắt K khung → CLAHE Bicubic 64×64</text>
+                <text x="480" y="100" text-anchor="middle" fill="#E2E8F0" font-size="11">Chạy SignCCTCoord → logits &amp; max_cos</text>
+                <text x="480" y="124" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="700">Nếu cos &lt; 0.45 hoặc prob &lt; 0.35 → LOẠI!</text>
+                <text x="480" y="150" text-anchor="middle" fill="#FDE047" font-size="10.5">Đuổi sạch 77.12% áo đỏ / biển quảng cáo</text>
+
+                <path d="M 618 98 L 660 98" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
+
+                <rect x="666" y="28" width="236" height="140" rx="12" fill="#0B1120" stroke="#4ADE80" stroke-width="2"/>
+                <text x="784" y="54" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">KẾT QUẢ CUỐI (78 CẢNH)</text>
+                <text x="784" y="84" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Detection Recall@0.5: 91.03%</text>
+                <text x="784" y="108" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Mean Matched IoU: 82.75%</text>
+                <text x="784" y="136" text-anchor="middle" fill="#4ADE80" font-size="13" font-weight="800">mAP@0.5 = 74.72%</text>
+              </svg>
+            </div>
+
+            <div class="theory-grid">
+              <div class="exp-box">
+                <h4>📐 Lý thuyết Pipeline Hai Giai Đoạn (Two-Stage Open-Set)</h4>
+                <ul>
+                  <li><strong>Giai đoạn 1 (<code>detector.py</code>) — Đề xuất ứng viên không cần nhãn bbox train:</strong> Cân bằng trắng <code>Gray-World</code> khử ám nắng, phân vùng màu kép <code>HSV + LAB</code> theo 3 màu QCVN 41:2019 (Đỏ, Xanh dương, Vàng), bắt đa giác bằng <code>findContours + approxPolyDP</code> kết hợp <code>MSER</code> đa ngưỡng cho biển bạc màu, lọc tỷ lệ hình học và khử trùng lặp bằng <code>NMS (IoU = 0.45)</code>.</li>
+                  <li><strong>Giai đoạn 2 (<code>inference.py</code>) — Lọc bằng năng lượng &amp; Cosine Rejection:</strong> Thay vì trộn lớp <code>Background</code> giả làm giảm độ chính xác của Classifier 52 lớp gốc, ta tận dụng trực tiếp <code>max_cosine_sim</code> từ <code>CosineClassifier</code>: mọi khung ứng viên có <code>max_cosine_sim &lt; 0.45</code> hoặc xác suất softmax <code>&lt; 0.35</code> đều bị loại khỏi đầu ra, sau đó chạy NMS theo từng lớp và chấm điểm <code>0.65·prob + 0.35·cos</code>.</li>
+                </ul>
+              </div>
+              <div class="exp-box">
+                <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
+                <ul>
+                  <li><strong>Hiệu năng thực chứng trên 78 cảnh toàn cảnh (<code>supplemental_test</code>):</strong> Giai đoạn 1 đạt <strong>Proposal Recall@0.5 = 100%</strong> chỉ với trung bình <code>8,46</code> khung/cảnh; Giai đoạn 2 loại bỏ được <strong>77,12%</strong> vùng nền giả (áo đỏ, biển hiệu xanh...), đạt <strong>Detection Recall@0.5 = 91,03%</strong>, <strong>Mean IoU = 82,75%</strong> và <strong>mAP@0.5 = 74,72%</strong>.</li>
+                  <li><strong>Ứng xử với biển lạ ngoài tập train (như biển W.235):</strong> Vì 52 lớp trong <code>classes.csv</code> không chứa W.235, ngưỡng <code>cosine_reject_thresh = 0.45</code> giúp nhận diện đây là vật thể ngoài tập đã học thay vì gán nhầm bừa bãi.</li>
+                  <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Nhờ tách biệt Region Proposer hình thái-màu sắc và Cosine Rejection 52 lớp, hệ thống hoàn thiện bài toán Detection từ đầu mà không phụ thuộc bất kỳ pre-trained detector nào.”</em></li>
+                </ul>
+              </div>
+            </div>
+            
+    <details class="code-toggle">
+      <summary>📄 Xem mã nguồn thực tế trong repo (ngochung/detector.py &amp; inference.py)</summary>
+      <pre class="code-pre"><code>    def propose(self, rgb: np.ndarray) -&gt; tuple[np.ndarray, np.ndarray]:
+        &quot;&quot;&quot;Return <code>(boxes [M, 4], proposal_scores [M])</code> in <code>(x1, y1, x2, y2)</code> pixel coordinates.&quot;&quot;&quot;
+        h, w = rgb.shape[:2]
+        enhanced = gray_world_and_clahe(rgb)
+        masks = segment_vn_sign_colors(enhanced)
+        c_boxes, c_scores = self._extract_from_masks(masks, h, w)
+
+        gray = (
+            0.299 * enhanced[..., 0].astype(np.float32)
+            + 0.587 * enhanced[..., 1].astype(np.float32)
+            + 0.114 * enhanced[..., 2].astype(np.float32)
+        ).astype(np.uint8)
+        m_boxes, m_scores = self._extract_from_mser(gray, h, w)
+
+        all_boxes = c_boxes + m_boxes
+        all_scores = c_scores + m_scores
+        if not all_boxes:
+            return np.zeros((0, 4), dtype=np.float32), np.zeros((0,), dtype=np.float32)
+
+        boxes_arr = np.array(all_boxes, dtype=np.float32)
+        scores_arr = np.array(all_scores, dtype=np.float32)
+
+        bw = boxes_arr[:, 2] - boxes_arr[:, 0]
+        bh = boxes_arr[:, 3] - boxes_arr[:, 1]
+        pad_x = bw * self.pad_ratio
+        pad_y = bh * self.pad_ratio
+        boxes_arr[:, 0] = np.clip(boxes_arr[:, 0] - pad_x, 0.0, w - 1.0)
+        boxes_arr[:, 1] = np.clip(boxes_arr[:, 1] - pad_y, 0.0, h - 1.0)
+        boxes_arr[:, 2] = np.clip(boxes_arr[:, 2] + pad_x, 1.0, float(w))
+        boxes_arr[:, 3] = np.clip(boxes_arr[:, 3] + pad_y, 1.0, float(h))
+
+        keep = nms_boxes(boxes_arr, scores_arr, iou_thresh=self.nms_iou_thresh)
+        keep = keep[: self.max_proposals]
+        return boxes_arr[keep], scores_arr[keep]
+
+# --- Stage 2 Rejection (inference.py:L147-L178) ---
+        batch = self._preprocess_crops_to_batch(crops)
+        logits, max_sims = self.model(batch, return_sim=True)
+        probs = torch.softmax(logits.float(), dim=-1)
+        energies = -torch.logsumexp(logits.float(), dim=-1)
+        max_probs, pred_ids = probs.max(dim=-1)
+
+        kept_detections: list[dict[str, Any]] = []
+        rejected_bg = 0
+        for local_i, prop_i in enumerate(valid_prop_indices):
+            cos_val = float(max_sims[local_i].item())
+            prob_val = float(max_probs[local_i].item())
+            energy_val = float(energies[local_i].item())
+            cid = int(pred_ids[local_i].item())
+
+            if cos_val &lt; cos_thr or prob_val &lt; p_thr:
+                rejected_bg += 1
+                continue
+
+            combined_score = 0.65 * prob_val + 0.35 * max(0.0, cos_val)
+            kept_detections.append(
+                {
+                    &quot;bbox&quot;: [round(float(v), 2) for v in prop_boxes[prop_i].tolist()],
+                    &quot;class_id&quot;: cid,
+                    &quot;code&quot;: self.classes[cid][&quot;code&quot;],
+                    &quot;name_vi&quot;: self.classes[cid][&quot;name_vi&quot;],
+                    &quot;score&quot;: round(float(combined_score), 4),
+                    &quot;prob&quot;: round(prob_val, 4),
+                    &quot;max_cosine_sim&quot;: round(cos_val, 4),
+                    &quot;energy&quot;: round(energy_val, 4),
+                    &quot;proposal_score&quot;: round(float(prop_scores[prop_i]), 4),
+                }
+            )</code></pre>
+    </details>
+    
+            
+              </div>
+            </section>
+            
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      var ORDER = ["overview", "vflow", "prep", "stem", "tok1", "coord", "encoder", "seqpool", "cosine", "loss", "detect"];
+      var currentId = "overview";
+
+      window.selectTab = function (id) {
+        if (ORDER.indexOf(id) === -1) return;
+        currentId = id;
+
+        document.querySelectorAll(".sb-tab").forEach(function (btn) {
+          btn.classList.toggle("active", btn.getAttribute("data-tab") === id);
+        });
+        document.querySelectorAll(".slide-panel").forEach(function (panel) {
+          panel.classList.toggle("active", panel.id === "panel-" + id);
+        });
+        var main = document.querySelector(".pres-main");
+        if (main) main.scrollTop = 0;
+      };
+
+      window.stepTab = function (delta) {
+        var idx = ORDER.indexOf(currentId);
+        var next = (idx + delta + ORDER.length) % ORDER.length;
+        window.selectTab(ORDER[next]);
+      };
+
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+          e.preventDefault();
+          window.stepTab(1);
+        } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+          e.preventDefault();
+          window.stepTab(-1);
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

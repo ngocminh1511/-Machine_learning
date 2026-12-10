@@ -2,9 +2,9 @@
   "test_samples": 1721,
   "train_samples": 9977,
   "validation_samples": 1659,
-  "measurement": "recorded_training_run",
+  "measurement": "recorded_training_run_and_local_eval",
   "precision": "rounded_as_reported",
-  "checkpoint_local": false,
+  "checkpoint_local": true,
   "model": "SignCCT-Coord",
   "params": 1569282,
   "epochs_completed": 21,
@@ -16,6 +16,21 @@
     "weighted_f1": 0.9888,
     "top5_accuracy": 0.9965
   },
+  "detection_78_scenes": {
+    "stage1_proposal_recall_at_0.5": 1.0,
+    "detection_recall_at_0.5": 0.9103,
+    "mean_matched_iou": 0.8275,
+    "map_at_0.5": 0.7472,
+    "background_rejection_rate": 0.7712
+  },
+  "ablation_modal_l4_20ep": {
+    "01_full_signcct_4blk": {"params": 1569282, "combined_acc": 0.9861, "combined_f1": 0.9697, "supp_acc": 0.9487, "vn_other_acc": 0.8947},
+    "02_signcct_2blk": {"params": 975234, "combined_acc": 0.9814, "combined_f1": 0.9559, "supp_acc": 0.8846, "vn_other_acc": 0.6842},
+    "03_signcct_6blk": {"params": 2163330, "combined_acc": 0.9884, "combined_f1": 0.9724, "supp_acc": 0.9231, "vn_other_acc": 0.7895},
+    "04_signcct_no_coordatt": {"params": 1562850, "combined_acc": 0.9831, "combined_f1": 0.9591, "supp_acc": 0.9103, "vn_other_acc": 0.7368},
+    "05_vit_original_scratch": {"params": 5534452, "combined_acc": 0.9541, "combined_f1": 0.9127, "supp_acc": 0.6923, "vn_other_acc": 0.3684},
+    "06_vit_pretrained_finetune": {"params": 5534452, "combined_acc": 0.9901, "combined_f1": 0.9821, "supp_acc": 0.9487, "vn_other_acc": 0.8947}
+  },
   "evidence": "../RESULTS.md",
-  "checkpoint_recorded_at": "Google Drive: MyDrive/ML_TrafficSign/runs/best_checkpoint.pt"
+  "checkpoint_recorded_at": "outputs/checkpoints/best_checkpoint.pt"
 }

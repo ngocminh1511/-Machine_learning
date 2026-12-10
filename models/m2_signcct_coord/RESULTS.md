@@ -185,3 +185,39 @@ python -u ngochung/inference.py \
     --checkpoint ngochung/runs/best_checkpoint.pt \
     --eval-detection
 ```
+
+
+---
+
+## 5. Thực Nghiệm Ablation & Đối Chứng 6 Mô Hình Transformer (20 Epochs — Modal GPU L4)
+
+Để chứng minh bằng số liệu thực tế vai trò của **`Coordinate Attention`**, độ sâu **`4 Blocks`** (so với `2` và `6` blocks), cũng như sự vượt trội trước **Vision Transformer gốc (`ViT-Tiny/16`)**, toàn bộ 6 mô hình được huấn luyện đồng nhất **20 epochs** trên GPU NVIDIA L4 (Modal.com), cùng Fold 0 (`seed = 42`), cùng `Warmup 3 + Cosine (20 epochs)` và `LogitAdjustedSmoothLoss` (chi tiết trong [outputs/ablation_6models/ABLATION_REPORT.md](outputs/ablation_6models/ABLATION_REPORT.md)):
+
+| STT | Mô hình | Tham số | LR | Best Ep | Val F1 | Combined Acc | Combined F1 | Legacy Acc | Supp Acc | `vn_other` Acc | `< 32 px` Acc | Confusable F1 | Tail F1 (<30) | Time (s) |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 1 | **`SignCCT-Coord` (Full, 4 Blocks)** | `1,569,282` | `0.001` | 16 | 96.83% | **98.61%** | 96.97% | 98.78% | **94.87%** | **89.47%** | 99.08% | **95.21%** | 84.00% | 248.4s |
+| 2 | `SignCCT-Coord` (2 Blocks) | `975,234` | `0.001` | 14 | 96.92% | 98.14% | 95.59% | 98.60% | 88.46% | 68.42% | 98.68% | 93.68% | 73.54% | 228.8s |
+| 3 | `SignCCT-Coord` (6 Blocks) | `2,163,330` | `0.001` | 18 | 96.58% | **98.84%** | 97.24% | 99.15% | 92.31% | 78.95% | **99.34%** | 95.60% | 85.96% | 272.5s |
+| 4 | Transformer tự xây (Bỏ `CoordAtt`) | `1,562,850` | `0.001` | 18 | 96.44% | 98.31% | 95.91% | 98.66% | 91.03% | 73.68% | 98.81% | 94.42% | 75.82% | 238.0s |
+| 5 | `ViT-Tiny/16` gốc (Train từ đầu) | `5,534,452` | `0.001` | 19 | 90.54% | 95.41% | 91.27% | 96.65% | 69.23% | 36.84% | 97.76% | 90.31% | 61.85% | 300.9s |
+| 6 | `ViT-Tiny/16` ImageNet (Finetune — Trần) | `5,534,452` | `0.0001` | 15 | **97.78%** | **99.01%** | **98.21%** | **99.21%** | **94.87%** | **89.47%** | **99.34%** | 94.97% | **97.78%** | 294.5s |
+
+### Kết luận rút ra từ thực nghiệm Ablation:
+1. **Vai trò của `CoordAtt` (`+6.432` params = `+0,4%`):** Bỏ `CoordAtt` làm sụt giảm toàn diện: `vn_other` tụt **`-15,79%`** (`89,47% → 73,68%`), `Supplemental` tụt **`-3,84%`**, `Tail F1` tụt **`-8,18%`**, và `Confusable F1` tụt `-0,79%`.
+2. **Độ sâu tối ưu `4 Blocks`:** `2 Blocks` quá nông (`vn_other` chỉ `68,42%`); `6 Blocks` nặng thêm `+37,9%` tham số nhưng bắt đầu overfit tập crop nên `Val F1` giảm (`96,58% < 96,83%`) và tụt mạnh trên ảnh thực tế (`vn_other` giảm `-10,52%`).
+3. **Vượt trội `ViT-Tiny/16` gốc train từ đầu & tiệm cận bản Pre-trained ImageNet:** `SignCCT-Coord` (`1,57M`, From Scratch) vượt `ViT-Tiny/16` Scratch (`5,53M`) tới **`+3,20%` Combined Acc**, **`+25,64%` Supplemental**, **`+52,63%` `vn_other`**; đồng thời **đạt ngang bằng 100% với bản `ViT-Tiny/16` Pre-trained ImageNet trên cả `Supplemental` (`94,87%`) lẫn `vn_other` (`89,47%`)** và nhỉnh hơn trên 13 lớp dễ nhầm (`95,21%` vs `94,97%`).
+
+---
+
+## 6. Kết Quả Two-Stage Detection Toàn Cảnh (`78` GT Boxes — `supplemental_test`)
+
+Trích từ [outputs/detection_eval_report.json](outputs/detection_eval_report.json) (giao thức `bbox_canvas_reconstruction`, hoàn toàn không dùng pre-trained detector):
+
+| Chỉ số Detection | Giá trị đo thực tế | Ghi chú kỹ thuật |
+|---|---:|---|
+| **Stage-1 Proposal Recall@0.5** | **`100,00%`** (`1.0`) | `Gray-World + CLAHE + HSV/LAB + Contour/MSER + NMS(0.45)` |
+| **Số đề xuất TB / ảnh** | `8,46` khung | Gọn nhẹ, không bùng nổ khung dư |
+| **Tỷ lệ loại bỏ nền giả (Stage 2)** | **`77,12%`** | Lọc Open-Set bằng `max_cosine_sim < 0.45` hoặc `prob < 0.35` |
+| **End-to-End Detection Recall@0.5** | **`91,03%`** | Sau khi lọc nền và phân loại 52 lớp |
+| **Mean Matched IoU** | **`82,75%`** | Độ khớp khung định vị cao |
+| **End-to-End mAP@0.5** | **`74,72%`** | Hoàn toàn 100% From Scratch từ dữ liệu train chỉ có ảnh crop |
