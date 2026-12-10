@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import csv
 import json
-import re
 from pathlib import Path
 
 from registry import M1_DIR, M2_ABL, M2_DIR, M3_DIR, ROOT
@@ -28,42 +27,68 @@ def _row(key, group, name, params, img, **kw):
     return base
 
 
+M1_RUNS = [  # (key demo, tên run trong se_resnet_m1.ipynb, tên hiển thị, ảnh vào)
+    ("m1_se_resnet", "se_resnet", "SE-ResNet (mô hình chọn)", 48),
+    ("m1_resnet", "resnet", "ResNet (không SE)", 48),
+    ("m1_resnet18_scratch", "resnet18_scratch", "ResNet-18 train từ đầu", 112),
+    ("m1_resnet18_ft", "resnet18_finetune", "ResNet-18 fine-tune ImageNet", 112),
+]
+M1_NEW = M1_DIR / "outputs_se_resnet"
+
+
+def _pct(cell: str) -> float | None:
+    cell = cell.replace("*", "").replace("%", "").replace(",", ".").strip()
+    try:
+        return float(cell) / 100
+    except ValueError:
+        return None
+
+
+def _results_md_resnet() -> dict | None:
+    """Dòng 'ResNet (không SE)' ở mục 4 của RESULTS.md (nguồn số liệu chuẩn của M1)."""
+    p = M1_DIR / "RESULTS.md"
+    if not p.is_file():
+        return None
+    for line in p.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) == 8 and cells[0].replace("*", "") == "ResNet (không SE)":
+            return dict(params=int(cells[1].replace(".", "").replace("*", "")), accuracy=_pct(cells[3]),
+                        macro_f1=_pct(cells[4]), weighted_f1=_pct(cells[5]), top5=_pct(cells[6]), val_f1=_pct(cells[7]))
+    return None
+
+
 def _m1_rows() -> list[dict]:
-    rows = []
-    res_p = M1_DIR / "outputs" / "results.json"
-    res = _json(res_p)
-    arch = (M1_DIR / "ARCHITECTURE.md")
-    legacy = supp = None
-    if arch.is_file():
-        m = re.search(r"Accuracy test gốc / test bổ sung \| ([\d,]+)% \([\d.]+ ảnh\) / ([\d,]+)%", arch.read_text(encoding="utf-8"))
-        if m:
-            legacy, supp = (float(g.replace(",", ".")) / 100 for g in m.groups())
-    if res:
-        abl = {a["mo_hinh"]: a for a in res.get("ablation", [])}
-        mapping = [("m1_se_resnet", "SE-ResNet (mô hình chọn)", "Bỏ STN"),
-                   ("m1_stn_se_resnet", "STN-SE-ResNet (thiết kế ban đầu)", "STN + SE (đầy đủ)"),
-                   ("m1_stn_no_se", "STN-ResNet (bỏ SE)", "Bỏ SE")]
-        for key, name, label in mapping:
-            a = abl.get(label)
-            if not a:
-                continue
-            extra = {}
-            if key == "m1_se_resnet" and legacy is not None:
-                extra = dict(acc_legacy=legacy, acc_supp=supp)
-            rows.append(_row(key, "M1", name, a["params"], 48, val_f1=a["val_f1"], accuracy=a["accuracy"],
-                             macro_f1=a["macro_f1"], weighted_f1=a["weighted_f1"], top5=a["top5_accuracy"],
-                             epochs=a["epochs"],
-                             best_epoch=res.get("best_epoch") if key == "m1_stn_se_resnet" else None,
-                             source=_rel(res_p) + (" + ARCHITECTURE.md" if extra else ""), **extra))
+    """Ưu tiên results.json của se_resnet_m1.ipynb; nếu chưa tải về thì dùng các file kết quả cũ."""
+    new_p = M1_NEW / "results.json"
+    runs = (_json(new_p) or {}).get("runs", {})
+    old_p = M1_DIR / "outputs" / "results.json"
+    abl = {a["mo_hinh"]: a for a in (_json(old_p) or {}).get("ablation", [])}
     cmp_p = M1_DIR / "compare_resnet_results.json"
-    cmp = _json(cmp_p)
-    if cmp and "R18-FT" in cmp["models"]:
-        r = cmp["models"]["R18-FT"]
-        rows.append(_row("m1_resnet18_ft", "M1", "ResNet-18 fine-tune ImageNet", r.get("params") or round(r["params_million"] * 1e6), 112,
-                         val_f1=r["best_val_f1"], accuracy=r["accuracy"], macro_f1=r["macro_f1"],
-                         weighted_f1=r["weighted_f1"], top5=r["top5_accuracy"], acc_legacy=r["acc_legacy"],
-                         acc_supp=r["acc_supplemental"], epochs=60, cpu_ms=r["cpu_latency_ms_1thread"],
-                         source=_rel(cmp_p) + " (trích từ compare_m1_vs_resnet18.ipynb)"))
+    cmp = (_json(cmp_p) or {}).get("models", {})
+    rows = []
+    for key, run, name, img in M1_RUNS:
+        r = runs.get(f"{run}_seed42")
+        if r:
+            t, meta = r.get("test", {}), r.get("meta", {})
+            rows.append(_row(key, "M1", name, r.get("params"), img, val_f1=meta.get("best_val_f1"),
+                             accuracy=t.get("accuracy"), macro_f1=t.get("macro_f1"), weighted_f1=t.get("weighted_f1"),
+                             top5=t.get("top5_accuracy"), epochs=60, best_epoch=meta.get("best_epoch"),
+                             source=f"{_rel(new_p)} (runs.{run}_seed42)"))
+        elif run == "se_resnet" and "Bỏ STN" in abl:
+            # notebook cũ: cấu hình "Bỏ STN" chính là SE-ResNet cuối cùng (RESULTS.md mục 1)
+            a = abl["Bỏ STN"]
+            rows.append(_row(key, "M1", name, a["params"], img, val_f1=a["val_f1"], accuracy=a["accuracy"],
+                             macro_f1=a["macro_f1"], weighted_f1=a["weighted_f1"], top5=a["top5_accuracy"],
+                             epochs=a["epochs"], source=_rel(old_p) + ' (ablation "Bỏ STN" = SE-ResNet)'))
+        elif run == "resnet" and (m := _results_md_resnet()):
+            rows.append(_row(key, "M1", name, m.pop("params"), img, epochs=60,
+                             source="models/m1_stn_se_resnet/RESULTS.md (mục 4)", **m))
+        elif run.startswith("resnet18") and (c := cmp.get("R18-FT" if run.endswith("finetune") else "R18-scratch")):
+            rows.append(_row(key, "M1", name, c.get("params") or round(c["params_million"] * 1e6), img,
+                             val_f1=c["best_val_f1"], accuracy=c["accuracy"], macro_f1=c["macro_f1"],
+                             weighted_f1=c["weighted_f1"], top5=c["top5_accuracy"], acc_legacy=c["acc_legacy"],
+                             acc_supp=c["acc_supplemental"], epochs=60, cpu_ms=c["cpu_latency_ms_1thread"],
+                             source=_rel(cmp_p) + " (trích từ compare_m1_vs_resnet18.ipynb)"))
     return rows
 
 
@@ -77,7 +102,7 @@ def _m2_rows() -> list[dict]:
     rows = []
     csv_p = M2_ABL / "ablation_summary.csv"
     if not csv_p.is_file():
-        return rows
+        return _m2_rows_from_results()
     with csv_p.open(encoding="utf-8") as f:
         summary = {r["variant"]: r for r in csv.DictReader(f)}
     for v in M2_KEEP:
@@ -97,6 +122,26 @@ def _m2_rows() -> list[dict]:
     return rows
 
 
+def _m2_rows_from_results() -> list[dict]:
+    """Khi chưa có thư mục ablation_6models: lấy số ablation đã ghi trong outputs/results.json của M2.
+    Ưu tiên bảng 60 epoch (ablation_modal_60ep); bảng 20 epoch cũ chỉ dùng khi chưa có bảng mới."""
+    p = M2_DIR / "outputs" / "results.json"
+    res = _json(p) or {}
+    block, n_ep = next(((res[k], ep) for k, ep in (("ablation_modal_60ep", 60), ("ablation_modal_l4_20ep", 20))
+                        if res.get(k)), ({}, None))
+    name = "ablation_modal_60ep" if n_ep == 60 else "ablation_modal_l4_20ep"
+    rows = []
+    for v in M2_KEEP:
+        r = block.get(v)
+        if not r:
+            continue
+        rows.append(_row(f"m2_{v}", "M2", M2_NAMES[v], r.get("params"), 64, val_f1=r.get("val_macro_f1"),
+                         accuracy=r.get("combined_acc"), macro_f1=r.get("combined_f1"),
+                         acc_legacy=r.get("legacy_acc"), acc_supp=r.get("supp_acc"), epochs=n_ep,
+                         best_epoch=r.get("best_epoch"), source=f"{_rel(p)} ({name})"))
+    return rows
+
+
 def _m3_rows() -> list[dict]:
     p = M3_DIR / "outputs" / "results.json"
     r = _json(p)
@@ -111,21 +156,37 @@ def _m3_rows() -> list[dict]:
 
 def benchmark_table() -> dict:
     rows = _m1_rows() + _m2_rows() + _m3_rows()
-    det = _json(M2_DIR / "outputs" / "detection_eval_report.json")
-    detection = None
-    if det:
-        detection = {"model": "SignCCT-Coord (checkpoint chính 60 epoch, outputs/checkpoints)",
-                     "map50": det.get("mAP@0.5"), "recall50": det.get("detection_recall_at_0.5"),
-                     "mean_iou": det.get("mean_matched_iou"), "proposal_recall": det.get("stage1_proposal_recall_at_0.5"),
-                     "boxes": det.get("total_gt_boxes"), "protocol": det.get("protocol"),
-                     "source": "models/m2_signcct_coord/outputs/detection_eval_report.json"}
-    return {"rows": rows, "detection": detection,
+    return {"rows": rows, "detection": _detection(),
             "test_set": "Cùng tập test 1.721 ảnh (1.643 gốc + 78 bổ sung), 52 lớp",
             "notes": [
                 "Cả 9 mô hình đều train 60 epoch. Bản SignCCT-Coord (Full, 4 blocks) chính là checkpoint chính của M2.",
                 "ResNet-18 và ViT fine-tune dùng trọng số pretrain ImageNet; các mô hình còn lại train từ đầu.",
                 "Ô trống là chỉ số không có trong file kết quả của mô hình đó.",
             ]}
+
+
+def _detection() -> dict | None:
+    """Đánh giá detection 2 giai đoạn của M2. Ưu tiên báo cáo đầy đủ, nếu không có thì lấy số đã ghi trong results.json."""
+    rep_p = M2_DIR / "outputs" / "detection_eval_report.json"
+    det = _json(rep_p)
+    if det:
+        return {"model": "SignCCT-Coord (checkpoint chính)", "map50": det.get("mAP@0.5"),
+                "recall50": det.get("detection_recall_at_0.5"), "mean_iou": det.get("mean_matched_iou"),
+                "proposal_recall": det.get("stage1_proposal_recall_at_0.5"),
+                "bg_reject": det.get("background_rejection_rate"),
+                "boxes": det.get("total_gt_boxes"), "scenes": None, "protocol": det.get("protocol"),
+                "source": _rel(rep_p)}
+    res_p = M2_DIR / "outputs" / "results.json"
+    res = _json(res_p) or {}
+    det = res.get("detection_78_scenes")
+    if not det:
+        return None
+    ep = res.get("epochs_completed")
+    return {"model": f"SignCCT-Coord (checkpoint chính{f', {ep} epoch' if ep else ''})",
+            "map50": det.get("map_at_0.5"), "recall50": det.get("detection_recall_at_0.5"),
+            "mean_iou": det.get("mean_matched_iou"), "proposal_recall": det.get("stage1_proposal_recall_at_0.5"),
+            "bg_reject": det.get("background_rejection_rate"), "boxes": None, "scenes": 78, "protocol": None,
+            "source": f"{_rel(res_p)} (detection_78_scenes)"}
 
 
 def _read_hist(p: Path, col: str) -> list[float]:
@@ -135,13 +196,36 @@ def _read_hist(p: Path, col: str) -> list[float]:
         return [float(r[col]) for r in csv.DictReader(f) if r.get(col)]
 
 
+M1_HIST = {  # key -> các file history có thể có, ưu tiên theo thứ tự
+    "m1_se_resnet": [M1_NEW / "se_resnet_seed42_history.csv", M1_DIR / "outputs" / "ablation_no_stn_history.csv"],
+    "m1_resnet": [M1_NEW / "resnet_seed42_history.csv"],
+    "m1_resnet18_scratch": [M1_NEW / "resnet18_scratch_seed42_history.csv",
+                            M1_DIR / "outputs" / "compare_resnet" / "resnet18_scratch_history.csv"],
+    "m1_resnet18_ft": [M1_NEW / "resnet18_finetune_seed42_history.csv",
+                       M1_DIR / "outputs" / "compare_resnet" / "resnet18_finetune_history.csv"],
+}
+
+
 def histories() -> dict:
     out = {}
+    missing = []
+    for key, _, name, _ in M1_RUNS:
+        h = next((v for v in (_read_hist(p, "val_f1") for p in M1_HIST[key]) if v), [])
+        if h:
+            out[key] = {"name": name, "group": "M1", "val_f1": h}
+        else:
+            missing.append(name)
     for v in M2_KEEP:
-        h = _read_hist(M2_ABL / v / "history.csv", "val_macro_f1")
+        cands = [M2_ABL / v / "history.csv", M2_DIR / "src" / "ablation_runs_60ep" / v / "history.csv"]
+        if v == "01_full_signcct_4blk":
+            cands.append(M2_DIR / "history.csv")  # lịch sử train chính 60 epoch, cùng mô hình
+        h = next((x for x in (_read_hist(c, "val_macro_f1") for c in cands) if x), [])
         if h:
             out[f"m2_{v}"] = {"name": M2_NAMES[v], "group": "M2", "val_f1": h}
+        else:
+            missing.append(M2_NAMES[v])
     h = _read_hist(M3_DIR / "history.csv", "val_macro_f1")
     if h:
         out["m3_multiscale_cnn"] = {"name": "MultiScaleSignCNN", "group": "M3", "val_f1": h}
-    return {"curves": out, "missing_note": "M1: history.csv chưa có trong repo (nằm cùng checkpoint trên Drive)."}
+    note = ("Chưa có history của: " + ", ".join(missing) + ".") if missing else ""
+    return {"curves": out, "missing_note": note}

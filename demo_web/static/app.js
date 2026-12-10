@@ -391,16 +391,19 @@ function renderDetection(d) {
   const item = (k, v) => `<div class="metric"><div class="k">${k}</div><div class="v">${v}</div></div>`;
   return `<div class="bench-section">
     <h2>Phát hiện 2 giai đoạn (mAP)</h2>
-    <div class="sub">${esc(d.model)} · ${d.boxes} bounding box của tập test bổ sung · giao thức <code>${esc(d.protocol)}</code> · nguồn ${esc(d.source)}</div>
+    <div class="sub">${[esc(d.model),
+      d.boxes != null ? `${d.boxes} bounding box của tập test bổ sung` : d.scenes != null ? `${d.scenes} ảnh toàn cảnh của tập test bổ sung` : "",
+      d.protocol ? `giao thức <code>${esc(d.protocol)}</code>` : "", `nguồn ${esc(d.source)}`].filter(Boolean).join(" · ")}</div>
     <div class="det-card">
       ${item("mAP@0.5", pct(d.map50))}${item("Recall@0.5", pct(d.recall50))}
-      ${item("IoU trung bình", d.mean_iou?.toFixed(4))}${item("Proposal recall@0.5 (giai đoạn 1)", pct(d.proposal_recall))}
+      ${item("IoU trung bình", d.mean_iou != null ? d.mean_iou.toFixed(4) : "—")}${item("Proposal recall@0.5 (giai đoạn 1)", pct(d.proposal_recall))}
+      ${d.bg_reject != null ? item("Tỉ lệ loại nền", pct(d.bg_reject)) : ""}
     </div>
     <div class="hint" style="margin-top:6px">Chỉ M2 có đánh giá detection; các mô hình còn lại là bộ phân loại ảnh đã crop nên không có mAP.</div>
   </div>`;
 }
 
-const CURVE_COLORS = ["#b45309", "#dc2626", "#0f766e", "#0369a1", "#7e22ce"];
+const CURVE_COLORS = ["#b45309", "#dc2626", "#0f766e", "#0369a1", "#7e22ce", "#4d7c0f", "#be185d", "#475569", "#0891b2"];
 function renderCurves(h) {
   const entries = Object.entries(h.curves);
   if (!entries.length) return "";
