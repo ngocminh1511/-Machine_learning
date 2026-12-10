@@ -59,7 +59,7 @@ Tài liệu này mô tả mô hình đã chọn và những thành phần đã d
 
 ## 4. Kết quả và vì sao bỏ STN
 
-**Kết quả trên tập test (1.721 ảnh, 52 lớp)**
+**Kết quả trên toàn bộ tập test (1.721 ảnh, 52 lớp)**
 
 | Chỉ số | SE-ResNet |
 |---|---:|
@@ -68,7 +68,6 @@ Tài liệu này mô tả mô hình đã chọn và những thành phần đã d
 | Weighted F1 | 99,00% |
 | Top-5 accuracy | 99,65% |
 | Accuracy theo cạnh ngắn ảnh gốc | < 32 px: 99,34% · 32–64 px: 98,74% · ≥ 64 px: 98,78% |
-| Accuracy test gốc / test bổ sung | 99,15% (1.643 ảnh) / 96,15% (78 ảnh) |
 
 Các số này đo lại từ checkpoint `ablation_no_stn.pt` và khớp với `outputs/ablation.csv`.
 
@@ -88,6 +87,27 @@ Các số này đo lại từ checkpoint `ablation_no_stn.pt` và khớp với `
 - **SE vẫn có ích:** bỏ SE (trên bản có STN) làm macro F1 giảm 0,58 điểm.
 
 Lưu ý: STN không phải tăng cường dữ liệu. STN là một lớp có tham số, học qua lan truyền ngược và chạy cả lúc test; augmentation là biến đổi ngẫu nhiên chỉ áp dụng lúc train (cell 17 của notebook).
+
+## 4b. So sánh với ResNet-18
+
+Hai ResNet-18 chuẩn của torchvision (chỉ thay lớp `fc` thành 52 lớp) được train trong [compare_m1_vs_resnet18.ipynb](compare_m1_vs_resnet18.ipynb), cùng cách chia train/val, cùng augmentation, cùng 1.721 ảnh test. Số liệu của SE-ResNet lấy từ checkpoint `ablation_no_stn.pt` của notebook M1, vì M1 trong notebook so sánh vẫn là bản có STN.
+
+| 1.721 ảnh test | SE-ResNet (M1) | ResNet-18 từ đầu | ResNet-18 fine-tune ImageNet |
+|---|---:|---:|---:|
+| Pretrain | Không | Không | Có |
+| Ảnh vào | 48 px | 112 px | 112 px |
+| Số ảnh đúng | 1.704 | 1.684 | **1.705** |
+| Accuracy | 99,01% | 97,85% | **99,07%** |
+| Macro F1 | 98,25% | 96,81% | **98,62%** |
+| F1 trung bình 20 lớp hiếm (< 150 ảnh train) | 97,53% | 95,48% | **98,43%** |
+| Số tham số | **2,79 triệu** | 11,2 triệu | 11,2 triệu |
+| Dung lượng checkpoint | **11,2 MB** | 44,9 MB | 44,9 MB |
+| GFLOPs / ảnh | 1,82 | **0,97** | **0,97** |
+| Độ trễ CPU, 1 luồng, batch 1 (đo trên cùng máy) | 18,3 ms | **15,1 ms** | **15,1 ms** |
+
+- SE-ResNet train từ đầu, ít tham số hơn khoảng 4 lần mà chỉ kém ResNet-18 pretrain 1 ảnh, và hơn ResNet-18 train từ đầu 20 ảnh (khoảng cách lớn nhất ở lớp hiếm).
+- Ít tham số không có nghĩa là nhanh hơn: SE-ResNet giữ độ phân giải 48×48 ở Stage 1 nên tốn gấp khoảng 1,9 lần FLOPs.
+- Mỗi mô hình chỉ chạy một seed. Bản STN-SE-ResNet train hai lần cho 98,78% và 98,37%, tức hai lần train cùng cấu hình có thể lệch khoảng 0,4 điểm; chênh 1 ảnh giữa SE-ResNet và ResNet-18 fine-tune nên xem là ngang nhau.
 
 ## 5. Những gì mô hình này đã dùng, các bạn nên tránh trùng
 

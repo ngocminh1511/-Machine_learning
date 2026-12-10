@@ -4,7 +4,7 @@ Nhóm 3 người, mỗi người xây dựng và huấn luyện **một mô hìn
 
 ## Tổng hợp kết quả
 
-Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp**, gồm test gốc (1.643 ảnh) và test bổ sung (78 ảnh). Tất cả dùng chung một cách chia train/validation và đều huấn luyện từ đầu.
+Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp**; mọi chỉ số đều tính trên toàn bộ tập test. Tất cả dùng chung một cách chia train/validation và đều huấn luyện từ đầu.
 
 | | M1 — SE-ResNet | M2 — SignCCT-Coord | M3 — MultiScaleSignCNN |
 |---|---:|---:|---:|
@@ -16,15 +16,13 @@ Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp
 | **Test accuracy** | **99,01%** | 98,84% | 98,72% |
 | **Test macro F1** | **98,25%** | 97,55% | 98,09% |
 | Số ảnh đoán đúng | **1.704** / 1.721 | 1.701 / 1.721 | 1.699 / 1.721 |
-| Accuracy trên test gốc (1.643 ảnh) | **99,15%** | 98,90% | 98,97% |
-| Accuracy trên test bổ sung (78 ảnh) | 96,15% | **97,44%** | 93,59% |
 
 **Nhận xét chính**
 
 1. **Về độ chính xác, ba mô hình gần như ngang nhau.** Accuracy cùng nằm trong khoảng 98,7–99,0%, và chênh lệch giữa mô hình tốt nhất với kém nhất chỉ là **5 ảnh** trên 1.721. Với cỡ tập test này, khác biệt đó không đủ để kết luận mô hình nào tốt hơn.
 2. **Điểm mạnh riêng của từng mô hình:**
    - **M1** có accuracy và macro F1 cao nhất, tức là đều nhất giữa các lớp.
-   - **M2** tổng quát tốt nhất trên ảnh khác nguồn (test bổ sung), dù mới train 21/60 epoch. Tuy vậy tập này chỉ có 78 ảnh, nên chênh 4–5 ảnh đã tạo ra khoảng cách lớn về phần trăm.
+   - **M2** đạt accuracy gần M1 dù mới train 21/60 epoch, nên còn dư địa cải thiện.
    - **M3** gọn nhất: ít tham số hơn M1 khoảng 5 lần mà kết quả gần như bằng.
 3. **Ảnh nhỏ không làm giảm chất lượng.** Khoảng 44% ảnh test có cạnh ngắn dưới 32 px, nhưng cả M1 và M2 đều đạt khoảng 99% trên nhóm này:
 
@@ -54,7 +52,6 @@ Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp
 
 **Lưu ý khi đọc bảng**
 - M2 mới chạy 21/60 epoch, nên chưa so sánh ngang hàng với M1 và M3.
-- Kết quả trên test bổ sung chỉ dựa trên 78 ảnh, nên dao động mạnh.
 
 Chi tiết từng mô hình:
 - M1: [notebook](models/m1_stn_se_resnet/traffic_sign_stn_se_resnet.ipynb) và [ARCHITECTURE](models/m1_stn_se_resnet/ARCHITECTURE.md)
