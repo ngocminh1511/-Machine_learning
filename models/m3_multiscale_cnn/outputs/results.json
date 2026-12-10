@@ -1,0 +1,21 @@
+{
+  "test_samples": 1721,
+  "train_samples": 9977,
+  "validation_samples": 1659,
+  "measurement": "recorded_training_run",
+  "precision": "rounded_as_reported",
+  "checkpoint_local": false,
+  "model": "MultiScaleSignCNN",
+  "params": 549996,
+  "epochs_completed": 60,
+  "best_epoch": 48,
+  "best_val_f1": 0.9642,
+  "test": {
+    "accuracy": 0.9872,
+    "macro_f1": 0.9809,
+    "weighted_f1": null,
+    "top5_accuracy": null
+  },
+  "evidence": "../ARCHITECTURE.md",
+  "checkpoint_recorded_at": "Modal: traffic_multiscale_runs/5a994e160cec/best_model.pt"
+}

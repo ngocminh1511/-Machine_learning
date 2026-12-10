@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phân loại biển báo giao thông Việt Nam</title><link rel="stylesheet" href="deck.css">
+<script src="deck.js" defer></script></head>
+<body><div class="viewer" id="viewer"><main class="stage" id="stage" aria-label="Bộ slide thuyết trình">
+<section data-slide class="slide dark cover" id="s1" aria-labelledby="title-1">
+<h1 class="slide-title" id="title-1">Phân loại biển báo<br>giao thông Việt Nam</h1><p class="cover-sub">So sánh ba mô hình học sâu trên 52 lớp</p><div class="cover-meta"><span>Học máy và ứng dụng</span><span>Báo cáo kết thúc học phần · Nhóm 4 thành viên</span></div>
+<template class="speaker-note">Mở đầu trong khoảng 30 giây. Đề tài nhận một crop chứa một biển báo và trả về một trong 52 lớp. Nhóm so sánh ba kiến trúc trên cùng bộ kiểm thử, sau đó phân tích điều gì ảnh hưởng đến lựa chọn mô hình cho ứng dụng.</template></section>
+<section data-slide class="slide paper agenda-slide" id="s2" aria-labelledby="title-2">
+<h2 class="slide-title" id="title-2">Chương trình</h2><div class="agenda"><a href="#s3"><b>01</b><span>Bài toán và phân công</span></a><a href="#s5"><b>02</b><span>Thu thập và chuẩn bị dữ liệu</span></a><a href="#s9"><b>03</b><span>Ba mô hình và thiết kế thực nghiệm</span></a><a href="#s11"><b>04</b><span>Kết quả và phân tích lỗi</span></a><a href="#s15"><b>05</b><span>Phương án ứng dụng và kiểm thử</span></a></div>
+<footer><span>Học máy và ứng dụng</span><span>02</span></footer>
+<template class="speaker-note">Giới thiệu lộ trình ngắn. Phần dữ liệu giải thích cách chuẩn bị một crop và tách nhóm ảnh nguồn. Phần thực nghiệm giữ nguyên các tập đã dùng để so sánh. Phần cuối phân biệt demo notebook và ứng dụng độc lập.</template></section>
+<section data-slide class="slide paper " id="s3" aria-labelledby="title-3">
+<p class="eyebrow">Bài toán</p>
+<h2 class="slide-title" id="title-3">Một crop biển báo, một nhãn trong 52 lớp</h2><div class="split image-layout"><figure><img class="" src="assets/street.jpg" alt="Ảnh đường phố có nhiều phương tiện và biển báo"></figure><div><p class="lead">Mô hình nhận một ảnh đã cắt quanh biển và trả về mã cùng tên tiếng Việt.</p><p>Thách thức chính là biển rất nhỏ, góc chụp thay đổi và nhiều mã chỉ khác mũi tên hoặc một chữ số.</p><p class="callout">Phát hiện vị trí biển trong ảnh toàn cảnh là bước đứng trước bộ phân loại.</p></div></div>
+<footer><span>Học máy và ứng dụng</span><span>03</span></footer>
+<template class="speaker-note">Dùng ảnh đường phố để phân biệt phát hiện và phân loại. Điểm số trình bày sau đây được đo trên ảnh crop. Không suy ra độ chính xác end-to-end từ các điểm này.</template></section>
+<section data-slide class="slide paper " id="s4" aria-labelledby="title-4">
+<p class="eyebrow">Nhóm thực hiện</p>
+<h2 class="slide-title" id="title-4">Phân công của nhóm</h2><div class="team"><article class="owner"><span>Dữ liệu</span><h2>Nguyễn Thị Huyền Trang</h2><p>Thiết lập notebook cào ảnh, crop, duyệt nhãn, phân tập và bàn giao bộ dữ liệu.</p></article><div class="handover">Bộ dữ liệu chung<br><b>52 lớp</b></div><div class="members"><article><b>M1</b><span>Thành viên phụ trách<br><strong>STN-SE-ResNet</strong></span></article><article><b>M2</b><span>Phạm Ngọc Hưng<br><strong>SignCCT-Coord</strong></span></article><article><b>M3</b><span>Thành viên phụ trách<br><strong>MultiScaleSignCNN</strong></span></article></div></div>
+<footer><span>Học máy và ứng dụng</span><span>04</span></footer>
+<template class="speaker-note">Nêu rõ bốn người có bốn phần công việc. Trang phụ trách khâu dữ liệu đến lúc bàn giao. Ba thành viên còn lại huấn luyện và đánh giá mỗi người một mô hình. Có thể cập nhật tên chính thức của thành viên M1 và M3 trong HTML khi danh sách được xác nhận.</template></section>
+<section data-slide class="slide dark " id="s5" aria-labelledby="title-5">
+<p class="eyebrow">Dữ liệu</p>
+<h2 class="slide-title" id="title-5">Từ ảnh tìm được đến crop có nhãn</h2><ol class="flow"><li><b>Tìm URL</b><span>Google Images</span></li><li><b>Tải ảnh</b><span>urllib và Pillow</span></li><li><b>Đề xuất crop</b><span>Dò vùng màu, cắt bằng Pillow</span></li><li><b>Duyệt mã</b><span>Kiểm tra ảnh, sửa mã hoặc khung</span></li><li><b>Xuất dữ liệu</b><span>PNG theo mã và manifest</span></li></ol><p class="callout">Mã trong truy vấn là nhãn gợi ý. Người duyệt xác nhận trước khi xuất và chia tập.</p><p class="source">Notebook Google Images là quy trình bổ sung. Các số liệu mô hình dưới đây dùng phiên bản dữ liệu đã bàn giao.</p>
+<footer><span>Học máy và ứng dụng</span><span>05</span></footer>
+<template class="speaker-note">Giải thích hai bước dễ bị nhầm. Dò màu chỉ tìm vùng có khả năng là biển. Duyệt bằng mắt mới quyết định lớp trong 52 mã. Dùng review.csv để xác nhận hoặc sửa. Cell cuối có tỷ lệ chia tập tùy chỉnh và giữ crop cùng ảnh gốc trong một split.</template></section>
+<section data-slide class="slide paper " id="s6" aria-labelledby="title-6">
+<p class="eyebrow">Crop ảnh</p>
+<h2 class="slide-title" id="title-6">Từ ảnh toàn cảnh đến crop biển báo</h2><div class="crop-pair"><figure><img class="" src="assets/street-marked.jpg" alt="Ảnh toàn cảnh với khung vàng đánh dấu biển P.130"><figcaption>Ảnh toàn cảnh và khung nhãn</figcaption></figure><figure><img class="" src="assets/sample-crop.png" alt="Crop biển P.130, cấm dừng xe và đỗ xe"><figcaption>Crop P.130</figcaption></figure></div><p class="source">Ví dụ có nhãn hộp trong bộ thực nghiệm.</p>
+<footer><span>Học máy và ứng dụng</span><span>06</span></footer>
+<template class="speaker-note">Dùng hình để mô tả thao tác cắt thật. Với pipeline bổ sung, thuật toán tìm cụm pixel đỏ, xanh dương hoặc vàng, lọc vùng theo hình dạng, thêm lề rồi cắt ở kích thước gốc. Nếu cắt lệch hoặc bỏ sót biển, người duyệt sửa tọa độ. Việc resize về 48 hoặc 64 pixel chỉ diễn ra ở tiền xử lý mô hình.</template></section>
+<section data-slide class="slide paper " id="s7" aria-labelledby="title-7">
+<p class="eyebrow">Khảo sát dữ liệu</p>
+<h2 class="slide-title" id="title-7">13.357 crop với phân bố lớp mất cân bằng</h2><div class="chart-side"><figure><img class="" src="assets/class-counts.png" alt="Biểu đồ log số crop theo 52 mã biển"></figure><div class="stat-stack"><div class="stat"><strong>52</strong><span>lớp có ảnh</span></div><div class="stat"><strong>13</strong><span>lớp dưới 100 ảnh</span></div><div class="stat"><strong>44,7%</strong><span>crop có cạnh ngắn dưới 32 px</span></div></div></div><p class="source">Kho còn lưu riêng 3.227 ảnh đường phố toàn cảnh.</p>
+<footer><span>Học máy và ứng dụng</span><span>07</span></footer>
+<template class="speaker-note">Đọc trục log để thấy các lớp hiếm và lớp phổ biến trong cùng biểu đồ. P.130 có 1.200 ảnh, lớp nhỏ nhất chỉ có 5 ảnh. Không lấy 13.357 chia cho 3.227 làm tỷ lệ crop vì đây là hai nhóm khác nhau và một ảnh toàn cảnh có thể chứa nhiều biển. Giải thích dùng macro-F1 để tránh chỉ nhìn accuracy.</template></section>
+<section data-slide class="slide paper " id="s8" aria-labelledby="title-8">
+<p class="eyebrow">Thiết kế thực nghiệm</p>
+<h2 class="slide-title" id="title-8">Tách tập theo nhóm ảnh nguồn</h2><div class="split-tree"><div class="tree-root"><strong>13.357</strong><span>crop có nhãn</span></div><div class="tree-branches"><article><h2>Phát triển mô hình</h2><strong>11.636</strong><div class="mini-split"><span><b>9.977</b> train</span><span><b>1.659</b> validation</span></div></article><article><h2>Kiểm thử chung</h2><strong>1.721</strong><div class="mini-split"><span><b>1.643</b> test gốc</span><span><b>78</b> test bổ sung</span></div></article></div></div><p class="source">StratifiedGroupKFold · 7 fold · seed 42 · lấy fold đầu</p>
+<footer><span>Học máy và ứng dụng</span><span>08</span></footer>
+<template class="speaker-note">Train cập nhật trọng số, validation chọn checkpoint theo macro-F1, test dùng để báo cáo kết quả cuối. Nhóm theo định danh ảnh nguồn để crop cùng ảnh cảnh xuất hiện trong cùng fold. Không gọi đây là đảm bảo mọi biển vật lý đều độc lập khi mỗi nguồn có thể đặt định danh khác nhau.</template></section>
+<section data-slide class="slide paper " id="s9" aria-labelledby="title-9">
+<p class="eyebrow">Mô hình hóa</p>
+<h2 class="slide-title" id="title-9">Ba kiến trúc, ba cách xử lý chi tiết ảnh</h2><table><thead><tr><th scope="col">Mô hình</th><th scope="col">Ảnh vào</th><th scope="col">Thành phần chính</th><th scope="col">Tham số</th></tr></thead><tbody><tr><th scope="row">M1 · STN-SE-ResNet</th><td>48 × 48</td><td>Căn chỉnh affine, residual và chú ý theo kênh</td><td>2.855.786</td></tr><tr><th scope="row">M2 · SignCCT-Coord</th><td>64 × 64</td><td>CLAHE, token tích chập, Transformer và Coordinate Attention</td><td>1.569.282</td></tr><tr><th scope="row">M3 · MultiScaleSignCNN</th><td>48 × 48</td><td>Nhánh 3 × 3 và 5 × 5, pooling hai mức</td><td>549.996</td></tr></tbody></table><p class="callout">Cả ba được xây dựng và huấn luyện từ đầu theo tài liệu thực nghiệm của nhóm.</p>
+<footer><span>Học máy và ứng dụng</span><span>09</span></footer>
+<template class="speaker-note">M1 kiểm tra lợi ích của căn chỉnh và SE. M2 giữ chi tiết bằng stem và tiền xử lý tương phản cục bộ. M3 ghép đặc trưng hai tỉ lệ và hai độ sâu để giảm số trọng số. Thí nghiệm là so sánh ba triển khai hoàn chỉnh, nên không gán mọi chênh lệch cho riêng kiến trúc.</template></section>
+<section data-slide class="slide paper " id="s10" aria-labelledby="title-10">
+<p class="eyebrow">Huấn luyện</p>
+<h2 class="slide-title" id="title-10">Chọn checkpoint theo macro-F1</h2><table><thead><tr><th scope="col">Cấu hình</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th></tr></thead><tbody><tr><th scope="row">Bộ tối ưu</th><td>SGD Nesterov</td><td>AdamW</td><td>AdamW</td></tr><tr><th scope="row">Lịch học</th><td>OneCycle</td><td>Warmup + Cosine</td><td>Cosine</td></tr><tr><th scope="row">Số epoch đã chạy</th><td>60</td><td>21</td><td>60</td></tr><tr><th scope="row">Epoch checkpoint</th><td>58</td><td>20</td><td>48</td></tr><tr><th scope="row">Validation macro-F1</th><td>96,86%</td><td>95,20%</td><td>96,42%</td></tr></tbody></table><p class="callout">Macro-F1 cho mỗi lớp trọng số bằng nhau. Accuracy tính tỷ lệ đúng trên toàn bộ ảnh.</p>
+<footer><span>Học máy và ứng dụng</span><span>10</span></footer>
+<template class="speaker-note">Đọc số epoch đã chạy thay vì số epoch dự kiến. M2 hoàn tất 21 epoch trong lịch 60 và chọn checkpoint ở epoch 20. M2 xác minh resume, chưa có lần chạy đủ 60 trong số liệu này. Vì khác ngân sách huấn luyện và tiền xử lý, không kết luận đây là so sánh cùng chi phí.</template></section>
+<section data-slide class="slide paper " id="s11" aria-labelledby="title-11">
+<p class="eyebrow">Kết quả</p>
+<h2 class="slide-title" id="title-11">Accuracy gộp chỉ chênh tối đa hai ảnh đúng</h2><div class="results"><figure><img class="" src="assets/results.png" alt="Biểu đồ accuracy và macro-F1 của ba mô hình, cùng thang phần trăm"></figure><div class="stat-stack"><div class="stat"><strong>1.701 / 1.721</strong><span>M2 · số ảnh đúng cao nhất</span></div><div class="stat"><strong>98,22%</strong><span>M1 · macro-F1 cao nhất</span></div></div></div><p class="source">M1 đúng 1.700 ảnh · M2 đúng 1.701 ảnh · M3 đúng 1.699 ảnh</p>
+<footer><span>Học máy và ứng dụng</span><span>11</span></footer>
+<template class="speaker-note">Chỉ ra 98,78%, 98,84% và 98,72% là accuracy test gộp. Macro-F1 lần lượt 98,22%, 97,55% và 98,09%. Cách trình bày bắt đầu trục ở 0 để không phóng đại. Hai ảnh chênh lệch không đủ để kết luận một mô hình vượt trội trên dữ liệu khác.</template></section>
+<section data-slide class="slide paper " id="s12" aria-labelledby="title-12">
+<p class="eyebrow">Phân tích kết quả</p>
+<h2 class="slide-title" id="title-12">Xếp hạng đổi giữa hai tập kiểm thử</h2><table><thead><tr><th scope="col">Tập</th><th scope="col">Số ảnh</th><th scope="col">M1</th><th scope="col">M2</th><th scope="col">M3</th></tr></thead><tbody><tr><th scope="row">Test gốc</th><td>1.643</td><td><strong>99,09%</strong></td><td>98,90%</td><td>98,97%</td></tr><tr><th scope="row">Test bổ sung</th><td>78</td><td>92,31%</td><td><strong>97,44%</strong></td><td>93,59%</td></tr><tr><th scope="row">Test gộp</th><td>1.721</td><td>98,78%</td><td><strong>98,84%</strong></td><td>98,72%</td></tr></tbody></table><div class="finding"><strong>1 ảnh ≈ 1,28 điểm %</strong><span>trong tập test bổ sung. Cần đọc tỷ lệ cùng cỡ mẫu.</span></div>
+<footer><span>Học máy và ứng dụng</span><span>12</span></footer>
+<template class="speaker-note">Giải thích M1 dẫn trên test gốc và M2 đúng 76 trên 78 ảnh ở test bổ sung. M1 đúng 72 ảnh, M3 đúng 73. Nhắc đây là kết quả quan sát trên tập hiện có, không bằng chứng về mọi điều kiện ngoài phân bố.</template></section>
+<section data-slide class="slide paper " id="s13" aria-labelledby="title-13">
+<p class="eyebrow">Phân tích lỗi</p>
+<h2 class="slide-title" id="title-13">Lỗi tập trung ở biển có ký hiệu gần nhau</h2><div class="split error-layout"><figure><img class="" src="assets/confusion.png" alt="Ma trận nhầm lẫn chuẩn hóa theo lớp của M1"><figcaption>Ma trận nhầm lẫn M1</figcaption></figure><div><div class="sign-pairs"><img class="" src="assets/speed60.png" alt="Biển tốc độ 60"><img class="" src="assets/speed80.png" alt="Biển tốc độ 80"><img class="" src="assets/left.png" alt="Biển cấm rẽ trái"><img class="" src="assets/right.png" alt="Biển cấm rẽ phải"></div><p>Biển 60/80 km/h và cặp cấm rẽ trái/phải khác nhau ở chi tiết nhỏ.</p><p><strong>W.246c</strong> có một ảnh test đúng ở M2, nhưng 3 ảnh khác bị gán nhầm sang lớp này.</p></div></div>
+<footer><span>Học máy và ứng dụng</span><span>13</span></footer>
+<template class="speaker-note">Giải thích chuẩn hóa theo hàng cho biết tỷ lệ nhầm theo lớp. Hình crop bên phải minh họa cặp mã tương tự, không nhất thiết là các mẫu dự đoán sai. Ví dụ W.246c có precision 0,25 và F1 0,40 dù recall trên một mẫu test là 1.</template></section>
+<section data-slide class="slide paper " id="s14" aria-labelledby="title-14">
+<p class="eyebrow">Ablation</p>
+<h2 class="slide-title" id="title-14">Ablation M1 cho thấy SE có đóng góp</h2><table><thead><tr><th scope="col">Cấu hình</th><th scope="col">Accuracy</th><th scope="col">Macro-F1</th></tr></thead><tbody><tr><th scope="row">STN + SE</th><td>98,78%</td><td>98,22%</td></tr><tr><th scope="row">Bỏ STN</th><td>99,01%</td><td>98,25%</td></tr><tr><th scope="row">Bỏ SE</th><td>98,55%</td><td>97,64%</td></tr></tbody></table><div class="two-findings"><p><strong>−0,58 điểm %</strong>Macro-F1 khi bỏ SE.</p><p><strong>+0,03 điểm %</strong>Macro-F1 khi bỏ STN trong lần chạy này.</p></div>
+<footer><span>Học máy và ứng dụng</span><span>14</span></footer>
+<template class="speaker-note">Đây là một lần chạy ghi nhận, không chứng minh SE luôn cải thiện hay STN luôn thừa. Một cách giải thích có thể là crop đã khá sát nên ít cần căn chỉnh. Nên thử ảnh nghiêng hoặc lệch khung và lặp nhiều seed để kiểm tra.</template></section>
+<section data-slide class="slide dark " id="s15" aria-labelledby="title-15">
+<p class="eyebrow">Lựa chọn mô hình</p>
+<h2 class="slide-title" id="title-15">M3 là ứng viên cho bản demo gọn</h2><div class="decision"><div class="stat-stack"><div class="stat"><strong>549.996</strong><span>tham số của M3</span></div><div class="stat"><strong>98,72%</strong><span>accuracy test gộp</span></div></div><div><p class="lead">M3 chỉ có khoảng một phần năm số tham số của M1 và vẫn đạt kết quả gần hai mô hình còn lại.</p><p>M1 là đối chứng khi ưu tiên macro-F1. M2 là đối chứng trên test bổ sung.</p><p class="callout">Cần đo độ trễ batch 1 trên cùng thiết bị trước khi chốt mô hình triển khai.</p></div></div>
+<footer><span>Học máy và ứng dụng</span><span>15</span></footer>
+<template class="speaker-note">Lý do đề xuất M3 là số tham số, không phải tốc độ đã đo. M3 cần đối chiếu checkpoint thực tế, RAM, độ trễ median/p95 và tốc độ xử lý ảnh. Nếu ưu tiên các lớp hiếm, M1 là đối chứng hợp lý.</template></section>
+<section data-slide class="slide paper " id="s16" aria-labelledby="title-16">
+<p class="eyebrow">Ứng dụng và kiểm thử</p>
+<h2 class="slide-title" id="title-16">Đã có demo dự đoán top-3 trong notebook</h2><div class="split demo-layout"><figure><img class="" src="assets/top3-demo.png" alt="Ví dụ chạy suy luận top-3 đã lưu trong notebook M1"><figcaption>Output đã lưu của notebook M1</figcaption></figure><div><p class="lead">Crop → chuẩn hóa → checkpoint → mã biển và các dự đoán có điểm cao nhất.</p><p><strong>Đã có:</strong> suy luận trên ảnh crop và điểm test offline.</p><p><strong>Cần bổ sung:</strong> gói ứng dụng độc lập, thử ảnh lỗi, lặp dự đoán và đo độ trễ.</p></div></div>
+<footer><span>Học máy và ứng dụng</span><span>16</span></footer>
+<template class="speaker-note">Nói rõ đây là ảnh kết quả từ notebook đã chạy, không phải ảnh giao diện app đã deploy. Mô hình nhận crop. Để demo live cần lấy checkpoint gốc. Kiểm thử sản phẩm cần thêm ảnh lỗi, thiếu checkpoint, ảnh ngoài 52 lớp, lặp cùng ảnh và đo p50/p95.</template></section>
+<section data-slide class="slide paper " id="s17" aria-labelledby="title-17">
+<h2 class="slide-title" id="title-17">Kết luận</h2><div class="summary"><article><strong>52 lớp</strong><p>Kho thực nghiệm có 13.357 crop và quy trình thu thập bổ sung có duyệt nhãn.</p></article><article><strong>98,72–98,84%</strong><p>Accuracy test gộp của ba triển khai.</p></article><article><strong>Bước tiếp theo</strong><p>Đóng gói checkpoint, chạy ứng dụng và đo hiệu năng trên thiết bị đích.</p></article></div>
+<footer><span>Học máy và ứng dụng</span><span>17</span></footer>
+<template class="speaker-note">Tóm tắt trong khoảng 40 giây. Nhấn mạnh mô hình tốt trên tập crop đã đo. Kết quả chưa chứng minh hiệu năng end-to-end trên ảnh toàn cảnh. Đợt dữ liệu tự cào độc lập cần có minh chứng thu thập và kết quả thực nghiệm riêng nếu dùng để đáp ứng yêu cầu học phần.</template></section>
+<section data-slide class="slide dark closing" id="s18" aria-labelledby="title-18">
+<h2 class="slide-title" id="title-18">Trao đổi và câu hỏi</h2><p class="cover-sub">Phân loại biển báo giao thông Việt Nam</p><div class="closing-links"><a href="#s19">Tài liệu tham khảo</a><a href="#s20">Kịch bản kiểm thử</a><a href="#s21">Đường cong huấn luyện</a></div>
+<template class="speaker-note">Khi được hỏi về điểm gần nhau, trả lời bằng số ảnh đúng và chênh lệch cỡ mẫu. Khi được hỏi về ứng dụng, trình bày checkpoint và demo notebook là bằng chứng hiện có, rồi mô tả bước đo thiết bị đích.</template></section>
+<section data-slide class="slide paper " id="s19" aria-labelledby="title-19">
+<p class="eyebrow">Phụ lục</p>
+<h2 class="slide-title" id="title-19">Tài liệu và minh chứng</h2><div class="references"><div><h2>Tài liệu kiến trúc</h2><ul><li><a href="https://arxiv.org/abs/1512.03385">He và cộng sự · ResNet</a></li><li><a href="https://papers.nips.cc/paper/5854-spatial-transformer-networks">Jaderberg và cộng sự · STN</a></li><li><a href="https://arxiv.org/abs/1709.01507">Hu và cộng sự · SE</a></li><li><a href="https://arxiv.org/abs/2104.05704">Hassani và cộng sự · CCT</a></li><li><a href="https://arxiv.org/abs/2103.02907">Hou và cộng sự · Coordinate Attention</a></li></ul></div><div><h2>Hồ sơ của nhóm</h2><ul><li><a href="../data_prep/google_images_collection.ipynb">Notebook thu thập ảnh</a></li><li><a href="../data_prep/crawl_dataset_report.ipynb">Notebook thống kê dữ liệu</a></li><li><a href="../models/m1_stn_se_resnet/traffic_sign_stn_se_resnet.ipynb">Notebook huấn luyện và demo M1</a></li><li><a href="../models/m2_signcct_coord/RESULTS.md">Kết quả M2</a></li><li><a href="../models/m3_multiscale_cnn/ARCHITECTURE.md">Kiến trúc và kết quả M3</a></li></ul></div></div>
+<footer><span>Học máy và ứng dụng</span><span>19</span></footer>
+<template class="speaker-note">Phụ lục dành cho hỏi đáp. Biểu đồ phân bố và kết quả được tổng hợp từ manifest và số đo đã ghi của ba mô hình. Hình ma trận nhầm lẫn và top-3 lấy từ output notebook M1.</template></section>
+<section data-slide class="slide paper " id="s20" aria-labelledby="title-20">
+<p class="eyebrow">Phụ lục</p>
+<h2 class="slide-title" id="title-20">Kịch bản kiểm thử sản phẩm</h2><table><thead><tr><th scope="col">Tình huống</th><th scope="col">Cần kiểm tra</th><th scope="col">Minh chứng hoặc trạng thái</th></tr></thead><tbody><tr><th scope="row">Crop hợp lệ</th><td>Hiển thị mã, tên, top-3</td><td>Có demo notebook M1</td></tr><tr><th scope="row">Tệp hỏng hoặc sai định dạng</th><td>Báo lỗi và cho chọn lại</td><td>Chưa kiểm thử app</td></tr><tr><th scope="row">Thiếu checkpoint</th><td>Thông báo khi khởi động</td><td>Chưa kiểm thử app</td></tr><tr><th scope="row">Lặp cùng ảnh</th><td>Kết quả nhất quán trong chế độ eval</td><td>Chưa kiểm thử app</td></tr><tr><th scope="row">Độ trễ batch 1</th><td>Warm-up, đo p50/p95, ghi thiết bị</td><td>Chưa đo thiết bị đích</td></tr><tr><th scope="row">Ảnh ngoài 52 lớp</th><td>Đánh giá khả năng từ chối</td><td>Chưa có phép đo</td></tr></tbody></table><p class="source">Kết quả offline của mô hình được ghi riêng với kiểm thử của ứng dụng.</p>
+<footer><span>Học máy và ứng dụng</span><span>20</span></footer>
+<template class="speaker-note">Phụ lục dành cho phần hỏi về báo cáo. Các tiêu chí ở bảng là kế hoạch kiểm thử, không phải kết quả đã đo. Batch 1 và thiết bị cố định giúp so sánh công bằng; ảnh lỗi và ngoài lớp cần được chuẩn bị riêng.</template></section>
+<section data-slide class="slide paper" id="s21" aria-labelledby="title-21">
+<p class="eyebrow">Phụ lục</p>
+<h2 class="slide-title" id="title-21">Diễn tiến huấn luyện của M1</h2>
+<figure class="curves"><img src="assets/run-curves.png" alt="Bốn đường biểu diễn loss, accuracy, macro-F1 và learning rate qua 60 epoch"><figcaption>Output đã lưu trong notebook STN-SE-ResNet</figcaption></figure>
+<p class="callout">Checkpoint tại epoch 58 đạt macro-F1 validation 96,86%.</p>
+<footer><span>Học máy và ứng dụng</span><span>21</span></footer>
+<template class="speaker-note">Dùng trang này khi được hỏi về checkpoint hoặc hội tụ. Hình lấy từ lần chạy M1, không phải đường cong của cả ba mô hình. Train có phép tăng cường ảnh và lấy mẫu khác validation.</template>
+</section>
+</main></div>
+<nav class="controls" aria-label="Điều khiển thuyết trình">
+<button type="button" id="prev" aria-label="Trang trước">←</button>
+<span id="position" aria-live="polite"></span>
+<button type="button" id="next" aria-label="Trang sau">→</button>
+<button type="button" id="notes" aria-expanded="false" aria-controls="note-panel">Ghi chú</button>
+<button type="button" id="full">Toàn màn hình</button>
+</nav>
+<aside id="note-panel" hidden aria-label="Ghi chú trình bày"><p id="note-text"></p></aside>
+</body></html>

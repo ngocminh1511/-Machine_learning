@@ -1,4 +1,5 @@
 {
+  "model": "STN-SE-ResNet",
   "config": {
     "seed": 42,
     "img_size": 48,
