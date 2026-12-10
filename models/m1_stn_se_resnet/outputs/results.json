@@ -1,0 +1,141 @@
+{
+  "config": {
+    "seed": 42,
+    "img_size": 48,
+    "batch_size": 128,
+    "epochs": 60,
+    "max_lr": 0.1,
+    "stn_lr_scale": 0.1,
+    "momentum": 0.9,
+    "weight_decay": 0.0005,
+    "label_smoothing": 0.1,
+    "dropout": 0.3,
+    "widths": [
+      64,
+      128,
+      256
+    ],
+    "se_reduction": 16,
+    "use_stn": true,
+    "use_se": true,
+    "val_frac": 0.15,
+    "num_workers": 2
+  },
+  "num_classes": 52,
+  "params": 2855786,
+  "data": {
+    "train": 9977,
+    "val": 1659,
+    "test": 1721
+  },
+  "best_epoch": 58,
+  "best_val_f1": 0.9685904709455376,
+  "test": {
+    "accuracy": 0.9877977919814062,
+    "macro_f1": 0.9822157491605836,
+    "weighted_f1": 0.9876879474099639,
+    "top5_accuracy": 0.9965136548518303,
+    "loss": 0.14173322916030884
+  },
+  "test_by_size": {
+    "< 32 px": {
+      "n": 759,
+      "accuracy": 0.9934
+    },
+    "32–64 px": {
+      "n": 633,
+      "accuracy": 0.9826
+    },
+    "≥ 64 px": {
+      "n": 329,
+      "accuracy": 0.9848
+    }
+  },
+  "top_confusions": [
+    {
+      "true": "P.127*60",
+      "pred": "P.127*80",
+      "count": 3
+    },
+    {
+      "true": "P.123b",
+      "pred": "P.123a",
+      "count": 3
+    },
+    {
+      "true": "P.124b1",
+      "pred": "P.124a*",
+      "count": 2
+    },
+    {
+      "true": "P.127*80",
+      "pred": "P.127*60",
+      "count": 1
+    },
+    {
+      "true": "P.127*40",
+      "pred": "W.224",
+      "count": 1
+    },
+    {
+      "true": "P.127*60",
+      "pred": "P.127*40",
+      "count": 1
+    },
+    {
+      "true": "W.205b",
+      "pred": "W.205a",
+      "count": 1
+    },
+    {
+      "true": "P.137",
+      "pred": "W.205a",
+      "count": 1
+    },
+    {
+      "true": "W.225",
+      "pred": "W.201a",
+      "count": 1
+    },
+    {
+      "true": "P.103a",
+      "pred": "P.106a*Xe tải",
+      "count": 1
+    }
+  ],
+  "ablation": [
+    {
+      "mo_hinh": "STN + SE (đầy đủ)",
+      "epochs": 60,
+      "params": 2855786,
+      "val_f1": 0.9686,
+      "accuracy": 0.9878,
+      "macro_f1": 0.9822,
+      "weighted_f1": 0.9877,
+      "top5_accuracy": 0.9965,
+      "loss": 0.1417
+    },
+    {
+      "mo_hinh": "Bỏ STN",
+      "epochs": 60,
+      "params": 2794772,
+      "val_f1": 0.9709,
+      "accuracy": 0.9901,
+      "macro_f1": 0.9825,
+      "weighted_f1": 0.99,
+      "top5_accuracy": 0.9965,
+      "loss": 0.1433
+    },
+    {
+      "mo_hinh": "Bỏ SE",
+      "epochs": 60,
+      "params": 2832298,
+      "val_f1": 0.9678,
+      "accuracy": 0.9855,
+      "macro_f1": 0.9764,
+      "weighted_f1": 0.9853,
+      "top5_accuracy": 0.9971,
+      "loss": 0.1353
+    }
+  ]
+}

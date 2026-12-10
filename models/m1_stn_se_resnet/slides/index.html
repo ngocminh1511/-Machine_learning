@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mô hình 1: STN-SE-ResNet</title>
+<style>
+  :root{
+    --ink:#0F172A; --muted:#475569; --line:#E2E8F0; --bg:#F8FAFC;
+    --stn:#D97706; --stn-bg:#FEF3C7;
+    --res:#2563EB; --res-bg:#DBEAFE;
+    --se:#7C3AED;  --se-bg:#EDE9FE;
+    --head:#059669; --head-bg:#D1FAE5;
+    --pre:#0891B2; --pre-bg:#CFFAFE;
+    --red:#DC2626; --red-bg:#FEE2E2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#0B1220;overflow:hidden;
+    font-family:"Segoe UI","Be Vietnam Pro","Helvetica Neue",Arial,sans-serif;color:var(--ink)}
+
+  /* ---------- khung 1600×900, tự co giãn ---------- */
+  #stage{position:absolute;left:50%;top:50%;width:1600px;height:900px;transform-origin:center center}
+  .slide{position:absolute;inset:0;background:#fff;padding:64px 88px 72px;
+    display:flex;flex-direction:column;opacity:0;pointer-events:none;
+    transform:translateX(60px) scale(.985);transition:opacity .55s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+  .slide.active{opacity:1;pointer-events:auto;transform:none}
+  .slide.past{transform:translateX(-60px) scale(.985)}
+  .slide::before{content:"";position:absolute;left:0;top:0;bottom:0;width:10px;
+    background:linear-gradient(var(--stn),var(--res) 45%,var(--se) 70%,var(--head))}
+
+  .kicker{font-size:18px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--res);margin-bottom:10px}
+  h1{font-size:62px;line-height:1.1;font-weight:800;letter-spacing:-.01em}
+  h2{font-size:44px;line-height:1.15;font-weight:800;margin-bottom:26px;letter-spacing:-.01em}
+  h3{font-size:24px;font-weight:700;margin-bottom:8px}
+  p,li{font-size:24px;line-height:1.5;color:var(--muted)}
+  b,strong{color:var(--ink)}
+  ul{padding-left:28px} li{margin:6px 0}
+  .body{flex:1;min-height:0;display:flex;gap:44px}
+  .col{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center}
+  .fig{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .fig img{max-width:100%;max-height:100%;object-fit:contain;cursor:zoom-in;border-radius:10px}
+  .cap{font-size:16px;color:#64748B;text-align:center;margin-top:8px}
+  .tag{display:inline-block;font-size:17px;font-weight:700;padding:4px 12px;border-radius:999px;margin-right:8px}
+  .t-stn{background:var(--stn-bg);color:var(--stn)} .t-res{background:var(--res-bg);color:var(--res)}
+  .t-se{background:var(--se-bg);color:var(--se)} .t-head{background:var(--head-bg);color:var(--head)}
+  .t-red{background:var(--red-bg);color:var(--red)}
+
+  /* ---------- hiện từng bước ---------- */
+  .f{opacity:0;transform:translateY(18px);transition:opacity .45s ease,transform .45s ease}
+  .f.on{opacity:1;transform:none}
+  .f.zoom{transform:scale(.94)} .f.zoom.on{transform:none}
+
+  /* ---------- thẻ ---------- */
+  .cards{display:grid;gap:22px;align-content:center}
+  .card{border:2px solid var(--line);border-radius:18px;padding:22px 26px;background:#fff}
+  .card p{font-size:20px}
+  .card.stn{border-color:var(--stn);background:var(--stn-bg)}
+  .card.res{border-color:var(--res);background:var(--res-bg)}
+  .card.se{border-color:var(--se);background:var(--se-bg)}
+  .card.head{border-color:var(--head);background:var(--head-bg)}
+  .card.red{border-color:var(--red);background:var(--red-bg)}
+  .prob{font-size:19px;color:var(--muted);margin-bottom:6px}
+  .arrowdown{font-size:26px;color:#94A3B8;text-align:center;line-height:1}
+
+  /* ---------- bảng ---------- */
+  table{border-collapse:collapse;width:100%;font-size:21px}
+  th,td{text-align:left;padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;width:34%}
+  td{color:var(--ink)}
+  table.compact{font-size:18px} table.compact td,table.compact th{padding:7px 10px}
+  .num{text-align:right;font-variant-numeric:tabular-nums}
+
+  /* ---------- chỉ số lớn ---------- */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .metric{border-radius:18px;padding:22px 24px;background:var(--bg);border:2px solid var(--line)}
+  .metric .v{font-size:60px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+  .metric .l{font-size:19px;color:var(--muted);margin-top:10px}
+  .metric.hl{background:var(--res-bg);border-color:var(--res)} .metric.hl .v{color:var(--res)}
+
+  /* ---------- trang bìa ---------- */
+  .title{justify-content:center;background:
+    radial-gradient(900px 500px at 85% 15%,#EEF2FF 0,transparent 60%),
+    radial-gradient(700px 500px at 10% 100%,#FEF3C7 0,transparent 55%),#fff}
+  .title h1{font-size:84px}
+  .title .sub{font-size:28px;color:var(--muted);margin-top:18px;max-width:1100px}
+  .chips{margin-top:40px;display:flex;gap:12px;flex-wrap:wrap}
+  .chips .tag{font-size:20px;padding:8px 18px}
+  .presenter{position:absolute;left:88px;bottom:64px;font-size:20px;color:#64748B}
+
+  /* ---------- thanh tiến độ & điều hướng ---------- */
+  #progress{position:fixed;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--stn),var(--res),var(--se),var(--head));
+    transition:width .4s ease;z-index:10}
+  #counter{position:fixed;right:18px;bottom:14px;font-size:14px;color:#94A3B8;z-index:10;font-variant-numeric:tabular-nums}
+  #hint{position:fixed;left:18px;bottom:14px;font-size:13px;color:#64748B;z-index:10;transition:opacity 1s}
+  #notes{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(15,23,42,.94);color:#E2E8F0;
+    font-size:17px;line-height:1.55;padding:16px 26px 26px;transform:translateY(100%);transition:transform .3s;z-index:20}
+  #notes.show{transform:none}
+  #notes h4{font-size:12px;letter-spacing:.14em;color:#94A3B8;margin-bottom:6px}
+  #lightbox{position:fixed;inset:0;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
+  #lightbox img{max-width:96vw;max-height:94vh;background:#fff;border-radius:8px}
+  #lightbox.show{display:flex}
+  .notes{display:none}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- 1. Bìa -->
+<section class="slide title">
+  <div class="kicker">Mô hình 1 · Phân loại biển báo giao thông Việt Nam</div>
+  <h1>STN-SE-ResNet</h1>
+  <p class="sub">Mạng residual có <b>Spatial Transformer</b> ở đầu vào và <b>Squeeze-and-Excitation</b> trong mỗi khối, tự định nghĩa và huấn luyện từ đầu trên 52 lớp biển báo.</p>
+  <div class="chips">
+    <span class="tag t-stn f">Spatial Transformer</span>
+    <span class="tag t-res f">Residual block</span>
+    <span class="tag t-se f">Squeeze-and-Excitation</span>
+    <span class="tag t-head f">Không pretrain · 2,86 triệu tham số</span>
+  </div>
+  <div class="presenter">Người trình bày: ……………</div>
+  <div class="notes">Giới thiệu: phần của mình là mô hình 1, một CNN họ ResNet có thêm 2 thành phần là STN và SE. Toàn bộ trọng số khởi tạo ngẫu nhiên, không dùng model pretrain.</div>
+</section>
+
+<!-- 2. Ý tưởng -->
+<section class="slide">
+  <div class="kicker">Ý tưởng</div>
+  <h2>Mỗi thành phần giải quyết một khó khăn của bài toán</h2>
+  <div class="cards body" style="grid-template-columns:repeat(3,1fr);display:grid;align-content:center">
+    <div class="card stn f">
+      <div class="prob">Khó khăn: biển bị nghiêng, lệch tâm, nhỏ (44,8% ảnh có cạnh ngắn &lt; 32 px)</div>
+      <div class="arrowdown">↓</div>
+      <h3>Spatial Transformer</h3>
+      <p>Tự học một phép biến đổi affine để xoay, dịch, phóng to ảnh trước khi phân loại.</p>
+    </div>
+    <div class="card res f">
+      <div class="prob">Khó khăn: cần mạng đủ sâu nhưng phải train ổn định từ đầu</div>
+      <div class="arrowdown">↓</div>
+      <h3>Residual block</h3>
+      <p>Kết nối tắt <b>y = F(x) + x</b> giúp gradient truyền tốt, tránh suy giảm khi mạng sâu.</p>
+    </div>
+    <div class="card se f">
+      <div class="prob">Khó khăn: biển phân biệt nhau qua màu (đỏ / xanh / vàng) và ký hiệu</div>
+      <div class="arrowdown">↓</div>
+      <h3>Squeeze-and-Excitation</h3>
+      <p>Học trọng số cho từng kênh đặc trưng: tăng kênh hữu ích, giảm kênh nhiễu.</p>
+    </div>
+  </div>
+  <div class="notes">Nhấn mạnh logic chọn kiến trúc: không chọn ngẫu nhiên mà mỗi thành phần ứng với một đặc điểm của dữ liệu biển báo.</div>
+</section>
+
+<!-- 3. Pipeline -->
+<section class="slide">
+  <div class="kicker">Tổng quan</div>
+  <h2>Pipeline của mô hình</h2>
+  <div class="fig f zoom"><img src="assets/diagrams/01_pipeline.png" alt="Pipeline tổng quan"></div>
+  <div class="notes">Đi theo mũi tên: ảnh crop được resize 48×48 và chuẩn hóa. Khi train có thêm augmentation (xoay, dịch, phối cảnh, màu, blur, erasing; không lật ngang vì lật làm đổi nghĩa biển). Ảnh qua STN, rồi backbone SE-ResNet, rồi bộ phân loại ra 52 xác suất. Vòng đỏ: loss CE có label smoothing, SGD + OneCycle cập nhật toàn bộ trọng số.</div>
+</section>
+
+<!-- 4. Kiến trúc -->
+<section class="slide">
+  <div class="kicker">Kiến trúc</div>
+  <h2>Kích thước tensor qua từng tầng</h2>
+  <div class="fig f zoom" style="flex:1.4"><img src="assets/diagrams/02_architecture.png" alt="Kiến trúc STN-SE-ResNet"></div>
+  <div class="f" style="display:flex;gap:28px;justify-content:center;margin-top:14px">
+    <p style="font-size:20px"><span class="tag t-res">Khác ResNet gốc</span>bỏ Conv 7×7 stride 2 và MaxPool ở đầu vì ảnh chỉ 48×48 · chỉ 3 stage · Stage 3 chiếm 74% tham số</p>
+  </div>
+  <div class="notes">Độ phân giải giữ 48×48 ở Stage 1, giảm một nửa ở Stage 2 và 3 bằng stride 2, số kênh tăng gấp đôi 64→128→256. Tham số: STN 61K, Stem 0,9K, Stage1 134K, Stage2 530K, Stage3 2,12 triệu, FC 13K.</div>
+</section>
+
+<!-- 5. STN lý thuyết -->
+<section class="slide">
+  <div class="kicker">Thành phần 1 · Spatial Transformer (Jaderberg et al., 2015)</div>
+  <h2>STN gồm 3 bước</h2>
+  <div class="body">
+    <div class="col" style="flex:1.25">
+      <div class="fig f zoom"><img src="assets/ref/stn_paper.jpg" alt="Spatial Transformer"></div>
+      <div class="cap">Nguồn: Jaderberg et al., “Spatial Transformer Networks”, NeurIPS 2015</div>
+    </div>
+    <div class="col cards" style="gap:16px">
+      <div class="card stn f"><h3>① Localisation net</h3><p>Một CNN nhỏ nhìn ảnh U và dự đoán 6 tham số θ của phép affine.</p></div>
+      <div class="card stn f"><h3>② Grid generator</h3><p>Với mỗi pixel của ảnh ra V, tính tọa độ tương ứng trên U theo θ.</p></div>
+      <div class="card stn f"><h3>③ Sampler</h3><p>Lấy giá trị pixel bằng nội suy bilinear → đạo hàm được → train end-to-end, <b>không cần nhãn vị trí</b>.</p></div>
+    </div>
+  </div>
+  <div class="notes">Điểm hay của STN: không cần nhãn bounding box hay góc xoay, gradient từ loss phân loại tự dạy localisation net cách biến đổi ảnh.</div>
+</section>
+
+<!-- 6. STN trong mô hình -->
+<section class="slide">
+  <div class="kicker">Thành phần 1 · STN trong mô hình</div>
+  <h2>Cài đặt cụ thể</h2>
+  <div class="fig f zoom"><img src="assets/diagrams/03_stn_detail.png" alt="STN chi tiết"></div>
+  <div class="f" style="display:flex;gap:16px;justify-content:center;margin-top:10px;flex-wrap:wrap">
+    <span class="tag t-stn">Khởi tạo θ = phép đồng nhất → lúc đầu ảnh giữ nguyên</span>
+    <span class="tag t-stn">LR riêng 0,1× để không biến đổi quá mạnh</span>
+    <span class="tag t-stn">Chạy fp32 để ổn định số học</span>
+  </div>
+  <div class="notes">Lớp FC cuối của STN có W = 0 và bias = [1,0,0,0,1,0] nên ở epoch đầu STN là phép đồng nhất, mạng phía sau học bình thường; STN chỉ dần dần học cách biến đổi.</div>
+</section>
+
+<!-- 7. ResBlock + SE -->
+<section class="slide">
+  <div class="kicker">Thành phần 2 &amp; 3 · Residual + Squeeze-and-Excitation</div>
+  <h2>Khối SE-ResBlock</h2>
+  <div class="body">
+    <div class="fig f zoom" style="flex:1.05"><img src="assets/diagrams/04_se_resblock.png" alt="SE-ResBlock"></div>
+    <div class="col cards" style="gap:18px">
+      <div class="card res f"><h3>Residual (He et al., 2016)</h3>
+        <p>Nhánh chính học phần dư F(x), cộng với shortcut. Shortcut dùng <b>Conv1×1 + BN</b> khi đổi số kênh hoặc stride.</p></div>
+      <div class="card se f"><h3>SE (Hu et al., 2018)</h3>
+        <p><b>Squeeze:</b> GAP nén mỗi kênh thành 1 số.<br><b>Excitation:</b> 2 lớp FC (C → C/16 → C) + Sigmoid ra trọng số mỗi kênh.<br><b>Scale:</b> nhân lại vào feature map.</p></div>
+      <div class="card f"><p style="font-size:19px">SE đặt <b>trước phép cộng</b> shortcut, giống SE-ResNet gốc. Chi phí rất nhỏ: chỉ <b>23K tham số</b> (0,8%).</p></div>
+    </div>
+  </div>
+  <div class="notes">Mỗi stage có 2 khối như thế này, tổng 6 khối. BN cuối nhánh chính khởi tạo γ = 0 để lúc đầu khối gần như chỉ truyền shortcut.</div>
+</section>
+
+<!-- 8. Huấn luyện -->
+<section class="slide">
+  <div class="kicker">Huấn luyện</div>
+  <h2>Train từ đầu: cấu hình &amp; khởi tạo</h2>
+  <div class="body">
+    <div class="col" style="flex:1.25">
+      <table class="f">
+        <tr><th>Loss</th><td>Cross-entropy, label smoothing 0,1</td></tr>
+        <tr><th>Optimizer</th><td>SGD momentum 0,9 Nesterov · weight decay 5e-4 (không áp cho BN, bias)</td></tr>
+        <tr><th>Learning rate</th><td>OneCycle, max_lr 0,1 (STN: 0,01), 25% đầu tăng LR</td></tr>
+        <tr><th>Epoch · batch</th><td>60 epoch · batch 128 · AMP · gradient clipping 5,0</td></tr>
+        <tr><th>Mất cân bằng lớp</th><td>WeightedRandomSampler, trọng số ∝ 1/√n<sub>lớp</sub></td></tr>
+        <tr><th>Chọn model</th><td><b>Macro F1</b> cao nhất trên validation</td></tr>
+      </table>
+    </div>
+    <div class="col cards" style="gap:14px">
+      <h3 class="f" style="margin:0">Khởi tạo trọng số</h3>
+      <div class="card f" style="padding:14px 20px"><p><b>Conv / Linear:</b> Kaiming normal</p></div>
+      <div class="card res f" style="padding:14px 20px"><p><b>BN cuối mỗi ResBlock:</b> γ = 0 → khối ban đầu ≈ identity</p></div>
+      <div class="card stn f" style="padding:14px 20px"><p><b>FC cuối STN:</b> W = 0, b = [1,0,0,0,1,0] → θ = đồng nhất</p></div>
+      <div class="card head f" style="padding:14px 20px"><p><b>FC phân loại:</b> Normal(0; 0,01)</p></div>
+    </div>
+  </div>
+  <div class="notes">Lý do chọn macro F1: dữ liệu lệch tới ~246 lần giữa lớp nhiều nhất và ít nhất, accuracy có thể cao dù lớp hiếm bị đoán sai. Sampler 1/√n giúp lớp hiếm xuất hiện nhiều hơn nhưng không lặp quá mức như 1/n.</div>
+</section>
+
+<!-- 9. Đường cong -->
+<section class="slide">
+  <div class="kicker">Quá trình huấn luyện</div>
+  <h2>Hội tụ ổn định sau ~40 epoch</h2>
+  <div class="fig f zoom"><img src="assets/results/05_training_curves.png" alt="Đường cong huấn luyện"></div>
+  <div class="f" style="display:flex;gap:14px;justify-content:center;margin-top:14px;flex-wrap:wrap">
+    <span class="tag t-res">Model tốt nhất: epoch 58 · val macro F1 0,969</span>
+    <span class="tag t-head">27 phút trên GPU Tesla T4</span>
+    <span class="tag t-stn">Train loss cao hơn val do label smoothing + augmentation</span>
+  </div>
+  <div class="notes">Train loss nằm trên val loss không phải lỗi: khi train có label smoothing và augmentation mạnh, còn khi đánh giá thì không. LR tăng tới 0,1 ở khoảng epoch 15 rồi giảm dần về gần 0.</div>
+</section>
+
+<!-- 10. Kết quả -->
+<section class="slide">
+  <div class="kicker">Kết quả trên tập test (1.721 ảnh, 52 lớp)</div>
+  <h2>Kết quả đánh giá</h2>
+  <div class="metrics f">
+    <div class="metric"><div class="v" data-count="98.78">0</div><div class="l">Accuracy (%)</div></div>
+    <div class="metric hl"><div class="v" data-count="98.22">0</div><div class="l">Macro F1 (%)</div></div>
+    <div class="metric"><div class="v" data-count="98.77">0</div><div class="l">Weighted F1 (%)</div></div>
+    <div class="metric"><div class="v" data-count="99.65">0</div><div class="l">Top-5 accuracy (%)</div></div>
+  </div>
+  <div class="body" style="margin-top:28px">
+    <div class="col f">
+      <h3>Theo kích thước ảnh gốc</h3>
+      <table class="compact">
+        <tr><th>Cạnh ngắn</th><th class="num">Số ảnh</th><th class="num">Accuracy</th></tr>
+        <tr><td>&lt; 32 px</td><td class="num">759</td><td class="num">99,34%</td></tr>
+        <tr><td>32 – 64 px</td><td class="num">633</td><td class="num">98,26%</td></tr>
+        <tr><td>≥ 64 px</td><td class="num">329</td><td class="num">98,48%</td></tr>
+      </table>
+    </div>
+    <div class="col f">
+      <h3>Theo nguồn ảnh</h3>
+      <table class="compact">
+        <tr><th>Nguồn</th><th class="num">Số ảnh</th><th class="num">Accuracy</th></tr>
+        <tr><td>archive</td><td class="num">1.643</td><td class="num">99,09%</td></tr>
+        <tr><td>street_coco</td><td class="num">59</td><td class="num">96,61%</td></tr>
+        <tr><td>vn_other</td><td class="num">19</td><td class="num" style="color:var(--red);font-weight:700">78,95%</td></tr>
+      </table>
+    </div>
+  </div>
+  <div class="notes">Ảnh nhỏ dưới 32 px vẫn đạt 99,3%, nên kích thước không phải điểm yếu. Điểm yếu là ảnh từ nguồn khác (vn_other) chỉ 79%, tuy chỉ có 19 ảnh nên con số này dao động nhiều.</div>
+</section>
+
+<!-- 11. STN học được gì -->
+<section class="slide">
+  <div class="kicker">Phân tích · Ảnh trước và sau STN</div>
+  <h2>STN đã học được phép biến đổi gì?</h2>
+  <div class="fig f zoom"><img src="assets/results/10_stn.png" alt="Ảnh trước và sau STN"></div>
+  <div class="f" style="display:flex;gap:14px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+    <span class="tag t-stn">Hệ số co giãn TB 0,741 → STN phóng to vào biển</span>
+    <span class="tag t-red">Kèm phép xoay/nghiêng gần như giống nhau cho mọi ảnh, không “căn thẳng” biển</span>
+  </div>
+  <div class="notes">Trình bày trung thực: STN không học căn thẳng từng biển như kỳ vọng, mà học một phép phóng to (cắt bớt nền) cộng một phép xoay/nghiêng gần như cố định. Mạng phía sau vẫn phân loại tốt trên ảnh đã biến đổi. Độ lệch trung bình của θ so với phép đồng nhất là 0,21.</div>
+</section>
+
+<!-- 12. Grad-CAM & lỗi -->
+<section class="slide">
+  <div class="kicker">Phân tích · Grad-CAM &amp; lỗi</div>
+  <h2>Mô hình nhìn vào đâu, và sai ở đâu?</h2>
+  <div class="body">
+    <div class="fig f zoom" style="flex:1.6"><img src="assets/results/11_gradcam.png" alt="Grad-CAM"></div>
+    <div class="col f" style="flex:.9">
+      <h3>Các cặp nhầm nhiều nhất</h3>
+      <table class="compact">
+        <tr><th>Nhãn đúng → đoán thành</th><th class="num">Lần</th></tr>
+        <tr><td>60 km/h → 80 km/h <span style="color:#94A3B8">(P.127)</span></td><td class="num">3</td></tr>
+        <tr><td>Cấm rẽ phải → cấm rẽ trái <span style="color:#94A3B8">(P.123b → a)</span></td><td class="num">3</td></tr>
+        <tr><td>Cấm quay đầu (được rẽ trái) → cấm quay đầu <span style="color:#94A3B8">(P.124)</span></td><td class="num">2</td></tr>
+      </table>
+      <p style="font-size:19px;margin-top:14px">Lỗi tập trung ở các biển <b>gần giống nhau</b>: khác chữ số, khác chiều mũi tên, hoặc lớp hiếm (W.205c chỉ 17 ảnh train).</p>
+    </div>
+  </div>
+  <div class="notes">Grad-CAM ở Stage 3: với ảnh đúng, vùng nóng nằm trên ký hiệu của biển (số 40, mũi tên). Với ảnh sai, vùng nóng lệch hoặc nhỏ. Cặp rẽ trái/phải bị nhầm có thể liên quan đến phép nghiêng mà STN áp vào.</div>
+</section>
+
+<!-- 13. Kết luận -->
+<section class="slide">
+  <div class="kicker">Tổng kết</div>
+  <h2>Kết luận mô hình 1</h2>
+  <div class="body">
+    <div class="col cards" style="gap:18px">
+      <div class="card head f"><h3>Đạt được</h3>
+        <ul><li>Tự xây dựng STN-SE-ResNet 2,86 triệu tham số, train từ đầu</li>
+            <li>Test: <b>accuracy 98,78%</b>, <b>macro F1 98,22%</b></li>
+            <li>Tốt cả với ảnh nhỏ &lt; 32 px (99,3%)</li></ul></div>
+    </div>
+    <div class="col cards" style="gap:18px">
+      <div class="card red f"><h3>Hạn chế &amp; hướng phát triển</h3>
+        <ul><li>Nhầm giữa các biển gần giống: tốc độ, rẽ trái/phải</li>
+            <li>Kém hơn trên ảnh nguồn khác (vn_other: 79%) → cần thêm dữ liệu đa dạng</li>
+            <li>STN chưa học căn chỉnh rõ ràng → thử ràng buộc θ, hoặc bỏ shear</li></ul></div>
+    </div>
+  </div>
+  <div class="notes">Kết thúc phần mô hình 1, chuyển sang người tiếp theo.</div>
+</section>
+
+</div>
+
+<div id="progress"></div>
+<div id="counter"></div>
+<div id="hint">← → chuyển · F toàn màn hình · N ghi chú · bấm ảnh để phóng to</div>
+<div id="notes"><h4>GHI CHÚ NGƯỜI NÓI</h4><div id="notes-text"></div></div>
+<div id="lightbox"><img alt=""></div>
+
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = [...document.querySelectorAll('.slide')];
+  const prog = document.getElementById('progress'), counter = document.getElementById('counter');
+  const notesBox = document.getElementById('notes'), notesText = document.getElementById('notes-text');
+  const lb = document.getElementById('lightbox');
+  let cur = 0;
+  const ALL = /[?&]all/.test(location.search);  // ?all: hiện hết nội dung (xem trước / in PDF)
+
+  function fit() {
+    const s = Math.min(innerWidth / 1600, innerHeight / 900);
+    stage.style.transform = `translate(-50%,-50%) scale(${s})`;
+  }
+  addEventListener('resize', fit); fit();
+
+  const frags = i => [...slides[i].querySelectorAll('.f')];
+
+  function countUp(el) {
+    const target = parseFloat(el.dataset.count), t0 = performance.now(), dur = 1200;
+    if (ALL) { el.textContent = target.toFixed(2).replace('.', ','); return; }
+    (function tick(t) {
+      const k = Math.min((t - t0) / dur, 1), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = (target * e).toFixed(2).replace('.', ',');
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+  function reveal(f) {
+    f.classList.add('on');
+    f.querySelectorAll('[data-count]').forEach(countUp);
+  }
+
+  function show(i, showAll) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, k) => { s.classList.toggle('active', k === i); s.classList.toggle('past', k < i); });
+    frags(i).forEach(f => f.classList.remove('on'));
+    cur = i;
+    if (showAll || ALL) frags(i).forEach(reveal);
+    else { const fs = frags(i); if (fs.length) setTimeout(() => reveal(fs[0]), 250); }
+    prog.style.width = ((i + 1) / slides.length * 100) + '%';
+    counter.textContent = `${i + 1} / ${slides.length}`;
+    const n = slides[i].querySelector('.notes');
+    notesText.textContent = n ? n.textContent : '';
+    history.replaceState(null, '', '#' + (i + 1));
+  }
+
+  function next() {
+    const hidden = frags(cur).filter(f => !f.classList.contains('on'));
+    if (hidden.length) reveal(hidden[0]); else if (cur < slides.length - 1) show(cur + 1);
+  }
+  function prev() {
+    const on = frags(cur).filter(f => f.classList.contains('on'));
+    if (on.length > 1) on[on.length - 1].classList.remove('on'); else if (cur > 0) show(cur - 1, true);
+  }
+
+  addEventListener('keydown', e => {
+    if (lb.classList.contains('show')) { if (['Escape', ' ', 'Enter'].includes(e.key)) lb.classList.remove('show'); return; }
+    if (['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key)) { e.preventDefault(); next(); }
+    else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); prev(); }
+    else if (e.key === 'Home') show(0);
+    else if (e.key === 'End') show(slides.length - 1, true);
+    else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
+    else if (e.key === 'n' || e.key === 'N') notesBox.classList.toggle('show');
+  });
+
+  document.addEventListener('click', e => {
+    if (e.target.matches('.fig img')) { lb.querySelector('img').src = e.target.src; lb.classList.add('show'); return; }
+    if (e.target.closest('#lightbox')) { lb.classList.remove('show'); return; }
+    if (e.target.closest('#notes')) return;
+    (e.clientX < innerWidth * 0.25 ? prev : next)();
+  });
+
+  let tx = null;
+  addEventListener('touchstart', e => tx = e.touches[0].clientX, { passive: true });
+  addEventListener('touchend', e => { if (tx === null) return; const d = e.changedTouches[0].clientX - tx; if (Math.abs(d) > 50) (d < 0 ? next : prev)(); tx = null; });
+
+  setTimeout(() => document.getElementById('hint').style.opacity = 0, 6000);
+  const start = parseInt(location.hash.slice(1)) - 1;
+  show(isNaN(start) ? 0 : start);
+})();
+</script>
+</body>
+</html>
