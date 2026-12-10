@@ -22,3 +22,6 @@ venv/
 .idea/
 Thumbs.db
 .DS_Store
+
+# File khoá tạm của Word/Office
+~$*

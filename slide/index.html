@@ -28,20 +28,20 @@
     <div class="kicker">Nội dung</div>
     <h2 class="title">Nội dung trình bày</h2>
     <div class="agenda">
-      <a href="#p1"><span class="badge">01</span><div><h4>Bài toán và dữ liệu</h4><p>Thu thập, crop, khảo sát, chia tập</p></div><span class="who">Nguyễn Thị Huyền Trang</span></a>
-      <a href="#p2"><span class="badge">02</span><div><h4>Mô hình 1 · STN-SE-ResNet</h4><p>Căn chỉnh ảnh + chú ý theo kênh</p></div><span class="who">Đoàn Ngọc Minh</span></a>
-      <a href="#p3"><span class="badge">03</span><div><h4>Mô hình 2 · SignCCT-Coord</h4><p>Tích chập + Transformer + Coordinate Attention</p></div><span class="who">Phạm Ngọc Hưng</span></a>
-      <a href="#p4"><span class="badge">04</span><div><h4>So sánh và kết luận</h4><p>Kết quả, phân tích lỗi, lựa chọn mô hình</p></div><span class="who">Phạm Ngọc Hưng</span></a>
+      <a href="#p1"><span class="badge">01</span><div><h4>Bài toán và dữ liệu</h4><p>Thu thập, crop, khảo sát, chia tập</p></div></a>
+      <a href="#p2"><span class="badge">02</span><div><h4>Mô hình 1 · STN-SE-ResNet</h4><p>Căn chỉnh ảnh + chú ý theo kênh</p></div></a>
+      <a href="#p3"><span class="badge">03</span><div><h4>Mô hình 2 · SignCCT-Coord</h4><p>Tích chập + Transformer + Coordinate Attention</p></div></a>
+      <a href="#p4"><span class="badge">04</span><div><h4>So sánh và kết luận</h4><p>Kết quả, phân tích lỗi, lựa chọn mô hình</p></div></a>
     </div>
   </div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đọc lần lượt 4 phần và người phụ trách từng phần.</li><li>Tổng thời lượng dự kiến khoảng 18–20 phút, sau đó là hỏi đáp.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Bấm vào từng mục để nhảy thẳng tới phần đó khi cần quay lại trong lúc hỏi đáp.</li></ul></div><p class="n-next">→ Chuyển ý: mời Nguyễn Thị Huyền Trang trình bày phần 1.</p></aside>
 </section>
 <section class="slide s-section" id="p1" data-title="PHẦN 1 · Bài toán và dữ liệu">
-  <div class="sec"><span class="part">PHẦN 1</span><h2>Bài toán và dữ liệu</h2><p class="sub">Từ ảnh đường phố đến bộ crop 52 lớp có nhãn</p><p class="presenter">Trình bày: <b>Nguyễn Thị Huyền Trang</b></p></div>
+  <div class="sec"><span class="part">PHẦN 1</span><h2>Bài toán và dữ liệu</h2></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Giới thiệu phần 1: bài toán và quy trình chuẩn bị dữ liệu dùng chung cho cả hai mô hình.</li></ul></div></aside>
 </section>
 <section class="slide s-content" id="problem">
-  <div class="kicker">Bài toán<span class="who">Nguyễn Thị Huyền Trang</span></div>
+  <div class="kicker">Bài toán</div>
   <h2 class="title">Một ảnh crop biển báo → một nhãn trong 52 lớp</h2>
   <div class="body"><div class="fig framed" style="flex:1.15"><img src="assets/street.jpg" alt="Ảnh đường phố có nhiều phương tiện và biển báo"></div>
   <div class="col">
@@ -53,7 +53,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Dùng ảnh đường phố để phân biệt hai bài toán: <b>phát hiện</b> (tìm biển ở đâu) và <b>phân loại</b> (biển đó là biển gì). Đề tài làm phần phân loại.</li><li>Nêu 3 khó khăn: biển nhỏ, điều kiện chụp thay đổi, các biển gần giống nhau.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Mọi con số phía sau đều đo trên ảnh crop, không suy ra độ chính xác end-to-end trên ảnh toàn cảnh.</li></ul></div><p class="n-next">→ Chuyển ý: “Bộ crop này được tạo như thế nào?”</p></aside>
 </section>
 <section class="slide s-content" id="collect">
-  <div class="kicker">Thu thập dữ liệu<span class="who">Nguyễn Thị Huyền Trang</span></div>
+  <div class="kicker">Thu thập dữ liệu</div>
   <h2 class="title">Quy trình từ ảnh tìm được đến crop có nhãn</h2>
   <div class="body" style="flex-direction:column;justify-content:center;gap:34px">
   <div class="flow">
@@ -69,7 +69,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đi lần lượt 5 bước từ trái sang phải.</li><li>Bước 3: thuật toán tìm cụm pixel có màu của biển, lọc theo hình dạng, thêm lề rồi cắt ở kích thước gốc.</li><li>Bước 4: người duyệt quyết định lớp trong 52 mã, sửa tọa độ nếu cắt lệch.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Dò màu chỉ đề xuất vùng có khả năng là biển; nhãn cuối cùng do người duyệt.</li><li>Notebook Google Images là quy trình bổ sung; số liệu mô hình dùng phiên bản dữ liệu đã bàn giao.</li></ul></div><p class="n-next">→ Chuyển ý: “Ví dụ một crop thực tế.”</p></aside>
 </section>
 <section class="slide s-content" id="crop">
-  <div class="kicker">Crop ảnh<span class="who">Nguyễn Thị Huyền Trang</span></div>
+  <div class="kicker">Crop ảnh</div>
   <h2 class="title">Từ ảnh toàn cảnh đến crop biển báo</h2>
   <div class="body"><div class="fig framed" style="flex:2.1"><img src="assets/street-marked.jpg" alt="Ảnh toàn cảnh với khung vàng đánh dấu biển P.130"><p class="cap">Ảnh toàn cảnh và khung nhãn</p></div>
   <div class="fig framed" style="flex:.9"><img src="assets/sample-crop.png" alt="Crop biển P.130, cấm dừng xe và đỗ xe" style="padding:20px"><p class="cap">Crop P.130 · cấm dừng và đỗ xe</p></div></div>
@@ -77,7 +77,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Chỉ vào khung vàng trên ảnh toàn cảnh, rồi sang crop bên phải.</li><li>Crop giữ kích thước gốc; việc resize về 48×48 hoặc 64×64 chỉ làm ở bước tiền xử lý của từng mô hình.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Crop nhỏ, mờ là đặc điểm thật của dữ liệu đường phố, không phải lỗi cắt.</li></ul></div><p class="n-next">→ Chuyển ý: “Sau khi gom lại, bộ dữ liệu có phân bố như sau.”</p></aside>
 </section>
 <section class="slide s-content" id="eda">
-  <div class="kicker">Khảo sát dữ liệu<span class="who">Nguyễn Thị Huyền Trang</span></div>
+  <div class="kicker">Khảo sát dữ liệu</div>
   <h2 class="title">13.357 crop, phân bố lớp mất cân bằng</h2>
   <div class="body"><div class="fig framed" style="flex:2"><img src="assets/class-counts.png" alt="Biểu đồ log số crop theo 52 mã biển"></div>
   <div class="col stats" style="flex:.9">
@@ -89,7 +89,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Biểu đồ dùng trục log để thấy cả lớp hiếm và lớp phổ biến.</li><li>Lớp nhiều nhất P.130 có 1.200 ảnh, lớp ít nhất chỉ 5 ảnh.</li><li>Đọc 3 con số bên phải.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Mất cân bằng mạnh → chỉ nhìn accuracy là không đủ, cả nhóm dùng <b>macro-F1</b> để chọn và so sánh mô hình.</li><li>Gần một nửa ảnh nhỏ hơn 32 px → mô hình phải giữ được chi tiết ở độ phân giải thấp.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Kho còn 3.227 ảnh đường phố toàn cảnh lưu riêng; không chia 13.357 cho 3.227 vì một ảnh toàn cảnh có thể chứa nhiều biển.</li></ul></div><p class="n-next">→ Chuyển ý: “Dữ liệu được chia tập như thế nào?”</p></aside>
 </section>
 <section class="slide s-content" id="split">
-  <div class="kicker">Thiết kế thực nghiệm<span class="who">Nguyễn Thị Huyền Trang</span></div>
+  <div class="kicker">Thiết kế thực nghiệm</div>
   <h2 class="title">Chia tập theo nhóm ảnh nguồn</h2>
   <div class="body" style="flex-direction:column;justify-content:center;gap:22px">
   <div class="card blue" style="text-align:center;padding:16px"><p style="font-size:24px"><b style="font-size:44px">13.357</b>&nbsp; crop có nhãn · 52 lớp</p></div>
@@ -103,11 +103,11 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Từ 13.357 crop chia thành phần phát triển (train + validation) và phần kiểm thử chung.</li><li>Chia theo <b>nhóm ảnh nguồn</b>: các crop cắt từ cùng một ảnh toàn cảnh nằm chung một phía, tránh rò rỉ.</li><li>Test bổ sung 78 ảnh đến từ nguồn khác, dùng để xem mô hình chịu được dữ liệu khác phân bố đến đâu.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Cả hai mô hình dùng <b>chung</b> train, validation và test → so sánh công bằng về dữ liệu.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Group split không đảm bảo mọi biển vật lý đều độc lập nếu các nguồn đặt định danh khác nhau; đây là giới hạn đã biết.</li></ul></div><p class="n-next">→ Kết thúc phần 1. Mời Đoàn Ngọc Minh trình bày mô hình 1.</p></aside>
 </section>
 <section class="slide s-section" id="p2" data-title="PHẦN 2 · Mô hình 1 · STN&#8209;SE&#8209;ResNet">
-  <div class="sec"><span class="part">PHẦN 2</span><h2>Mô hình 1 · STN&#8209;SE&#8209;ResNet</h2><p class="sub">Mạng residual có Spatial Transformer và Squeeze-and-Excitation</p><p class="presenter">Trình bày: <b>Đoàn Ngọc Minh</b></p></div>
+  <div class="sec"><span class="part">PHẦN 2</span><h2>Mô hình 1 · STN&#8209;SE&#8209;ResNet</h2></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Giới thiệu: mô hình 1 là một ResNet thu nhỏ, thêm STN ở đầu vào và SE trong mỗi khối.</li><li>Train từ đầu, không pretrain, 2,86 triệu tham số.</li></ul></div></aside>
 </section>
 <section class="slide s-content" id="m1-idea">
-  <div class="kicker">M1 · Ý tưởng thiết kế<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Ý tưởng thiết kế</div>
   <h2 class="title">Mỗi thành phần ứng với một khó khăn</h2>
   <div class="body"><div class="cards" style="grid-template-columns:repeat(3,1fr);flex:1;align-content:center">
   <div class="card"><span class="badge">1</span><p style="margin:14px 0 6px;font-size:18px">Biển nhỏ, nghiêng, lệch tâm</p><h3>Spatial Transformer</h3><p>Tự học phép biến đổi affine để xoay, dịch, phóng to ảnh trước khi phân loại.</p></div>
@@ -118,7 +118,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đi 3 thẻ từ trái sang phải theo thứ tự <b>khó khăn → thành phần → cách giải quyết</b>.</li><li>STN cho biển nhỏ, nghiêng; Residual để train sâu ổn định; SE cho màu sắc và ký hiệu.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Kiến trúc xuất phát từ đặc điểm dữ liệu. Đây là <b>giả thuyết</b>; phần ablation sẽ kiểm tra từng thành phần có thật sự giúp không.</li></ul></div><p class="n-next">→ Chuyển ý: “Ghép lại thành kiến trúc như sau.”</p></aside>
 </section>
 <section class="slide s-content" id="m1-arch">
-  <div class="kicker">M1 · Kiến trúc<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Kiến trúc</div>
   <h2 class="title">Kích thước tensor qua từng tầng</h2>
   <div class="body" style="flex-direction:column;gap:14px"><div class="fig"><img src="assets/m1/architecture.png" alt="Kiến trúc STN-SE-ResNet: ảnh 3×48×48 qua STN, Stem, 3 stage SE-ResBlock, Global Avg Pool, Dropout và FC 52 lớp"></div>
   <div class="pills" style="justify-content:center"><span class="pill y">Bỏ Conv 7×7 + MaxPool vì ảnh chỉ 48×48</span><span class="pill">3 stage · 6 SE-ResBlock</span><span class="pill">Stage 3 chiếm 74% tham số</span></div></div>
@@ -126,7 +126,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đọc shape: <b>3×48×48</b> → STN (giữ shape) → Stem → <b>32×48×48</b> → Stage 1 <b>64×48×48</b> → Stage 2 <b>128×24×24</b> → Stage 3 <b>256×12×12</b> → GAP 256 → Dropout 0,3 → FC 52.</li><li>Mỗi stage 2 SE-ResBlock; đầu stage 2 và 3 dùng stride 2.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Bỏ Conv 7×7 + MaxPool của ResNet gốc: nếu giữ, ảnh 48×48 bị thu về 12×12 ngay đầu, mất chi tiết chữ số và mũi tên.</li><li>Kích thước giảm nửa thì số kênh gấp đôi → khối lượng tính giữa các stage cân bằng. STN chỉ 61K, SE chỉ 23K tham số.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Ảnh được resize thẳng về 48×48 (bilinear, không giữ tỷ lệ) và chuẩn hóa mean/std tính từ tập train.</li></ul></div><p class="n-next">→ Chuyển ý: “Thành phần đầu tiên: STN.”</p></aside>
 </section>
 <section class="slide s-content" id="m1-stn">
-  <div class="kicker">M1 · Spatial Transformer (Jaderberg và cộng sự, 2015)<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Spatial Transformer (Jaderberg và cộng sự, 2015)</div>
   <h2 class="title">STN tự học cách nắn ảnh, không cần nhãn vị trí</h2>
   <div class="body" style="flex-direction:column;gap:14px"><div class="fig"><img src="assets/m1/stn-detail.png" alt="STN: localisation net dự đoán θ 2×3, grid generator và sampler bilinear"></div>
   <div class="pills" style="justify-content:center"><span class="pill y">θ khởi tạo = phép đồng nhất</span><span class="pill">Learning rate riêng 0,1×</span><span class="pill">Chạy fp32 khi bật AMP</span></div></div>
@@ -134,7 +134,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>3 bước: ① <b>Localisation net</b> (Conv 16→32→64, FC 576→64→6) dự đoán 6 số θ của ma trận affine 2×3; ② <b>Grid generator</b> tính vị trí lấy mẫu; ③ <b>Sampler</b> nội suy bilinear.</li><li>θ: hệ số đường chéo là co giãn, ngoài đường chéo là xoay/nghiêng, cột cuối là dịch chuyển.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Bilinear <b>có đạo hàm</b> → gradient từ loss phân loại dạy STN, không cần nhãn khung hay góc xoay.</li><li>3 mẹo cài đặt cùng mục đích: không để STN phá ảnh lúc đầu. Khởi tạo đồng nhất nên epoch đầu ảnh giữ nguyên.</li></ul></div><p class="n-next">→ Chuyển ý: “Thành phần 2 và 3 nằm chung một khối.”</p></aside>
 </section>
 <section class="slide s-content" id="m1-se">
-  <div class="kicker">M1 · Residual + Squeeze-and-Excitation<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Residual + Squeeze-and-Excitation</div>
   <h2 class="title">Khối SE-ResBlock</h2>
   <div class="body"><div class="fig" style="flex:1.05"><img src="assets/m1/se-resblock.png" alt="SE-ResBlock: hai Conv 3×3, SE block, cộng shortcut rồi ReLU; SE gồm Global Avg Pool, squeeze, ReLU, excitation, Sigmoid, nhân theo kênh"></div>
   <div class="col">
@@ -146,7 +146,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Nhánh chính: Conv 3×3 → BN → ReLU → Conv 3×3 → BN → SE, cộng shortcut, rồi ReLU.</li><li>SE: Global Avg Pool → FC thu nhỏ → ReLU → FC phóng lại → Sigmoid → nhân vào từng kênh.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Hai ReLU khác vai trò: ReLU nhánh chính học <b>đặc trưng không gian</b> trên C×H×W; ReLU trong SE học <b>quan hệ giữa các kênh</b> trên một vector.</li><li>BatchNorm đưa mỗi kênh về trung bình 0, phương sai 1 trên batch nên ReLU giữ khoảng một nửa giá trị; BN cuối nhánh có γ = 0 → khối ban đầu ≈ identity.</li><li>SE rất rẻ nhưng ablation cho thấy bỏ SE làm macro-F1 giảm 0,58 điểm.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Tỷ lệ thu nhỏ C/16 nhưng code đặt tối thiểu 8: Stage 1 là 64 → 8, Stage 2 là 128 → 8, Stage 3 là 256 → 16.</li></ul></div><p class="n-next">→ Chuyển ý: “Mô hình được train như sau.”</p></aside>
 </section>
 <section class="slide s-content" id="m1-train">
-  <div class="kicker">M1 · Huấn luyện<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Huấn luyện</div>
   <h2 class="title">Cấu hình huấn luyện và khởi tạo</h2>
   <div class="body"><div class="col" style="flex:1.35"><table class="sm"><tbody>
    <tr><th>Loss</th><td>Cross-entropy, label smoothing 0,1</td></tr>
@@ -164,7 +164,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Nhấn 3 dòng: label smoothing, OneCycle max_lr 0,1, sampler 1/√n.</li><li>Batch 128: mỗi lần cập nhật dùng 128 ảnh; 9.977 ảnh train ≈ 78 bước/epoch.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Sampler 1/√n là mức trung gian: lớp hiếm xuất hiện nhiều hơn nhưng không lặp quá mức như 1/n.</li><li>Không lật ngang vì lật làm đổi nghĩa biển (cấm rẽ trái ↔ cấm rẽ phải).</li><li>Chọn checkpoint theo <b>macro-F1 validation</b>, không nhìn tập test.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Train loss cao hơn val loss là do label smoothing và augmentation chỉ bật khi train; val loss giảm đều, không có dấu hiệu overfit.</li></ul></div><p class="n-next">→ Chuyển ý: “Kết quả của M1 trên tập test.”</p></aside>
 </section>
 <section class="slide s-content" id="m1-result">
-  <div class="kicker">M1 · Kết quả trên tập test (1.721 ảnh)<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Kết quả trên tập test (1.721 ảnh)</div>
   <h2 class="title">M1 đạt macro-F1 98,22% trên test gộp</h2>
   <div class="body" style="flex-direction:column;justify-content:center;gap:26px">
   <div class="stats" style="grid-template-columns:repeat(4,1fr)">
@@ -183,7 +183,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đọc 4 chỉ số: accuracy 98,78%, macro-F1 98,22%, weighted-F1 98,77%, top-5 99,65%.</li><li>Bảng trái theo kích thước ảnh gốc, bảng phải theo nguồn ảnh.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Macro-F1 chỉ thấp hơn accuracy 0,56 điểm → các lớp hiếm cũng được nhận đúng.</li><li>Ảnh nhỏ dưới 32 px đạt 99,34%, cao nhất → kích thước nhỏ <b>không</b> phải điểm yếu.</li><li>Điểm yếu là ảnh khác nguồn: vn_other sai 4/19, street_coco sai 2/59. Cỡ mẫu nhỏ nên dao động nhiều.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Test macro-F1 (98,2%) cao hơn val (96,9%): val chỉ dùng chọn model, test chưa từng dùng nên không rò rỉ; chênh lệch do thành phần lớp khác nhau.</li></ul></div><p class="n-next">→ Chuyển ý: “Từng thành phần đóng góp bao nhiêu? Kiểm tra bằng ablation.”</p></aside>
 </section>
 <section class="slide s-content" id="m1-ablation">
-  <div class="kicker">M1 · Ablation<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Ablation</div>
   <h2 class="title">SE có đóng góp, STN chưa có đóng góp</h2>
   <div class="body"><div class="col" style="flex:1.2"><table><thead><tr><th>Cấu hình</th><th class="n">Tham số</th><th class="n">Accuracy</th><th class="n">Macro-F1</th></tr></thead><tbody>
    <tr><th>STN + SE (đầy đủ)</th><td class="n">2.855.786</td><td class="n">98,78%</td><td class="n">98,22%</td></tr>
@@ -198,7 +198,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Ablation: train lại mô hình, mỗi lần bỏ một thành phần, giữ nguyên mọi thứ khác.</li><li>Bỏ SE: macro-F1 giảm 0,58 điểm. Bỏ STN: macro-F1 gần như không đổi (+0,03).</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Kết luận trung thực: <b>SE có ích</b>, <b>STN chưa có ích</b> trên dữ liệu crop này.</li><li>Giải thích hợp lý: crop đã khá sát biển và augmentation đã giúp mạng chịu được xoay/dịch, nên STN ít việc để làm.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Đây là một lần chạy, một seed: chưa đủ để khẳng định SE luôn tốt hay STN luôn thừa. Cần lặp nhiều seed và thử ảnh crop lỏng, lệch khung.</li></ul></div><p class="n-next">→ Chuyển ý: “Vậy thực tế STN đã học được gì?”</p></aside>
 </section>
 <section class="slide s-content" id="m1-stn-result">
-  <div class="kicker">M1 · Phân tích STN<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Phân tích STN</div>
   <h2 class="title">STN học phóng to, chưa căn thẳng biển</h2>
   <div class="body" style="flex-direction:column;gap:16px"><div class="fig"><img src="assets/m1/stn-result.png" alt="16 cặp ảnh trước và sau STN: ảnh sau STN được phóng to và nghiêng theo cùng một hướng"></div>
   <div class="pills" style="justify-content:center"><span class="pill y">Hệ số co giãn trung bình 0,741 → phóng to vào biển</span><span class="pill">Cùng một phép nghiêng cho gần như mọi ảnh</span></div></div>
@@ -206,7 +206,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Mỗi cặp: ảnh vào bên trái, ảnh sau STN bên phải.</li><li>Hệ số co giãn trung bình 0,741 → STN phóng to, cắt bớt nền.</li><li>Kèm một phép nghiêng gần như cố định; độ lệch trung bình của θ so với đồng nhất là 0,21.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>STN không học “căn thẳng từng biển” như giả thuyết, mà học một phép biến đổi gần cố định → khớp với kết quả ablation.</li><li>Mạng phía sau vẫn phân loại tốt trên ảnh đã biến đổi.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Hướng sửa: ràng buộc θ (chỉ cho co giãn và dịch), bỏ shear, hoặc thử trên ảnh crop lỏng hơn.</li></ul></div><p class="n-next">→ Chuyển ý: “Còn khi phân loại, mô hình nhìn vào đâu?”</p></aside>
 </section>
 <section class="slide s-content" id="m1-cam">
-  <div class="kicker">M1 · Grad-CAM và lỗi<span class="who">Đoàn Ngọc Minh</span></div>
+  <div class="kicker">M1 · Grad-CAM và lỗi</div>
   <h2 class="title">Mô hình nhìn vào ký hiệu, lỗi ở biển gần giống</h2>
   <div class="body"><div class="fig" style="flex:1.75"><img src="assets/m1/gradcam.png" alt="Grad-CAM: 6 ảnh đoán đúng có vùng nóng trên ký hiệu, 6 ảnh đoán sai có vùng nóng lệch"></div>
   <div class="col"><table class="sm"><thead><tr><th>Nhãn đúng → đoán</th><th class="n">Lần</th></tr></thead><tbody>
@@ -216,11 +216,11 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Grad-CAM lấy ở Stage 3: vùng đỏ ảnh hưởng nhiều nhất đến quyết định.</li><li>6 cặp đầu đoán đúng: vùng nóng nằm trên ký hiệu (số 40, mũi tên). 6 cặp sau đoán sai: vùng nóng lệch hoặc nhỏ.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Mô hình nhìn đúng chỗ → học ký hiệu thật, không học mẹo từ nền.</li><li>Lỗi hợp lý: 60 và 80 chỉ khác một chữ số ở ảnh 48×48; rẽ trái/phải là ảnh gương. Phép nghiêng cố định của STN <b>có thể</b> góp phần (giả thuyết).</li></ul></div><p class="n-next">→ Kết thúc phần M1. Mời Phạm Ngọc Hưng trình bày mô hình 2.</p></aside>
 </section>
 <section class="slide s-section" id="p3" data-title="PHẦN 3 · Mô hình 2 · SignCCT&#8209;Coord">
-  <div class="sec"><span class="part">PHẦN 3</span><h2>Mô hình 2 · SignCCT&#8209;Coord</h2><p class="sub">Compact Convolutional Transformer giữ chi tiết, có Coordinate Attention</p><p class="presenter">Trình bày: <b>Phạm Ngọc Hưng</b></p></div>
+  <div class="sec"><span class="part">PHẦN 3</span><h2>Mô hình 2 · SignCCT&#8209;Coord</h2></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Giới thiệu mô hình 2: lai tích chập và Transformer, 1,57 triệu tham số, train từ đầu.</li></ul></div></aside>
 </section>
 <section class="slide s-content" id="m2-arch">
-  <div class="kicker">M2 · Kiến trúc<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">M2 · Kiến trúc</div>
   <h2 class="title">Tích chập giữ chi tiết, Transformer học quan hệ toàn cục</h2>
   <div class="body" style="flex-direction:column;justify-content:center;gap:30px">
   <div class="flow">
@@ -239,7 +239,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đi qua 5 khối: CLAHE cân bằng sáng cục bộ → stem giữ chi tiết → tokenizer tích chập kèm Coordinate Attention → 4 lớp Transformer → Sequence Pooling và Cosine Classifier.</li><li>Coordinate Attention chú ý theo hai trục H×1 và 1×W nên giữ được thông tin vị trí, có ích cho biển mũi tên trái/phải.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Tích chập lo chi tiết cục bộ, Transformer lo quan hệ toàn cục giữa các vùng của biển.</li><li>CLAHE giúp ổn định với ảnh tối, ngược sáng.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Cosine Classifier có nhiệt độ τ học được, giảm từ 16 xuống khoảng 11,8 trong quá trình train.</li></ul></div><p class="n-next">→ Chuyển ý: “Cách train mô hình 2.”</p></aside>
 </section>
 <section class="slide s-content" id="m2-train">
-  <div class="kicker">M2 · Huấn luyện<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">M2 · Huấn luyện</div>
   <h2 class="title">Cấu hình huấn luyện của M2</h2>
   <div class="body"><div class="col" style="flex:1.4"><table class="sm"><tbody>
    <tr><th>Loss</th><td>Logit-Adjusted loss (τ = 1,0) + label smoothing 0,05</td></tr>
@@ -257,7 +257,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Logit-Adjusted loss cộng thêm log tần suất lớp vào logit, giúp mở rộng biên quyết định cho lớp hiếm.</li><li>Mixup/CutMix trộn hai ảnh và nhãn mềm, tự tắt sau 70% chu kỳ.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Nói rõ: M2 mới chạy <b>21 trong 60 epoch</b>; checkpoint ở epoch 20. Kết quả phía sau là của mô hình chưa train hết lịch.</li><li>Val accuracy cao hơn train accuracy là do Mixup/CutMix, augmentation và DropPath chỉ bật khi train.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Epoch 21 dùng để kiểm chứng tính năng resume: learning rate nối tiếp đúng đường cosine, không bị reset.</li></ul></div><p class="n-next">→ Chuyển ý: “Kết quả của M2 trên tập test.”</p></aside>
 </section>
 <section class="slide s-content" id="m2-result">
-  <div class="kicker">M2 · Kết quả trên tập test (1.721 ảnh)<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">M2 · Kết quả trên tập test (1.721 ảnh)</div>
   <h2 class="title">M2 đúng 1.701/1.721 ảnh, mạnh trên dữ liệu khác nguồn</h2>
   <div class="body" style="flex-direction:column;justify-content:center;gap:26px">
   <div class="stats" style="grid-template-columns:repeat(4,1fr)">
@@ -276,7 +276,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đọc 4 chỉ số: accuracy 98,84%, macro-F1 97,55%, weighted-F1 98,88%, top-5 99,65%.</li><li>Test bổ sung: đúng 76/78 ảnh (97,44%).</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Điểm mạnh của M2 là <b>ảnh khác nguồn</b>: street_coco 58/59, vn_other 18/19. Có thể nhờ CLAHE và gamma jitter giúp ổn định ánh sáng.</li><li>Macro-F1 thấp hơn accuracy 1,3 điểm → còn vài lớp hiếm chưa tốt, ví dụ W.246c (chỉ 3 ảnh train) có precision 0,25.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Ảnh nhỏ dưới 32 px: 98,95% accuracy; 32–64 px: 98,74%; ≥ 64 px: 98,78%.</li></ul></div><p class="n-next">→ Chuyển ý: “M2 xử lý các lớp dễ nhầm thế nào?”</p></aside>
 </section>
 <section class="slide s-content" id="m2-hard">
-  <div class="kicker">M2 · Lớp dễ nhầm và lớp hiếm<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">M2 · Lớp dễ nhầm và lớp hiếm</div>
   <h2 class="title">F1 trên các biển dễ nhầm vẫn từ 0,93 trở lên</h2>
   <div class="body"><div class="col"><table class="sm"><thead><tr><th>Biển tốc độ</th><th class="n">Test</th><th class="n">F1</th></tr></thead><tbody>
    <tr><td>P.127*40 · 40 km/h</td><td class="n">61</td><td class="n">0,983</td></tr><tr><td>P.127*50 · 50 km/h</td><td class="n">39</td><td class="n best">1,000</td></tr>
@@ -289,11 +289,11 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Bảng trái: nhóm biển tốc độ, chỉ khác chữ số. Bảng phải: nhóm biển hướng, đối xứng trái/phải.</li><li>F1 thấp nhất là 0,930 ở biển 80 km/h.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Biển hướng giữ F1 cao nhờ <b>không lật ngang</b> và Coordinate Attention giữ thông tin vị trí.</li><li>Lớp cực hiếm vẫn là điểm yếu: loss mở rộng biên cho lớp hiếm nên kéo theo dự đoán nhầm sang lớp đó.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Kỳ vọng train đủ 60 epoch (Mixup/CutMix tắt sau 70% chu kỳ) sẽ thu hẹp số ca nhầm sang W.246c; chưa có số đo cho điều này.</li></ul></div><p class="n-next">→ Chuyển ý: “So sánh hai mô hình.”</p></aside>
 </section>
 <section class="slide s-section" id="p4" data-title="PHẦN 4 · So sánh và kết luận">
-  <div class="sec"><span class="part">PHẦN 4</span><h2>So sánh và kết luận</h2><p class="sub">Hai mô hình trên cùng tập kiểm thử</p><p class="presenter">Trình bày: <b>Phạm Ngọc Hưng</b></p></div>
+  <div class="sec"><span class="part">PHẦN 4</span><h2>So sánh và kết luận</h2></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Phần cuối: đặt hai mô hình cạnh nhau trên cùng dữ liệu và cùng tập test.</li></ul></div></aside>
 </section>
 <section class="slide s-content" id="cmp-setup">
-  <div class="kicker">So sánh · Thiết lập<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">So sánh · Thiết lập</div>
   <h2 class="title">Hai cách tiếp cận khác nhau, cùng dữ liệu</h2>
   <div class="body"><table style="align-self:center"><thead><tr><th></th><th>M1 · STN-SE-ResNet</th><th>M2 · SignCCT-Coord</th></tr></thead><tbody>
    <tr><th>Ý tưởng chính</th><td>Căn chỉnh affine + residual + chú ý theo kênh</td><td>Tích chập + Transformer + chú ý theo tọa độ</td></tr>
@@ -308,7 +308,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đọc theo hàng: ý tưởng, ảnh vào, số tham số, cách train, số epoch.</li><li>Hai mô hình dùng chung train/validation/test.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Đây là so sánh <b>hai triển khai hoàn chỉnh</b>: khác cả kiến trúc, tiền xử lý và ngân sách train. Không gán mọi chênh lệch cho riêng kiến trúc.</li><li>M2 mới chạy 21 epoch nên đang ở thế bất lợi về thời gian train.</li></ul></div><p class="n-next">→ Chuyển ý: “Kết quả trên tập test chung.”</p></aside>
 </section>
 <section class="slide s-content" id="cmp-result">
-  <div class="kicker">So sánh · Kết quả<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">So sánh · Kết quả</div>
   <h2 class="title">Accuracy gộp chỉ chênh nhau một ảnh đúng</h2>
   <div class="body"><div class="fig framed" style="flex:1.45"><img src="assets/results-m1-m2.png" alt="Biểu đồ accuracy và macro-F1 của M1 và M2"></div>
   <div class="col"><table class="sm"><thead><tr><th>Tập</th><th class="n">M1</th><th class="n">M2</th></tr></thead><tbody>
@@ -321,7 +321,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Accuracy gộp: M1 98,78% (1.700 ảnh đúng), M2 98,84% (1.701 ảnh đúng).</li><li>M1 dẫn trên test gốc và macro-F1; M2 dẫn trên test bổ sung.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Một ảnh chênh lệch không đủ để nói mô hình nào vượt trội.</li><li>Macro-F1 cho thấy M1 đều hơn giữa các lớp; test bổ sung cho thấy M2 chịu được dữ liệu khác phân bố tốt hơn.</li><li>Trục biểu đồ bắt đầu từ 0 để không phóng đại chênh lệch.</li></ul></div><p class="n-next">→ Chuyển ý: “Hai mô hình sai ở đâu?”</p></aside>
 </section>
 <section class="slide s-content" id="cmp-error">
-  <div class="kicker">So sánh · Phân tích lỗi<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">So sánh · Phân tích lỗi</div>
   <h2 class="title">Cả hai cùng khó ở biển chỉ khác chi tiết nhỏ</h2>
   <div class="body"><div class="fig framed" style="flex:1.05"><img src="assets/confusion.png" alt="Ma trận nhầm lẫn chuẩn hóa theo lớp của M1"><p class="cap">Ma trận nhầm lẫn của M1</p></div>
   <div class="col">
@@ -334,7 +334,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Ma trận nhầm lẫn chuẩn hóa theo hàng: đường chéo đậm là đúng, điểm lệch khỏi chéo là nhầm.</li><li>4 ảnh minh họa cặp biển giống nhau, không nhất thiết là mẫu đoán sai.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Lỗi của hai mô hình <b>trùng nhóm</b>: chữ số tốc độ và chiều mũi tên → khó khăn nằm ở dữ liệu (ảnh nhỏ, chi tiết nhỏ) nhiều hơn ở kiến trúc.</li><li>Hướng cải thiện chung: thêm ảnh cho các cặp này, tăng độ phân giải đầu vào cho biển số.</li></ul></div><p class="n-next">→ Chuyển ý: “Vậy nên chọn mô hình nào?”</p></aside>
 </section>
 <section class="slide s-content" id="choose">
-  <div class="kicker">Lựa chọn mô hình<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">Lựa chọn mô hình</div>
   <h2 class="title">Chọn mô hình theo mục tiêu ứng dụng</h2>
   <div class="body"><div class="cards" style="grid-template-columns:1fr 1fr;flex:1;align-content:center">
   <div class="card"><span class="pill y">M1 · STN-SE-ResNet</span><h3 style="margin-top:14px">Khi cần đều giữa các lớp</h3><ul class="dots"><li>Macro-F1 cao nhất: <b>98,22%</b></li><li>Tốt nhất trên test gốc: <b>99,09%</b></li><li>Đã train đủ lịch 60 epoch</li></ul></div>
@@ -345,7 +345,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Hai mô hình có accuracy gộp gần như bằng nhau, nên chọn theo mục tiêu.</li><li>M1 khi ưu tiên các lớp hiếm và độ đều; M2 khi cần mô hình gọn và ảnh đến từ nhiều nguồn.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Không chốt “mô hình tốt nhất” vì chênh lệch nhỏ và M2 chưa train hết lịch.</li><li>Số tham số không phải tốc độ đã đo: cần đo checkpoint, RAM, độ trễ p50/p95 trên cùng thiết bị.</li></ul></div><p class="n-next">→ Chuyển ý: “Demo dự đoán trên ảnh crop.”</p></aside>
 </section>
 <section class="slide s-content" id="demo">
-  <div class="kicker">Demo<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">Demo</div>
   <h2 class="title">Dự đoán top-3 trên ảnh crop</h2>
   <div class="body" style="flex-direction:column;gap:18px"><div class="fig framed"><img src="assets/top3-demo.png" alt="Ví dụ dự đoán top-3 đã lưu trong notebook M1"></div>
   <div class="pills" style="justify-content:center"><span class="pill y">Crop → chuẩn hóa → checkpoint → mã biển + top-3 xác suất</span><span class="pill">Output đã lưu của notebook M1</span></div></div>
@@ -353,7 +353,7 @@
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Quy trình suy luận: nhận ảnh crop, chuẩn hóa giống lúc train, nạp checkpoint, trả về mã biển, tên và 3 dự đoán có xác suất cao nhất.</li><li>Nếu có thời gian, chạy trực tiếp notebook với checkpoint best_model.pt.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Đây là output notebook, chưa phải ứng dụng đóng gói.</li><li>Top-3 hữu ích khi biển dễ nhầm: đáp án đúng gần như luôn nằm trong top-5 (99,65%).</li></ul></div><p class="n-next">→ Chuyển ý: “Tổng kết.”</p></aside>
 </section>
 <section class="slide s-content" id="conclusion">
-  <div class="kicker">Kết luận<span class="who">Phạm Ngọc Hưng</span></div>
+  <div class="kicker">Kết luận</div>
   <h2 class="title">Kết luận và hướng phát triển</h2>
   <div class="body"><div class="cards" style="grid-template-columns:repeat(3,1fr);flex:1;align-content:center">
   <div class="card blue"><h3>Đã làm được</h3><p>Bộ dữ liệu 13.357 crop, 52 lớp, có duyệt nhãn. Hai mô hình tự thiết kế, train từ đầu, đạt <b>98,78–98,84%</b> accuracy trên 1.721 ảnh test.</p></div>
