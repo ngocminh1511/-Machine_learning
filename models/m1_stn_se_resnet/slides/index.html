@@ -88,14 +88,28 @@
   .presenter{position:absolute;left:88px;bottom:64px;font-size:20px;color:#64748B}
 
   /* ---------- thanh tiến độ & điều hướng ---------- */
-  #progress{position:fixed;left:0;bottom:0;height:5px;background:linear-gradient(90deg,var(--stn),var(--res),var(--se),var(--head));
+  #progress{position:fixed;left:0;bottom:0;max-width:calc(100vw - var(--np));height:5px;background:linear-gradient(90deg,var(--stn),var(--res),var(--se),var(--head));
     transition:width .4s ease;z-index:10}
   #counter{position:fixed;right:18px;bottom:14px;font-size:14px;color:#94A3B8;z-index:10;font-variant-numeric:tabular-nums}
   #hint{position:fixed;left:18px;bottom:14px;font-size:13px;color:#64748B;z-index:10;transition:opacity 1s}
-  #notes{position:fixed;left:0;right:0;bottom:0;max-height:30vh;overflow:auto;background:rgba(15,23,42,.94);color:#E2E8F0;
-    font-size:17px;line-height:1.55;padding:16px 26px 26px;transform:translateY(100%);transition:transform .3s;z-index:20}
-  #notes.show{transform:none}
-  #notes h4{font-size:12px;letter-spacing:.14em;color:#94A3B8;margin-bottom:6px}
+  /* ---------- khung ghi chú người nói (bên phải) ---------- */
+  :root{--np:0px}
+  body.notes-on{--np:min(440px,32vw)}
+  #stage{left:calc((100vw - var(--np)) / 2)}
+  #notes{position:fixed;top:0;right:0;bottom:0;width:min(440px,32vw);overflow:auto;background:#0F172A;color:#CBD5E1;
+    border-left:1px solid #1E293B;font-size:15px;line-height:1.55;padding:22px 22px 40px;
+    transform:translateX(100%);transition:transform .3s;z-index:20}
+  body.notes-on #notes{transform:none}
+  #notes h4{font-size:12px;letter-spacing:.14em;color:#64748B;margin-bottom:4px;display:flex;justify-content:space-between}
+  #notes-title{font-size:18px;font-weight:700;color:#F1F5F9;margin-bottom:14px}
+  #notes h5{font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:16px 0 6px;padding:3px 10px;border-radius:999px;display:inline-block}
+  #notes .n-say h5{background:#1E3A8A;color:#BFDBFE}
+  #notes .n-cmt h5{background:#4C1D95;color:#DDD6FE}
+  #notes .n-q h5{background:#7C2D12;color:#FED7AA}
+  #notes ul{padding-left:18px} #notes li{font-size:15px;line-height:1.5;color:#CBD5E1;margin:5px 0}
+  #notes b{color:#F8FAFC} #notes p{font-size:15px;color:#CBD5E1}
+  #notes .n-next{margin-top:16px;padding-top:12px;border-top:1px dashed #334155;font-style:italic;color:#94A3B8}
+  #counter{right:calc(var(--np) + 18px)}
   #lightbox{position:fixed;inset:0;background:rgba(2,6,23,.92);display:none;align-items:center;justify-content:center;z-index:30;cursor:zoom-out}
   #lightbox img{max-width:96vw;max-height:94vh;background:#fff;border-radius:8px}
   #lightbox.show{display:flex}
@@ -117,7 +131,11 @@
     <span class="tag t-head f">Không pretrain · 2,86 triệu tham số</span>
   </div>
   <div class="presenter">Người trình bày: ……………</div>
-  <div class="notes">Giới thiệu: phần của mình là mô hình 1, một CNN họ ResNet có thêm 2 thành phần là STN và SE. Toàn bộ trọng số khởi tạo ngẫu nhiên, không dùng model pretrain.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Chào thầy/cô và các bạn, giới thiệu tên, phần của mình là <b>mô hình 1</b> trong 3 mô hình của nhóm.</li><li>Bài toán: ảnh biển báo đã được cắt sẵn → phân loại vào <b>52 lớp</b> biển báo Việt Nam.</li><li>Tên mô hình: <b>STN-SE-ResNet</b> = khung ResNet + 2 thành phần thêm vào là STN và SE.</li><li>Tự định nghĩa kiến trúc, <b>train từ đầu</b>, không dùng model pretrain, 2,86 triệu tham số.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Nhấn mạnh <b>không pretrain</b>: kết quả hoàn toàn do mô hình tự học trên dữ liệu của nhóm.</li><li>2,86 triệu tham số là <b>nhỏ</b> (ResNet-18 khoảng 11,7 triệu) → mô hình gọn, train 27 phút trên T4.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Vì sao lại ghép 3 thành phần này với nhau?”</p>
+  </div>
 </section>
 
 <!-- 2. Ý tưởng -->
@@ -144,7 +162,11 @@
       <p>Học trọng số cho từng kênh đặc trưng: tăng kênh hữu ích, giảm kênh nhiễu.</p>
     </div>
   </div>
-  <div class="notes">Nhấn mạnh logic chọn kiến trúc: không chọn ngẫu nhiên mà mỗi thành phần ứng với một đặc điểm của dữ liệu biển báo.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Đi lần lượt 3 thẻ theo đúng thứ tự <b>khó khăn → giải pháp</b> (bấm để hiện từng thẻ).</li><li><b>STN</b>: biển bị nghiêng, lệch tâm, nhỏ; <b>44,8%</b> ảnh có cạnh ngắn &lt; 32 px.</li><li><b>Residual</b>: train từ đầu cần mạng đủ sâu mà vẫn hội tụ ổn định.</li><li><b>SE</b>: biển khác nhau chủ yếu ở màu (đỏ cấm, xanh hiệu lệnh, vàng cảnh báo) và ký hiệu bên trong.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Đây là slide “lý do thiết kế”: mỗi thành phần xuất phát từ <b>đặc điểm của dữ liệu</b>, không chọn tùy ý.</li><li>Nên nói trước: đây là <b>giả thuyết</b>; phần phân tích phía sau sẽ kiểm tra từng thành phần có thật sự giúp hay không.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Ba thành phần này nằm ở đâu trong pipeline?”</p>
+  </div>
 </section>
 
 <!-- 3. Pipeline -->
@@ -152,7 +174,11 @@
   <div class="kicker">Tổng quan</div>
   <h2>Pipeline của mô hình</h2>
   <div class="fig f zoom"><img src="assets/diagrams/01_pipeline.png" alt="Pipeline tổng quan"></div>
-  <div class="notes">Đi theo mũi tên: ảnh crop được resize 48×48 và chuẩn hóa. Khi train có thêm augmentation (xoay, dịch, phối cảnh, màu, blur, erasing; không lật ngang vì lật làm đổi nghĩa biển). Ảnh qua STN, rồi backbone SE-ResNet, rồi bộ phân loại ra 52 xác suất. Vòng đỏ: loss CE có label smoothing, SGD + OneCycle cập nhật toàn bộ trọng số.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Đi theo mũi tên từ trái sang phải.</li><li>Ảnh crop → resize <b>48×48</b> → chuẩn hóa mean/std của tập train.</li><li>Khi train có augmentation: xoay, dịch, phối cảnh, đổi màu, blur, random erasing.</li><li>Ảnh → <b>STN</b> nắn ảnh → <b>backbone SE-ResNet</b> trích đặc trưng → <b>FC</b> ra 52 xác suất.</li><li>Vòng đỏ: loss cross-entropy (label smoothing) → SGD + OneCycle cập nhật toàn bộ trọng số, kể cả STN.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Điểm cần nhấn: <b>không lật ngang</b> ảnh, vì lật làm đổi nghĩa biển (cấm rẽ trái ↔ cấm rẽ phải). Đây là augmentation phải hiểu bài toán mới chọn đúng.</li><li>Cả pipeline train <b>end-to-end</b>: STN không có nhãn riêng mà học từ chính loss phân loại.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Bên trong backbone, kích thước tensor thay đổi thế nào?”</p>
+  </div>
 </section>
 
 <!-- 4. Kiến trúc -->
@@ -163,7 +189,11 @@
   <div class="f" style="display:flex;gap:28px;justify-content:center;margin-top:14px">
     <p style="font-size:20px"><span class="tag t-res">Khác ResNet gốc</span>bỏ Conv 7×7 stride 2 và MaxPool ở đầu vì ảnh chỉ 48×48 · chỉ 3 stage · Stage 3 chiếm 74% tham số</p>
   </div>
-  <div class="notes">Độ phân giải giữ 48×48 ở Stage 1, giảm một nửa ở Stage 2 và 3 bằng stride 2, số kênh tăng gấp đôi 64→128→256. Tham số: STN 61K, Stem 0,9K, Stage1 134K, Stage2 530K, Stage3 2,12 triệu, FC 13K.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Đọc shape theo từng tầng: <b>3×48×48</b> → STN (giữ shape) → Stem Conv 3×3 → <b>32×48×48</b>.</li><li>Stage 1: <b>64×48×48</b> → Stage 2: <b>128×24×24</b> → Stage 3: <b>256×12×12</b>.</li><li>Global Avg Pool → vector 256 → Dropout 0,3 → FC → 52 lớp.</li><li>Mỗi stage gồm 2 SE-ResBlock; đầu stage 2 và 3 dùng stride 2 để giảm nửa kích thước.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li><b>Khác ResNet gốc</b>: bỏ Conv 7×7 stride 2 + MaxPool. Nếu giữ, ảnh 48×48 bị thu ngay về 12×12, mất chi tiết chữ số và mũi tên.</li><li>Quy luật “kích thước giảm một nửa, số kênh gấp đôi” giữ khối lượng tính toán giữa các stage tương đối cân bằng.</li><li>Stage 3 chiếm <b>74%</b> tham số (2,12 / 2,86 triệu) vì có nhiều kênh nhất. STN chỉ 61K, SE chỉ 23K.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Đi vào từng thành phần, bắt đầu với STN.”</p>
+  </div>
 </section>
 
 <!-- 5. STN lý thuyết -->
@@ -181,7 +211,11 @@
       <div class="card stn f"><h3>③ Sampler</h3><p>Lấy giá trị pixel bằng nội suy bilinear → đạo hàm được → train end-to-end, <b>không cần nhãn vị trí</b>.</p></div>
     </div>
   </div>
-  <div class="notes">Điểm hay của STN: không cần nhãn bounding box hay góc xoay, gradient từ loss phân loại tự dạy localisation net cách biến đổi ảnh.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>STN từ bài báo <b>Jaderberg et al., NeurIPS 2015</b>.</li><li>① <b>Localisation net</b>: CNN nhỏ nhìn ảnh và dự đoán 6 số θ của ma trận affine 2×3.</li><li>Ý nghĩa θ: các hệ số chéo điều khiển <b>co giãn</b>, hệ số ngoài chéo điều khiển <b>xoay/nghiêng</b>, cột cuối là <b>dịch chuyển</b>.</li><li>② <b>Grid generator</b>: với mỗi pixel ảnh ra, tính nó lấy từ vị trí nào trên ảnh vào.</li><li>③ <b>Sampler</b>: lấy giá trị bằng nội suy bilinear.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Điểm mấu chốt: nội suy bilinear <b>có đạo hàm</b> → gradient từ loss phân loại chảy ngược về localisation net.</li><li>Vì vậy STN <b>không cần nhãn</b> bounding box hay góc xoay; mạng tự tìm cách biến đổi có lợi cho việc phân loại.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Trong mô hình của em, STN được cài cụ thể như sau.”</p>
+  </div>
 </section>
 
 <!-- 6. STN trong mô hình -->
@@ -194,7 +228,11 @@
     <span class="tag t-stn">LR riêng 0,1× để không biến đổi quá mạnh</span>
     <span class="tag t-stn">Chạy fp32 để ổn định số học</span>
   </div>
-  <div class="notes">Lớp FC cuối của STN có W = 0 và bias = [1,0,0,0,1,0] nên ở epoch đầu STN là phép đồng nhất, mạng phía sau học bình thường; STN chỉ dần dần học cách biến đổi.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Localisation net: 3 khối Conv-BN-ReLU (3→16→32→64 kênh) xen MaxPool, rồi AvgPool về 3×3.</li><li>Hai lớp FC: 576 → 64 → <b>6</b> tham số θ. Tổng khoảng 61K tham số.</li><li>Giới thiệu 3 mẹo trong 3 nhãn bên dưới hình.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Cả 3 mẹo có chung mục đích: <b>không để STN phá ảnh</b> lúc đầu train.</li><li>Khởi tạo đồng nhất (W = 0, b = [1,0,0,0,1,0]): epoch đầu STN trả nguyên ảnh, mạng phía sau học bình thường, STN chỉ thay đổi dần.</li><li>Nếu khởi tạo ngẫu nhiên, STN có thể dịch ảnh ra ngoài khung → mạng sau chỉ thấy nền → không học được.</li><li>LR 0,1× và fp32: tránh θ nhảy quá mạnh và tránh sai số số học khi dùng AMP.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Thành phần 2 và 3 nằm chung trong một khối.”</p>
+  </div>
 </section>
 
 <!-- 7. ResBlock + SE -->
@@ -211,7 +249,12 @@
       <div class="card f"><p style="font-size:19px">SE đặt <b>trước phép cộng</b> shortcut, giống SE-ResNet gốc. Chi phí rất nhỏ: chỉ <b>23K tham số</b> (0,8%).</p></div>
     </div>
   </div>
-  <div class="notes">Mỗi stage có 2 khối như thế này, tổng 6 khối. BN cuối nhánh chính khởi tạo γ = 0 để lúc đầu khối gần như chỉ truyền shortcut.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Nhánh chính: Conv 3×3 (stride s) → BN → <b>ReLU</b> → Conv 3×3 → BN → SE.</li><li>Cộng với shortcut, rồi ReLU cuối. Shortcut là identity, hoặc Conv1×1 + BN khi đổi số kênh/stride.</li><li>SE 3 bước: <b>Squeeze</b> (GAP, mỗi kênh còn 1 số) → <b>Excitation</b> (FC thu nhỏ → <b>ReLU</b> → FC phóng lại → Sigmoid) → <b>Scale</b> (nhân trọng số vào từng kênh).</li><li>6 khối như vậy trong toàn mạng (3 stage × 2).</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Hai ReLU khác vai trò: ReLU nhánh chính xử lý feature map C×H×W để học <b>đặc trưng không gian</b>; ReLU trong SE xử lý vector vài chục số để học <b>quan hệ giữa các kênh</b>.</li><li>SE rất rẻ: <b>23K tham số (0,8%)</b> nhưng ablation cho thấy bỏ SE làm macro F1 giảm từ 98,22% xuống <b>97,64%</b> → SE có đóng góp thật.</li><li>BN cuối nhánh chính có γ = 0: lúc đầu mỗi khối gần như chỉ truyền shortcut → mạng sâu train ổn định.</li></ul></div>
+    <div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Tỷ lệ thu nhỏ C/16 nhưng code đặt tối thiểu 8 kênh: Stage 1 là 64 → <b>8</b> (không phải 4), Stage 2 là 128 → 8, Stage 3 là 256 → 16.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Với kiến trúc này, em train như sau.”</p>
+  </div>
 </section>
 
 <!-- 8. Huấn luyện -->
@@ -237,7 +280,12 @@
       <div class="card head f" style="padding:14px 20px"><p><b>FC phân loại:</b> Normal(0; 0,01)</p></div>
     </div>
   </div>
-  <div class="notes">Lý do chọn macro F1: dữ liệu lệch tới ~246 lần giữa lớp nhiều nhất và ít nhất, accuracy có thể cao dù lớp hiếm bị đoán sai. Sampler 1/√n giúp lớp hiếm xuất hiện nhiều hơn nhưng không lặp quá mức như 1/n.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Đọc nhanh bảng cấu hình bên trái, không cần đọc hết từng chữ.</li><li>Nhấn 3 dòng quan trọng: <b>label smoothing 0,1</b>, <b>OneCycle max_lr 0,1</b>, <b>chọn model theo macro F1</b>.</li><li>Bên phải: cách khởi tạo trọng số cho từng loại lớp.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Chọn <b>macro F1</b> vì dữ liệu lệch khoảng <b>246 lần</b> giữa lớp nhiều nhất và ít nhất; accuracy có thể cao dù lớp hiếm bị sai hết.</li><li>Sampler trọng số 1/√n là <b>mức trung gian</b>: lớp hiếm xuất hiện nhiều hơn, nhưng không lặp quá mức như 1/n (dễ overfit lớp hiếm).</li><li>Label smoothing chống mô hình <b>quá tự tin</b>; gradient clipping 5,0 phòng gradient đột biến từ STN.</li><li>Weight decay không áp cho BN và bias vì các tham số này không gây overfit, phạt chúng chỉ làm học kém đi.</li></ul></div>
+    <div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Batch 128: mỗi lần cập nhật dùng 128 ảnh; tập train 9.977 ảnh ≈ 78 bước/epoch, 60 epoch ≈ 4.680 lần cập nhật.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Quá trình train diễn ra như thế nào?”</p>
+  </div>
 </section>
 
 <!-- 9. Đường cong -->
@@ -250,7 +298,11 @@
     <span class="tag t-head">27 phút trên GPU Tesla T4</span>
     <span class="tag t-stn">Train loss cao hơn val do label smoothing + augmentation</span>
   </div>
-  <div class="notes">Train loss nằm trên val loss không phải lỗi: khi train có label smoothing và augmentation mạnh, còn khi đánh giá thì không. LR tăng tới 0,1 ở khoảng epoch 15 rồi giảm dần về gần 0.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Giới thiệu các trục: loss, accuracy/F1 theo epoch, và đường learning rate.</li><li>LR tăng dần tới <b>0,1 ở khoảng epoch 15</b> (25% đầu), sau đó giảm dần về gần 0.</li><li>Val macro F1: epoch 20 khoảng 0,69 → epoch 30 khoảng 0,89 → epoch 40 khoảng 0,94 → <b>epoch 58: 0,969</b> (tốt nhất).</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li><b>Train loss cao hơn val loss</b> không phải lỗi: lúc train có label smoothing + augmentation mạnh, lúc đánh giá thì không.</li><li><b>Không có dấu hiệu overfit</b>: val loss giảm đều và không tăng trở lại ở cuối.</li><li>Model tốt nhất ở epoch 58, gần cuối, đúng như kỳ vọng của OneCycle: LR nhỏ ở cuối giúp tinh chỉnh.</li><li>Giai đoạn LR cao (epoch 10–20) val tăng chậm; sau khi LR bắt đầu giảm, val tăng nhanh rõ rệt.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Model tốt nhất này đánh giá trên tập test cho kết quả như sau.”</p>
+  </div>
 </section>
 
 <!-- 10. Kết quả -->
@@ -283,7 +335,12 @@
       </table>
     </div>
   </div>
-  <div class="notes">Ảnh nhỏ dưới 32 px vẫn đạt 99,3%, nên kích thước không phải điểm yếu. Điểm yếu là ảnh từ nguồn khác (vn_other) chỉ 79%, tuy chỉ có 19 ảnh nên con số này dao động nhiều.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Tập test 1.721 ảnh, <b>không tham gia</b> chọn model.</li><li>Đọc 4 chỉ số: accuracy <b>98,78%</b>, macro F1 <b>98,22%</b>, weighted F1 98,77%, top-5 99,65%.</li><li>Bảng trái: accuracy theo kích thước ảnh gốc. Bảng phải: theo nguồn ảnh.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Macro F1 chỉ thấp hơn accuracy <b>0,56 điểm</b> → các lớp hiếm cũng được nhận đúng, không bị lớp đông “che”.</li><li>Top-5 99,65% → khi sai, đáp án đúng gần như luôn nằm trong 5 lựa chọn đầu: lỗi là <b>nhầm sang lớp gần giống</b>.</li><li>Ảnh nhỏ &lt; 32 px đạt <b>99,34%</b>, cao nhất trong 3 nhóm → kích thước nhỏ <b>không phải</b> điểm yếu.</li><li>Điểm yếu thật là <b>ảnh khác nguồn</b>: vn_other 78,95% (sai 4/19 ảnh), street_coco 96,61% (sai 2/59). Số ảnh ít nên con số dao động nhiều, nhưng vẫn cho thấy mô hình chưa tổng quát tốt sang ảnh khác phong cách.</li></ul></div>
+    <div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Test macro F1 (98,2%) cao hơn val (96,9%): val chỉ dùng để chọn model, test chưa từng dùng, nên không có rò rỉ; chênh lệch do hai tập có thành phần lớp khác nhau.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Vậy STN thực tế đã học được gì?”</p>
+  </div>
 </section>
 
 <!-- 11. STN học được gì -->
@@ -295,7 +352,12 @@
     <span class="tag t-stn">Hệ số co giãn TB 0,741 → STN phóng to vào biển</span>
     <span class="tag t-red">Kèm phép xoay/nghiêng gần như giống nhau cho mọi ảnh, không “căn thẳng” biển</span>
   </div>
-  <div class="notes">Trình bày trung thực: STN không học căn thẳng từng biển như kỳ vọng, mà học một phép phóng to (cắt bớt nền) cộng một phép xoay/nghiêng gần như cố định. Mạng phía sau vẫn phân loại tốt trên ảnh đã biến đổi. Độ lệch trung bình của θ so với phép đồng nhất là 0,21.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Hàng trên là ảnh gốc, hàng dưới là ảnh sau STN.</li><li>Hệ số co giãn trung bình <b>0,741</b> → STN <b>phóng to</b> vào giữa ảnh, cắt bớt nền.</li><li>Kèm theo một phép xoay/nghiêng <b>gần như giống nhau cho mọi ảnh</b>; độ lệch trung bình của θ so với phép đồng nhất là 0,21.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Trình bày <b>trung thực</b>: STN không học được “căn thẳng từng biển” như kỳ vọng ở slide 2, mà chỉ học một phép biến đổi gần cố định.</li><li>Ablation xác nhận điều này: <b>bỏ STN</b> cho macro F1 <b>98,25%</b>, bằng (thậm chí nhỉnh hơn) bản đầy đủ 98,22% → STN <b>chưa đóng góp</b> trên tập dữ liệu này.</li><li>Giải thích hợp lý: ảnh đã được crop sát biển nên ít lệch tâm, và augmentation đã giúp mạng chịu được xoay/dịch → STN không còn nhiều việc để làm.</li></ul></div>
+    <div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>“Vậy STN có cần không?” → Trên dữ liệu crop sẵn thì không thấy lợi ích; STN có thể hữu ích hơn khi ảnh crop lỏng, biển lệch nhiều. Hướng thử: ràng buộc θ hoặc bỏ shear.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Còn phần phân loại thì mô hình nhìn vào đâu và sai ở đâu?”</p>
+  </div>
 </section>
 
 <!-- 12. Grad-CAM & lỗi -->
@@ -315,7 +377,11 @@
       <p style="font-size:19px;margin-top:14px">Lỗi tập trung ở các biển <b>gần giống nhau</b>: khác chữ số, khác chiều mũi tên, hoặc lớp hiếm (W.205c chỉ 17 ảnh train).</p>
     </div>
   </div>
-  <div class="notes">Grad-CAM ở Stage 3: với ảnh đúng, vùng nóng nằm trên ký hiệu của biển (số 40, mũi tên). Với ảnh sai, vùng nóng lệch hoặc nhỏ. Cặp rẽ trái/phải bị nhầm có thể liên quan đến phép nghiêng mà STN áp vào.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Grad-CAM lấy ở Stage 3: vùng đỏ là vùng ảnh ảnh hưởng nhiều nhất đến quyết định.</li><li>Với ảnh đúng: vùng nóng nằm trên <b>ký hiệu bên trong biển</b> (chữ số, mũi tên).</li><li>Với ảnh sai: vùng nóng lệch ra ngoài hoặc rất nhỏ.</li><li>Đọc bảng 3 cặp nhầm nhiều nhất.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Mô hình nhìn <b>đúng chỗ</b> → nó học ký hiệu thật, không học “mẹo” từ nền ảnh.</li><li>Các lỗi đều <b>hợp lý</b>, người nhìn ảnh nhỏ cũng dễ nhầm: 60 ↔ 80 km/h chỉ khác một chữ số ở ảnh 48×48.</li><li>Cặp rẽ trái ↔ rẽ phải là gương của nhau; phép nghiêng cố định mà STN áp vào <b>có thể</b> góp phần gây nhầm (giả thuyết, chưa kiểm chứng).</li><li>Lớp hiếm cũng dễ sai: W.205c chỉ có 17 ảnh train.</li></ul></div>
+    <p class="n-next">→ Chuyển ý: “Tóm lại, mô hình 1 đạt được những gì?”</p>
+  </div>
 </section>
 
 <!-- 13. Kết luận -->
@@ -336,29 +402,36 @@
             <li>STN chưa học căn chỉnh rõ ràng → thử ràng buộc θ, hoặc bỏ shear</li></ul></div>
     </div>
   </div>
-  <div class="notes">Kết thúc phần mô hình 1, chuyển sang người tiếp theo.</div>
+  <div class="notes">
+    <div class="n-say"><h5>Cần nói</h5><ul><li>Bên trái: kết quả đạt được (đọc 3 gạch).</li><li>Bên phải: hạn chế và hướng phát triển.</li><li>Cảm ơn và chuyển lời cho bạn trình bày mô hình tiếp theo.</li></ul></div>
+    <div class="n-cmt"><h5>Nhận xét</h5><ul><li>Kết quả chính: test <b>accuracy 98,78%</b>, <b>macro F1 98,22%</b> với mô hình nhỏ train từ đầu.</li><li>Kết luận từ ablation: <b>SE có ích</b> (+0,58 điểm macro F1), <b>STN chưa có ích</b> trên dữ liệu này. Nói rõ điều này thể hiện mình đã kiểm chứng giả thuyết chứ không chỉ báo cáo số đẹp.</li><li>Hạn chế quan trọng nhất là <b>ảnh khác nguồn</b> (79%) → cần thêm dữ liệu đa dạng.</li></ul></div>
+    <p class="n-next">→ Kết thúc phần mô hình 1.</p>
+  </div>
 </section>
 
 </div>
 
 <div id="progress"></div>
 <div id="counter"></div>
-<div id="hint">← → chuyển · F toàn màn hình · N ghi chú · bấm ảnh để phóng to</div>
-<div id="notes"><h4>GHI CHÚ NGƯỜI NÓI</h4><div id="notes-text"></div></div>
+<div id="hint">← → chuyển · F toàn màn hình · N ẩn/hiện ghi chú · bấm ảnh để phóng to</div>
+<div id="notes"><h4><span>GHI CHÚ NGƯỜI NÓI</span><span>N: ẩn/hiện</span></h4><div id="notes-title"></div><div id="notes-text"></div></div>
 <div id="lightbox"><img alt=""></div>
 
 <script>
 (() => {
   const stage = document.getElementById('stage');
+  const ALL = /[?&]all/.test(location.search);  // ?all: hiện hết nội dung (xem trước / in PDF)
   const slides = [...document.querySelectorAll('.slide')];
   const prog = document.getElementById('progress'), counter = document.getElementById('counter');
   const notesBox = document.getElementById('notes'), notesText = document.getElementById('notes-text');
   const lb = document.getElementById('lightbox');
   let cur = 0;
-  const ALL = /[?&]all/.test(location.search);  // ?all: hiện hết nội dung (xem trước / in PDF)
 
+  const NOTES_KEY = 'm1-notes-on';
+  if (!ALL && localStorage.getItem(NOTES_KEY) !== '0') document.body.classList.add('notes-on');
   function fit() {
-    const s = Math.min(innerWidth / 1600, innerHeight / 900);
+    const np = document.body.classList.contains('notes-on') ? notesBox.offsetWidth : 0;
+    const s = Math.min((innerWidth - np) / 1600, innerHeight / 900);
     stage.style.transform = `translate(-50%,-50%) scale(${s})`;
   }
   addEventListener('resize', fit); fit();
@@ -386,10 +459,12 @@
     cur = i;
     if (showAll || ALL) frags(i).forEach(reveal);
     else { const fs = frags(i); if (fs.length) setTimeout(() => reveal(fs[0]), 250); }
-    prog.style.width = ((i + 1) / slides.length * 100) + '%';
+    prog.style.width = `calc((100vw - var(--np)) * ${(i + 1) / slides.length})`;
     counter.textContent = `${i + 1} / ${slides.length}`;
     const n = slides[i].querySelector('.notes');
-    notesText.textContent = n ? n.textContent : '';
+    notesText.innerHTML = n ? n.innerHTML : '';
+    document.getElementById('notes-title').textContent = `${i + 1}. ` + (slides[i].querySelector('h2,h1')?.textContent || '');
+    notesBox.scrollTop = 0;
     history.replaceState(null, '', '#' + (i + 1));
   }
 
@@ -409,7 +484,11 @@
     else if (e.key === 'Home') show(0);
     else if (e.key === 'End') show(slides.length - 1, true);
     else if (e.key === 'f' || e.key === 'F') { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); }
-    else if (e.key === 'n' || e.key === 'N') notesBox.classList.toggle('show');
+    else if (e.key === 'n' || e.key === 'N') {
+      const on = document.body.classList.toggle('notes-on');
+      localStorage.setItem(NOTES_KEY, on ? '1' : '0');
+      setTimeout(fit, 320);
+    }
   });
 
   document.addEventListener('click', e => {
