@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>06. Transformer Gốc ViT-Tiny/16 (ImageNet Finetune) — VN-TSR Atlas</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-home" href="index.html">🚦 VN-TSR Atlas</a>
+      <div class="page-title-wrap">
+        <h1 class="page-title">06. Transformer Gốc ViT-Tiny/16 (ImageNet Finetune)</h1>
+        <span class="page-subtitle">Thư Viện Pre-trained (timm, ImageNet-1k, LR=1e-4) • 5.534.452 Params • 60 Epochs</span>
+      </div>
+    </div>
+    <nav class="topbar-nav-links">
+      <a class="nav-pill" href="index.html">📊 Tổng Hợp & So Sánh</a><a class="nav-pill" href="model_01_full_4blk.html">01. Full (4 Blk)</a><a class="nav-pill" href="model_02_2blk.html">02. 2 Blocks</a><a class="nav-pill" href="model_03_6blk.html">03. 6 Blocks</a><a class="nav-pill" href="model_04_no_coordatt.html">04. Bỏ CoordAtt</a><a class="nav-pill" href="model_05_vit_scratch.html">05. ViT Gốc (Scratch)</a><a class="nav-pill active" href="model_06_vit_finetune.html">06. ViT Finetune</a><a class="nav-pill special" href="02_model_ngochung_architecture.html">📖 Slide Thuyết Trình 02</a>
+    </nav>
+    <button type="button" class="btn-sim" id="btn-sim">▶ Chạy Forward Pass (Đáy → Đỉnh)</button>
+  </header>
+  <main class="arch-workspace">
+    <section class="model-summary-bar">
+      <div>
+        <span class="msb-kicker">MỐC THAM CHIẾU (PRETRAINED)</span>
+        <h2 class="msb-title">06. Transformer Gốc ViT-Tiny/16 (ImageNet Finetune)</h2>
+        <p class="msb-diff"><strong>Khác biệt vs Model 05:</strong> Dùng cùng kiến trúc <strong>ViT-Tiny/16 (12× Encoder, 5,53M params)</strong> nhưng nạp trọng số đã học sẵn trên <strong>1,2 triệu ảnh ImageNet-1k</strong> để fine-tune 60 epochs (<code>lr=1e-4</code>).</p>
+      </div>
+      <div class="msb-metrics">
+        <div class="m-kpi"><span class="m-kpi-lbl">Tham số</span><span class="m-kpi-val">5,534,452</span></div>
+        <div class="m-kpi hi"><span class="m-kpi-lbl">Combined Acc</span><span class="m-kpi-val">99.01%</span></div>
+        <div class="m-kpi hi"><span class="m-kpi-lbl">Macro F1</span><span class="m-kpi-val">98.08%</span></div>
+        <div class="m-kpi"><span class="m-kpi-lbl">Best Val F1</span><span class="m-kpi-val">98.41%</span></div>
+        <div class="m-kpi warn"><span class="m-kpi-lbl">Supp (78)</span><span class="m-kpi-val">94.87%</span></div>
+        <div class="m-kpi warn"><span class="m-kpi-lbl">vn_other</span><span class="m-kpi-val">89.47%</span></div>
+        <div class="m-kpi"><span class="m-kpi-lbl">&lt; 32 px Acc</span><span class="m-kpi-val">99.34%</span></div>
+        <div class="m-kpi"><span class="m-kpi-lbl">Tail F1 (&lt;30)</span><span class="m-kpi-val">95.96%</span></div>
+      </div>
+    </section>
+
+    <div class="paper-grid">
+      <div class="paper-canvas" id="paper-canvas">
+        <svg class="paper-svg" id="paper-svg"></svg>
+        <div class="paper-stack" id="paper-stack"></div>
+      </div>
+
+      <aside class="side-notes-col">
+        <div class="note-card warm">
+          <h3>👆 Hướng Dẫn Tương Tác</h3>
+          <p><strong>Click vào bất kỳ khối nào</strong> trên sơ đồ Transformer bên trái (<code>Inputs</code>, <code>DetailPreservingStem</code>, <code>CoordAtt</code>, <code>Positional Encoding</code>, <code>Multi-Head Attention</code>, <code>Add &amp; Norm</code>, <code>Feed Forward</code>, <code>SequencePooling</code>, <code>CosineClassifier</code>...) để trượt mở ngăn kéo xem chi tiết chức năng, công thức &amp; mã nguồn thật.<br/><br/>Hoặc bấm <strong>▶ Chạy Forward Pass</strong> trên thanh tiêu đề để xem luồng dữ liệu chạy từ đáy lên đỉnh qua các nhánh <code>Q, K, V</code> và đường nối tắt <code>Residual</code>.</p>
+        </div>
+        
+            <div class="note-card">
+              <h3>Ý nghĩa đối chứng với SignCCT-Coord</h3>
+              <ul>
+                <li><strong>Mốc tham chiếu (không hợp lệ theo quy chuẩn From Scratch):</strong> Đạt <code>99,01% Acc / 98,08% F1</code> và bão hòa sớm (Best Epoch <code>39</code>).</li>
+                <li><strong>SignCCT-Coord (Model 01) học từ số 0, nhẹ hơn <code>3,53×</code>:</strong> <code>99,24% Acc / 98,36% F1</code>, cao hơn ViT Pretrained; Supplemental (<code>94,87%</code>) và vn_other (<code>89,47%</code>) bằng nhau; nhóm biển dễ nhầm <code>97,59%</code> so với <code>94,49%</code>.</li>
+                <li><strong>ViT Pretrained vẫn nhỉnh hơn ở:</strong> <code>Val Macro F1</code> (<code>98,41%</code> so với <code>98,29%</code>) và <code>Tail F1</code> (<code>95,96%</code> so với <code>93,33%</code>).</li>
+              </ul>
+            </div>
+            
+      </aside>
+    </div>
+  </main>
+
+  <div class="sim-status-banner" id="sim-banner">
+    <span class="sim-dot"></span>
+    <span id="sim-banner-text">Đang chạy mô phỏng luồng dữ liệu...</span>
+  </div>
+
+  <script>
+    window.MODEL_DIAGRAM = {
+  "layers": [
+    {
+      "type": "endpoint",
+      "nodeId": "v_in",
+      "text": "Inputs: [B, 3, 64, 64] → Bicubic 224×224"
+    },
+    {
+      "type": "node",
+      "nodeId": "v_patch"
+    },
+    {
+      "type": "node",
+      "nodeId": "v_cls"
+    },
+    {
+      "type": "pos",
+      "nodeId": "v_pos",
+      "label": "Positional Embed [1, 197, 192]"
+    },
+    {
+      "type": "nx_encoder",
+      "nxLabel": "12×",
+      "encTag": "Vanilla ViT-Tiny/16 Encoder (ImageNet)",
+      "blockIds": [
+        "v_mhsa",
+        "v_norm1",
+        "v_ffn",
+        "v_norm2"
+      ]
+    },
+    {
+      "type": "node",
+      "nodeId": "v_ext"
+    },
+    {
+      "type": "node",
+      "nodeId": "v_head"
+    },
+    {
+      "type": "endpoint",
+      "nodeId": "v_soft",
+      "text": "Softmax Probabilities (52 Lớp)"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "v_in",
+      "title": "Inputs + Upsample 224×224",
+      "sub": "[B, 3, 64, 64] → [B, 3, 224, 224]",
+      "css": "p-embed",
+      "className": "TimmViTWrapper.forward",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "Pre-trained ImageNet-1k (Finetune LR=1e-4)",
+      "principle": "Cùng lấy đầu vào 64×64 CLAHE rồi nội suy lên 224×224 để khớp kích thước patch 16×16 chuẩn của timm vit_tiny_patch16_224.",
+      "shapeTrace": [
+        "[B, 3, 64, 64] -> F.interpolate(224,224) -> [B, 3, 224, 224]"
+      ],
+      "impacts": [
+        "Dùng weights ImageNet giúp 12 tầng ViT không cần tự học biên cạnh từ 10k ảnh, đạt 99,01% Acc / 98,08% F1 ở 60 epochs (bão hòa sớm, Best Epoch 39), ngang SignCCT trên Supp & vn_other nhưng thấp hơn SignCCT về Combined Acc/F1 và nhóm biển dễ nhầm."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_patch",
+      "title": "Patch Embedding (16×16)",
+      "sub": "Conv2d(3→192, k=16, s=16) → 196 patches",
+      "css": "p-tok",
+      "className": "PatchEmbed",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "147.648 params",
+      "principle": "Cắt thẳng ảnh 224×224 thành các ô vuông 16×16 không chồng lấn (14×14 = 196 tokens) bằng 1 tầng Conv duy nhất — không có Stem giữ nét hay CoordAtt.",
+      "shapeTrace": [
+        "[B, 3, 224, 224] -> [B, 192, 14, 14] -> [B, 196, 192]"
+      ],
+      "impacts": [
+        "Là điểm khác biệt lớn nhất với SignCCT: cắt thô nên dễ mất biên chữ số khi train từ đầu."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_cls",
+      "title": "Prepend [CLS] Token",
+      "sub": "Gắn 1 token đại diện [1, 1, 192]",
+      "css": "p-embed",
+      "className": "vit.cls_token",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "192 params",
+      "principle": "ViT gốc chèn thêm 1 token [CLS] rỗng vào đầu dãy 196 patches thành 197 tokens để gom thông tin phân loại thay cho SequencePooling.",
+      "shapeTrace": [
+        "cat([B, 1, 192], [B, 196, 192]) -> [B, 197, 192]"
+      ],
+      "impacts": [
+        "Kiểu gom đặc trưng kinh điển của ViT (2020)."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_pos",
+      "title": "Positional Embed (⊕)",
+      "sub": "Learnable 1D [1, 197, 192]",
+      "css": "p-embed",
+      "className": "vit.pos_embed",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "37.824 params",
+      "principle": "Cộng vector vị trí cho cả 197 tokens ([CLS] + 196 patches).",
+      "shapeTrace": [
+        "[B, 197, 192] + [1, 197, 192] -> [B, 197, 192]"
+      ],
+      "impacts": [
+        "Giữ thứ tự không gian 14×14."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_mhsa",
+      "title": "Multi-Head Attention",
+      "sub": "3 Heads (d_k=64) • [B, 197, 192]",
+      "css": "p-attn",
+      "className": "timm Attention",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "148.224 params / block",
+      "principle": "Self-Attention chuẩn của ViT-Tiny (embed_dim=192, 3 heads × 64 dim), chạy 12 tầng nối tiếp.",
+      "shapeTrace": [
+        "[B, 197, 192] -> Q,K,V [B, 3, 197, 64] -> [B, 197, 192]"
+      ],
+      "impacts": [
+        "Dùng weights ImageNet giúp 12 tầng ViT không cần tự học biên cạnh từ 10k ảnh, đạt 99,01% Acc / 98,08% F1 ở 60 epochs (bão hòa sớm, Best Epoch 39), ngang SignCCT trên Supp & vn_other nhưng thấp hơn SignCCT về Combined Acc/F1 và nhóm biển dễ nhầm."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_norm1",
+      "title": "Add & Norm (Skip 1)",
+      "sub": "x + DropPath(Attn(LN1(x)))",
+      "css": "p-norm",
+      "className": "timm Block",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "384 params / block",
+      "principle": "Kết nối dư xung quanh khối Self-Attention bên trong 12 tầng ViT.",
+      "shapeTrace": [
+        "[B, 197, 192]"
+      ],
+      "impacts": [
+        "Dùng weights ImageNet giúp 12 tầng ViT không cần tự học biên cạnh từ 10k ảnh, đạt 99,01% Acc / 98,08% F1 ở 60 epochs (bão hòa sớm, Best Epoch 39), ngang SignCCT trên Supp & vn_other nhưng thấp hơn SignCCT về Combined Acc/F1 và nhóm biển dễ nhầm."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_ffn",
+      "title": "Feed Forward (MLP 4×)",
+      "sub": "192 → 768 (GELU) → 192",
+      "css": "p-ffn",
+      "className": "timm Mlp",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "295.872 params / block",
+      "principle": "ViT gốc mở rộng FFN tới 4× (768 chiều ẩn, gấp đôi SignCCT) ở cả 12 tầng nên tổng mạng nặng tới 5.534.452 params (gấp 3,53× SignCCT).",
+      "shapeTrace": [
+        "[B, 197, 192] -> [B, 197, 768] -> [B, 197, 192]"
+      ],
+      "impacts": [
+        "Chiếm phần lớn trong tổng 5,53M tham số."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_norm2",
+      "title": "Add & Norm (Skip 2)",
+      "sub": "x + DropPath(MLP(LN2(x)))",
+      "css": "p-norm",
+      "className": "timm Block",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "384 params / block",
+      "principle": "Hoàn tất 1 trong 12 tầng Encoder Block của ViT-Tiny.",
+      "shapeTrace": [
+        "[B, 197, 192]"
+      ],
+      "impacts": [
+        "Dùng weights ImageNet giúp 12 tầng ViT không cần tự học biên cạnh từ 10k ảnh, đạt 99,01% Acc / 98,08% F1 ở 60 epochs (bão hòa sớm, Best Epoch 39), ngang SignCCT trên Supp & vn_other nhưng thấp hơn SignCCT về Combined Acc/F1 và nhóm biển dễ nhầm."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_ext",
+      "title": "Extract [CLS] Token",
+      "sub": "Lấy token đầu x[:, 0] → [B, 192]",
+      "css": "p-pool",
+      "className": "vit.forward_head",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "LayerNorm 384 params",
+      "principle": "Chỉ rút đúng 1 token [CLS] ở vị trí 0 (khác SignCCT dùng SequencePooling tính trọng số cả 256 tokens).",
+      "shapeTrace": [
+        "[B, 197, 192] -> x[:, 0] -> [B, 192]"
+      ],
+      "impacts": [
+        "Không có Softmax chú ý lên từng vùng ảnh như SequencePooling."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_head",
+      "title": "Linear Classifier",
+      "sub": "nn.Linear(192 → 52) (Không Cosine)",
+      "css": "p-linear",
+      "className": "vit.head",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "10.036 params",
+      "principle": "Chiếu tuyến tính chuẩn 192→52 lớp (tổng mô hình đạt 5.534.452 tham số).",
+      "shapeTrace": [
+        "[B, 192] -> [B, 52]"
+      ],
+      "impacts": [
+        "Tổng mô hình 5,53M tham số (nặng gấp 3,53× SignCCT-Coord)."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    },
+    {
+      "id": "v_soft",
+      "title": "Softmax Probabilities (52 Lớp)",
+      "sub": "Pre-trained ImageNet-1k (Finetune LR=1e-4)",
+      "css": "p-softmax",
+      "className": "TimmViTWrapper",
+      "file": "ngochung/ablation/variants.py",
+      "lines": "78-106",
+      "startLine": 78,
+      "params": "Tổng 5.534.452 params",
+      "principle": "Dùng weights ImageNet giúp 12 tầng ViT không cần tự học biên cạnh từ 10k ảnh, đạt 99,01% Acc / 98,08% F1 ở 60 epochs (bão hòa sớm, Best Epoch 39), ngang SignCCT trên Supp & vn_other nhưng thấp hơn SignCCT về Combined Acc/F1 và nhóm biển dễ nhầm.",
+      "shapeTrace": [
+        "logits [B, 52] -> probs [B, 52]"
+      ],
+      "impacts": [
+        "Dùng weights ImageNet giúp 12 tầng ViT không cần tự học biên cạnh từ 10k ảnh, đạt 99,01% Acc / 98,08% F1 ở 60 epochs (bão hòa sớm, Best Epoch 39), ngang SignCCT trên Supp & vn_other nhưng thấp hơn SignCCT về Combined Acc/F1 và nhóm biển dễ nhầm."
+      ],
+      "code": "class TimmViTWrapper(nn.Module):\n    \"\"\"Wrapper around official Vanilla Vision Transformer (ViT-Tiny/16, 12 blocks, embed_dim=192).\n\n    Upsamples 64x64 normalized input on GPU to 224x224 so all 6 models consume the exact\n    same preprocessed 64x64 dataset split without extra raw-resolution advantage.\n    \"\"\"\n\n    def __init__(self, pretrained: bool, num_classes: int = 52) -> None:\n        super().__init__()\n        import timm\n\n        self.pretrained = bool(pretrained)\n        self.backbone = timm.create_model(\n            \"vit_tiny_patch16_224\",\n            pretrained=self.pretrained,\n            num_classes=num_classes,\n            drop_path_rate=0.1,\n        )\n\n    def forward(\n        self, x: torch.Tensor, return_sim: bool = False\n    ) -> torch.Tensor | tuple[torch.Tensor, torch.Tensor]:\n        if x.shape[-2:] != (224, 224):\n            x = F.interpolate(x, size=(224, 224), mode=\"bicubic\", align_corners=False)\n        logits = self.backbone(x)\n        if return_sim:\n            probs = torch.softmax(logits.float(), dim=-1)\n            return logits, probs.max(dim=-1).values\n        return logits"
+    }
+  ],
+  "edges": [
+    {
+      "from": "v_in",
+      "to": "v_patch",
+      "style": "bt"
+    },
+    {
+      "from": "v_patch",
+      "to": "v_cls",
+      "style": "bt"
+    },
+    {
+      "from": "v_cls",
+      "to": "v_pos",
+      "style": "bt"
+    },
+    {
+      "from": "v_pos",
+      "to": "v_mhsa",
+      "style": "qkv-fan"
+    },
+    {
+      "from": "v_mhsa",
+      "to": "v_norm1",
+      "style": "bt"
+    },
+    {
+      "from": "v_pos",
+      "to": "v_norm1",
+      "style": "skip-left",
+      "offset": 36
+    },
+    {
+      "from": "v_norm1",
+      "to": "v_ffn",
+      "style": "bt"
+    },
+    {
+      "from": "v_ffn",
+      "to": "v_norm2",
+      "style": "bt"
+    },
+    {
+      "from": "v_norm1",
+      "to": "v_norm2",
+      "style": "skip-right",
+      "offset": 36
+    },
+    {
+      "from": "v_norm2",
+      "to": "v_ext",
+      "style": "bt"
+    },
+    {
+      "from": "v_ext",
+      "to": "v_head",
+      "style": "bt"
+    },
+    {
+      "from": "v_head",
+      "to": "v_soft",
+      "style": "bt"
+    }
+  ],
+  "simSequence": [
+    {
+      "nodeIds": [
+        "v_in",
+        "v_patch"
+      ],
+      "message": "Upsample 64→224 → PatchEmbed cắt thô 16×16 thành 196 patches."
+    },
+    {
+      "nodeIds": [
+        "v_cls",
+        "v_pos"
+      ],
+      "message": "Gắn thêm [CLS] token (197 tokens) rồi cộng Positional Embed ⊕."
+    },
+    {
+      "nodeIds": [
+        "v_mhsa",
+        "v_norm1",
+        "v_ffn",
+        "v_norm2"
+      ],
+      "message": "Chạy qua 12× tầng ViT-Tiny Encoder (MLP 4× rộng 768 chiều, 5,53M params)."
+    },
+    {
+      "nodeIds": [
+        "v_ext",
+        "v_head",
+        "v_soft"
+      ],
+      "message": "Rút [CLS] token -> Linear(192→52) -> Softmax 52 lớp!"
+    }
+  ]
+};
+  </script>
+  <script src="assets/app.js"></script>
+</body>
+</html>

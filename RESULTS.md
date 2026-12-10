@@ -26,23 +26,23 @@ Kết quả trên toàn bộ tập test 1.721 ảnh:
 | Ý tưởng chính | Residual + chú ý theo kênh | Tích chập + Transformer + chú ý theo tọa độ | Hai nhánh 3×3 ‖ 5×5 + đặc trưng hai độ sâu |
 | Ảnh vào | 48 × 48 | 64 × 64, CLAHE | 48 × 48 |
 | Số tham số | 2.794.772 | 1.569.282 | **549.996** |
-| Epoch đã chạy · checkpoint | 60 · epoch 58 | 20 · epoch 20 | 60 · epoch 48 |
-| Val macro-F1 | **97,09%** | 95,20% | 96,42% |
-| **Số ảnh đúng** | **1.704** | 1.701 | 1.699 |
-| **Accuracy** | **99,01%** | 98,84% | 98,72% |
-| **Macro-F1** | **98,25%** | 97,55% | 98,09% |
-| Weighted-F1 | **99,00%** | 98,88% | — |
-| Top-5 accuracy | 99,65% | 99,65% | — |
+| Epoch đã chạy · checkpoint | 60 · epoch 58 | 60 · epoch 51 | 60 · epoch 48 |
+| Val macro-F1 | 97,09% | **98,29%** | 96,42% |
+| **Số ảnh đúng** | 1.704 | **1.708** | 1.699 |
+| **Accuracy** | 99,01% | **99,24%** | 98,72% |
+| **Macro-F1** | 98,25% | **98,36%** | 98,09% |
+| Weighted-F1 | 99,00% | **99,25%** | — |
+| Top-5 accuracy | **99,65%** | 99,54% | — |
 
 Dấu "—" nghĩa là chỉ số này chưa được lưu trong lần chạy của M3, không phải bằng 0.
 
 **Nhận xét**
 
-- **Ba mô hình chênh nhau tối đa 5 ảnh đúng.** Một ảnh tương ứng khoảng 0,06 điểm phần trăm accuracy, nên chênh lệch 3–5 ảnh không đủ để nói mô hình nào vượt trội.
-- **M1** cao nhất ở accuracy, macro-F1 và weighted-F1; top-5 bằng M2.
-- **M3** đứng thứ hai về macro-F1 (98,09%) với khoảng 1/5 số tham số của M1.
-- **M2** chỉ train 20 epoch, trong khi M1 và M3 train 60 epoch. Macro-F1 của M2 thấp hơn do còn hụt ở vài lớp cực hiếm.
-- Đây là so sánh ba triển khai hoàn chỉnh, khác nhau cả kiến trúc, tiền xử lý và ngân sách train. Vì vậy không gán toàn bộ chênh lệch cho riêng kiến trúc.
+- **Ba mô hình chênh nhau tối đa 9 ảnh đúng.** Một ảnh tương ứng khoảng 0,06 điểm phần trăm accuracy, nên chênh lệch 4–9 ảnh không đủ để nói mô hình nào vượt trội.
+- **M2** cao nhất ở accuracy, macro-F1 và weighted-F1; **M1** cao nhất ở top-5.
+- **M3** đạt kết quả gần hai mô hình kia với khoảng 1/5 số tham số của M1.
+- Cả ba đều train 60 epoch. M2 trước đây chỉ train 20 epoch (98,84% accuracy, macro-F1 97,55%); train lại đủ 60 epoch đã thu hẹp điểm yếu ở lớp hiếm.
+- Đây là so sánh ba triển khai hoàn chỉnh, khác nhau cả kiến trúc, tiền xử lý, bộ tối ưu và lịch học. Vì vậy không gán toàn bộ chênh lệch cho riêng kiến trúc.
 
 ## 3. Mô hình 1: SE-ResNet
 
@@ -124,68 +124,71 @@ SE-ResNet chỉ kém ResNet-18 pretrain ImageNet 1 ảnh, và đúng hơn ResNet
 |---|---|
 | Loss | Logit-Adjusted loss (τ = 1,0) + label smoothing 0,05 |
 | Bộ tối ưu, lịch học | AdamW (lr 1e-3, weight decay 0,05, clip gradient 1,0); warmup 4 epoch rồi cosine |
-| Epoch, batch | 20 epoch, batch 64, AMP, Tesla T4 (khoảng 16 giây mỗi epoch) |
+| Epoch, batch | 60 epoch, batch 64, AMP, GPU L4 trên Modal (khoảng 12 giây mỗi epoch, tổng 12,3 phút) |
 | Mất cân bằng lớp | Oversampling các lớp dưới 15 mẫu lên tối thiểu 20 mẫu |
-| Tăng cường | Affine, phối cảnh, motion blur, gamma, Mixup/CutMix; không lật ngang |
+| Tăng cường | Affine, phối cảnh, motion blur, gamma, Mixup/CutMix (tắt sau 70% chu kỳ); không lật ngang |
 
-Checkpoint tốt nhất ở epoch 20, val macro-F1 95,20%.
+Checkpoint tốt nhất ở epoch 51, val macro-F1 98,29%.
 
 **Quá trình huấn luyện:**
 
-- Epoch 1–4 (warmup): val accuracy tăng từ 55% lên 73%.
-- Epoch 5–11: val accuracy tăng từ 88% lên 96%.
-- Epoch 12–20: val accuracy dao động trong khoảng 93–97%.
-- Val accuracy luôn cao hơn train accuracy vì Mixup/CutMix, augmentation và DropPath chỉ bật khi train.
-- Ở epoch 20, learning rate vẫn còn 81% mức đỉnh, val loss không tăng lại.
+- Epoch 1–4 (warmup): val accuracy tăng từ 57% lên 85%.
+- Epoch 5–42: val accuracy vượt 90% từ epoch 6, sau đó dao động trong khoảng 95–98%. Train accuracy chỉ 84–95% vì Mixup/CutMix, augmentation và DropPath chỉ bật khi train.
+- Epoch 43–60: tắt Mixup/CutMix, train accuracy lên 99%, val accuracy ổn định 97,8–98,3%. Val macro-F1 tăng từ 97,51% (epoch 42) lên đỉnh 98,29% (epoch 51).
+- Từ epoch 28, val loss đi ngang trong khoảng 0,23–0,32, không có dấu hiệu overfit rõ.
+
+Bản trước đây chỉ train 20 epoch trên Colab T4 (dừng khi learning rate còn 81% mức đỉnh) đạt 98,84% accuracy và val macro-F1 95,20%.
 
 **Kết quả test:**
 
 | Chỉ số | Giá trị |
 |---|---:|
-| Số ảnh đúng | 1.701 / 1.721 |
-| Accuracy | 98,84% |
-| Macro-F1 | 97,55% |
-| Weighted-F1 | 98,88% |
-| Top-5 accuracy | 99,65% |
+| Số ảnh đúng | 1.708 / 1.721 |
+| Accuracy | 99,24% |
+| Macro-F1 | 98,36% |
+| Weighted-F1 | 99,25% |
+| Top-5 accuracy | 99,54% |
 
 | Cạnh ngắn ảnh gốc | Số ảnh | Accuracy | Macro-F1 |
 |---|---:|---:|---:|
-| Dưới 32 px | 759 | 98,95% | 98,74% |
-| 32–64 px | 633 | 98,74% | 98,44% |
-| Từ 64 px | 329 | 98,78% | 98,60% |
+| Dưới 32 px | 759 | 99,47% | 99,77% |
+| 32–64 px | 633 | 99,05% | 98,78% |
+| Từ 64 px | 329 | 99,09% | 98,64% |
 
-**Ablation: có CoordAtt và không có CoordAtt** (4 khối Transformer, train 20 epoch trên GPU L4):
+**Ablation: có CoordAtt và không có CoordAtt** (4 khối Transformer, train 60 epoch trên Modal):
 
 | | Tham số | Số ảnh đúng | Accuracy | Macro-F1 | Test bổ sung | vn_other |
 |---|---:|---:|---:|---:|---:|---:|
-| SignCCT (không CoordAtt) | 1.562.850 | 1.692 | 98,31% | 95,91% | 71 / 78 | 14 / 19 |
-| SignCCT-Coord | 1.569.282 | **1.697** | **98,61%** | **96,97%** | **74 / 78** | **17 / 19** |
+| SignCCT (không CoordAtt) | 1.562.850 | 1.706 | 99,13% | 97,66% | 74 / 78 | 17 / 19 |
+| SignCCT-Coord | 1.569.282 | **1.708** | **99,24%** | **98,36%** | 74 / 78 | 17 / 19 |
 
-CoordAtt chỉ thêm 6.432 tham số (0,4%) và cho kết quả cao hơn ở mọi chỉ số, rõ nhất ở ảnh ngoài phân bố. Tuy nhiên chênh lệch chỉ vài ảnh và mỗi mô hình chạy một seed, nên đây mới là xu hướng, chưa được kiểm định.
+CoordAtt chỉ thêm 6.432 tham số (0,4%), đúng thêm 2 ảnh và tăng macro-F1 0,70 điểm. Lợi thế nằm ở lớp hiếm (tail F1 93,33% so với 87,78%) và 13 lớp dễ nhầm (97,59% so với 96,13%); trên ảnh ngoài phân bố hai bản bằng nhau. Ở lần train 20 epoch trước đây, CoordAtt hơn rõ ở ảnh ngoài phân bố (74/78 so với 71/78), nhưng khi train đủ 60 epoch khoảng cách này không còn. Chênh lệch chỉ 2 ảnh và mỗi mô hình chạy một seed, nên đây là xu hướng, chưa được kiểm định.
 
-Lưu ý: số ở bảng ablation và bảng so sánh với ViT bên dưới lấy từ lần train ablation 20 epoch, khác với checkpoint chính (98,84%).
+Dòng SignCCT-Coord trong bảng ablation và bảng ViT bên dưới chính là checkpoint chính của M2 (cùng một lần train 60 epoch).
 
-**So sánh với ViT-Tiny/16** (cùng dữ liệu, cùng loss và lịch học, 20 epoch):
+**So sánh với ViT-Tiny/16** (cùng dữ liệu, cùng loss và lịch học, 60 epoch):
 
 | 1.721 ảnh test | Pretrain | Tham số | Val F1 | Accuracy | Macro-F1 | Test bổ sung | vn_other |
 |---|---|---:|---:|---:|---:|---:|---:|
-| SignCCT-Coord | Không | 1,57 triệu | 96,83% | 98,61% | 96,97% | 74 / 78 | 17 / 19 |
-| SignCCT (không CoordAtt) | Không | 1,56 triệu | 96,44% | 98,31% | 95,91% | 71 / 78 | 14 / 19 |
-| ViT-Tiny/16 từ đầu | Không | 5,53 triệu | 90,54% | 95,41% | 91,27% | 54 / 78 | 7 / 19 |
-| ViT-Tiny/16 fine-tune | ImageNet | 5,53 triệu | **97,78%** | **99,01%** | **98,21%** | 74 / 78 | 17 / 19 |
+| SignCCT-Coord | Không | 1,57 triệu | 98,29% | **99,24%** | **98,36%** | 74 / 78 | 17 / 19 |
+| SignCCT (không CoordAtt) | Không | 1,56 triệu | 98,09% | 99,13% | 97,66% | 74 / 78 | 17 / 19 |
+| ViT-Tiny/16 từ đầu | Không | 5,53 triệu | 95,81% | 97,56% | 94,73% | 58 / 78 | 7 / 19 |
+| ViT-Tiny/16 fine-tune | ImageNet | 5,53 triệu | **98,41%** | 99,01% | 98,08% | 74 / 78 | 17 / 19 |
 
-SignCCT-Coord đúng nhiều hơn ViT-Tiny/16 train từ đầu khoảng 55 ảnh test, với ít tham số hơn 3,5 lần. Trên ảnh ngoài phân bố, kết quả bằng bản ViT pretrain ImageNet.
+SignCCT-Coord đúng nhiều hơn ViT-Tiny/16 train từ đầu 29 ảnh test (1.708 so với 1.679), với ít tham số hơn 3,5 lần. So với ViT-Tiny/16 pretrain ImageNet, SignCCT-Coord đúng nhiều hơn 4 ảnh trên tập test và bằng nhau trên ảnh ngoài phân bố, nhưng ViT fine-tune có val macro-F1 cao hơn (98,41%) và tail F1 cao hơn (95,96% so với 93,33%). Vì vậy hai mô hình được xem là ngang nhau. Các mô hình train trên GPU khác nhau (L4, A100), nên không so sánh thời gian train.
 
 **Lớp dễ nhầm và lớp hiếm:**
 
 | Biển tốc độ | Số ảnh test | F1 | Biển hướng | Số ảnh test | F1 |
 |---|---:|---:|---|---:|---:|
-| P.127*40 · 40 km/h | 61 | 0,983 | P.123a · cấm rẽ trái | 53 | 0,982 |
-| P.127*50 · 50 km/h | 39 | 1,000 | P.123b · cấm rẽ phải | 45 | 0,966 |
-| P.127*60 · 60 km/h | 88 | 0,966 | P.124c · cấm rẽ trái, quay đầu | 46 | 1,000 |
-| P.127*80 · 80 km/h | 34 | 0,930 | P.124b1 · cấm ô tô quay đầu | 7 | 0,923 |
+| P.127*40 · 40 km/h | 61 | 0,992 | P.123a · cấm rẽ trái | 53 | 1,000 |
+| P.127*50 · 50 km/h | 39 | 1,000 | P.123b · cấm rẽ phải | 45 | 0,978 |
+| P.127*60 · 60 km/h | 88 | 0,977 | P.124c · cấm rẽ trái, quay đầu | 46 | 1,000 |
+| P.127*80 · 80 km/h | 34 | 0,955 | P.124b1 · cấm ô tô quay đầu | 7 | 0,923 |
 
-Lớp cực hiếm W.246c chỉ có 3 ảnh train. Ảnh test duy nhất của lớp này được đoán đúng, nhưng có 3 ảnh của lớp khác bị đoán nhầm sang nó, nên F1 chỉ 0,40.
+Lớp cực hiếm W.246c: ảnh test duy nhất của lớp này được đoán đúng, nhưng có 1 ảnh của lớp khác bị đoán nhầm sang nó, nên F1 là 0,67 (bản 20 epoch: 3 ảnh bị nhầm sang, F1 0,40).
+
+**Phát hiện hai giai đoạn (thử nghiệm):** trên 78 ảnh toàn cảnh của tập test bổ sung, Detection Recall@0,5 đạt 93,59% và mAP@0,5 đạt 76,42%.
 
 ## 5. Mô hình 3: Multi-Scale CNN
 
@@ -232,8 +235,8 @@ Lớp cực hiếm W.246c chỉ có 3 ảnh train. Ảnh test duy nhất của l
 
 Các mô hình cùng gặp khó ở những biển chỉ khác nhau chi tiết nhỏ:
 
-- **60 ↔ 80 km/h:** M1 nhầm 60 → 80 ba lần; M2 có F1 0,930 ở lớp 80 km/h.
-- **Biển mũi tên:** M1 nhầm ngoặt vòng phải → cấm rẽ phải 2 lần; M2 có recall 0,933 ở lớp cấm rẽ phải.
+- **60 ↔ 80 km/h:** M1 nhầm 60 → 80 ba lần; M2 có F1 0,955 ở lớp 80 km/h.
+- **Biển mũi tên:** M1 nhầm ngoặt vòng phải → cấm rẽ phải 2 lần; M2 có 2 ảnh lớp khác bị nhầm sang cấm rẽ phải (precision 0,957).
 - **Lớp cực hiếm** như W.246c kéo macro-F1 xuống.
 
 Vì lỗi của các mô hình rơi vào cùng nhóm, khó khăn nằm ở dữ liệu (ảnh nhỏ, chi tiết nhỏ) nhiều hơn ở kiến trúc.
@@ -243,12 +246,13 @@ Vì lỗi của các mô hình rơi vào cùng nhóm, khó khăn nằm ở dữ 
 **Đã làm được**
 
 - Bộ dữ liệu 13.357 crop, 52 lớp, chia tập theo nhóm ảnh nguồn.
-- Ba mô hình tự thiết kế, train từ đầu, đạt 98,72–99,01% accuracy trên 1.721 ảnh test.
+- Ba mô hình tự thiết kế, train từ đầu, đạt 98,72–99,24% accuracy trên 1.721 ảnh test.
 - Ablation (SE, CoordAtt) và so sánh với ResNet-18, ViT-Tiny/16.
 
 **Bài học**
 
-- Mô hình nhỏ train từ đầu có thể tiến sát mô hình pretrain: M1 chỉ kém ResNet-18 pretrain ImageNet 1 ảnh.
+- Mô hình nhỏ train từ đầu có thể ngang mô hình pretrain: M1 chỉ kém ResNet-18 pretrain ImageNet 1 ảnh, M2 đúng nhiều hơn ViT-Tiny/16 pretrain ImageNet 4 ảnh.
+- Ngân sách train quan trọng: M2 từ 20 lên 60 epoch tăng accuracy từ 98,84% lên 99,24%.
 - Giữ độ phân giải ở các tầng đầu quan trọng hơn số tham số: M3 (0,55 triệu tham số) chỉ kém M1 5 ảnh.
 - Cơ chế chú ý giữ thông tin vị trí (CoordAtt) có ích hơn chú ý theo kênh (SE).
 - Macro-F1 lộ ra điểm yếu ở các lớp hiếm mà accuracy che mất.

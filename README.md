@@ -13,26 +13,26 @@ Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp
 | Họ mô hình | CNN residual + SE | Conv + Transformer + Coordinate Attention | CNN đa tỉ lệ (3×3 ‖ 5×5) |
 | Số tham số | 2,79 triệu | 1,57 triệu | **0,55 triệu** |
 | Ảnh vào | 48×48 | 64×64 (+ CLAHE) | 48×48 |
-| Số epoch đã chạy (epoch tốt nhất) | 60 (58) | **20** (20) | 60 (48) |
-| Val macro F1 | **97,09%** | 95,20% | 96,42% |
-| **Test accuracy** | **99,01%** | 98,84% | 98,72% |
-| **Test macro F1** | **98,25%** | 97,55% | 98,09% |
-| Số ảnh đoán đúng | **1.704** / 1.721 | 1.701 / 1.721 | 1.699 / 1.721 |
+| Số epoch đã chạy (epoch tốt nhất) | 60 (58) | 60 (51) | 60 (48) |
+| Val macro F1 | 97,09% | **98,29%** | 96,42% |
+| **Test accuracy** | 99,01% | **99,24%** | 98,72% |
+| **Test macro F1** | 98,25% | **98,36%** | 98,09% |
+| Số ảnh đoán đúng | 1.704 / 1.721 | **1.708** / 1.721 | 1.699 / 1.721 |
 
 **Nhận xét chính**
 
-1. **Về độ chính xác, ba mô hình gần như ngang nhau.** Accuracy cùng nằm trong khoảng 98,7–99,0%, và chênh lệch giữa mô hình tốt nhất với kém nhất chỉ là **5 ảnh** trên 1.721. Với cỡ tập test này, khác biệt đó không đủ để kết luận mô hình nào tốt hơn.
+1. **Về độ chính xác, ba mô hình gần như ngang nhau.** Accuracy cùng nằm trong khoảng 98,7–99,2%, và chênh lệch giữa mô hình tốt nhất với kém nhất chỉ là **9 ảnh** trên 1.721. Với cỡ tập test này, khác biệt đó không đủ để kết luận mô hình nào tốt hơn.
 2. **Điểm mạnh riêng của từng mô hình:**
-   - **M1** có accuracy và macro F1 cao nhất, tức là đều nhất giữa các lớp.
-   - **M2** đạt accuracy gần M1 dù chỉ train 20 epoch.
+   - **M2** có accuracy và macro F1 cao nhất sau khi train đủ 60 epoch (bản 20 epoch trước đây: 98,84%).
+   - **M1** có top-5 accuracy cao nhất (99,65%) và chỉ kém ResNet-18 pretrain ImageNet 1 ảnh.
    - **M3** gọn nhất: ít tham số hơn M1 khoảng 5 lần mà kết quả gần như bằng.
-3. **Ảnh nhỏ không làm giảm chất lượng.** Khoảng 44% ảnh test có cạnh ngắn dưới 32 px, nhưng cả M1 và M2 đều đạt khoảng 99% trên nhóm này:
+3. **Ảnh nhỏ không làm giảm chất lượng.** Khoảng 44% ảnh test có cạnh ngắn dưới 32 px, nhưng cả M1 và M2 đều đạt trên 99% trên nhóm này:
 
    | Cạnh ngắn ảnh gốc | M1 | M2 |
    |---|---:|---:|
-   | dưới 32 px (759 ảnh) | 99,34% | 98,95% |
-   | 32–64 px (633 ảnh) | 98,74% | 98,74% |
-   | từ 64 px (329 ảnh) | 98,78% | 98,78% |
+   | dưới 32 px (759 ảnh) | 99,34% | 99,47% |
+   | 32–64 px (633 ảnh) | 98,74% | 99,05% |
+   | từ 64 px (329 ảnh) | 98,78% | 99,09% |
 
 4. **Lỗi chung của cả nhóm** rơi vào các biển giống nhau về hình dạng:
    - Biển tốc độ, chủ yếu 60 ↔ 80 km/h.
@@ -53,7 +53,7 @@ Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp
    - **Bỏ SE, macro F1 giảm khoảng 0,6 điểm** (đo trên bản có STN). Tức là SE có đóng góp, dù nhỏ.
 
 **Lưu ý khi đọc bảng**
-- M2 chỉ train 20 epoch (M1, M3 train 60), nên chưa so sánh ngang hàng với M1 và M3.
+- Cả ba mô hình đều train 60 epoch, nhưng khác bộ tối ưu, lịch học và tiền xử lý, nên không gán toàn bộ chênh lệch cho riêng kiến trúc.
 
 Chi tiết từng mô hình:
 - M1: [notebook](models/m1_stn_se_resnet/traffic_sign_stn_se_resnet.ipynb) và [ARCHITECTURE](models/m1_stn_se_resnet/ARCHITECTURE.md)

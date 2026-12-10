@@ -114,7 +114,7 @@ def benchmark_table() -> dict:
     det = _json(M2_DIR / "outputs" / "detection_eval_report.json")
     detection = None
     if det:
-        detection = {"model": "SignCCT-Coord (checkpoint chính, outputs/checkpoints)",
+        detection = {"model": "SignCCT-Coord (checkpoint chính 60 epoch, outputs/checkpoints)",
                      "map50": det.get("mAP@0.5"), "recall50": det.get("detection_recall_at_0.5"),
                      "mean_iou": det.get("mean_matched_iou"), "proposal_recall": det.get("stage1_proposal_recall_at_0.5"),
                      "boxes": det.get("total_gt_boxes"), "protocol": det.get("protocol"),
@@ -122,7 +122,7 @@ def benchmark_table() -> dict:
     return {"rows": rows, "detection": detection,
             "test_set": "Cùng tập test 1.721 ảnh (1.643 gốc + 78 bổ sung), 52 lớp",
             "notes": [
-                "M1 (3 cấu hình) và M3 train 60 epoch; 4 biến thể M2 là ablation 20 epoch nên chưa ngang hàng số epoch.",
+                "Cả 9 mô hình đều train 60 epoch. Bản SignCCT-Coord (Full, 4 blocks) chính là checkpoint chính của M2.",
                 "ResNet-18 và ViT fine-tune dùng trọng số pretrain ImageNet; các mô hình còn lại train từ đầu.",
                 "Ô trống là chỉ số không có trong file kết quả của mô hình đó.",
             ]}

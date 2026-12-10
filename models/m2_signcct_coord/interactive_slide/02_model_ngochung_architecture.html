@@ -472,16 +472,18 @@
       <a class="brand-home" href="index.html">🚦 VN-TSR Atlas</a>
       <div class="page-title-wrap">
         <h1 class="page-title">02. SignCCT-Coord — Slide Thuyết Trình Từng Khối (Ngọc Hưng)</h1>
-        <span class="page-subtitle">1.569.282 Params • Tổng quan + Chu trình dọc + Lý thuyết chi tiết (Phím ← / → chuyển slide)</span>
+        <span class="page-subtitle">1.569.282 Params • Kết quả 60 epochs • Tổng quan + Chu trình dọc + Lý thuyết chi tiết (Phím ← / → chuyển slide)</span>
       </div>
     </div>
     <nav class="topbar-nav-links">
-      <a class="nav-pill" href="index.html">Tổng Quan</a>
-      <a class="nav-pill" href="01_pipeline_overview_flow.html">01. Pipeline</a>
-      <a class="nav-pill active" href="02_model_ngochung_architecture.html">02. Ngọc Hưng</a>
-      <a class="nav-pill" href="03_model_huuhuy_architecture.html">03. Hữu Huy</a>
-      <a class="nav-pill" href="04_model_minh_architecture.html">04. Ngọc Minh</a>
-      <a class="nav-pill" href="05_models_comparison_and_metrics.html">05. So Sánh</a>
+      <a class="nav-pill" href="index.html">📊 Tổng Hợp &amp; So Sánh</a>
+      <a class="nav-pill" href="model_01_full_4blk.html">01. Full (4 Blk)</a>
+      <a class="nav-pill" href="model_02_2blk.html">02. 2 Blocks</a>
+      <a class="nav-pill" href="model_03_6blk.html">03. 6 Blocks</a>
+      <a class="nav-pill" href="model_04_no_coordatt.html">04. Bỏ CoordAtt</a>
+      <a class="nav-pill" href="model_05_vit_scratch.html">05. ViT Gốc (Scratch)</a>
+      <a class="nav-pill" href="model_06_vit_finetune.html">06. ViT Finetune</a>
+      <a class="nav-pill active" href="02_model_ngochung_architecture.html">📖 Slide Thuyết Trình 02</a>
     </nav>
   </header>
 
@@ -504,7 +506,7 @@
                   <h2 class="panel-title">00A. Tổng Quan Kiến Trúc SignCCT-Coord (Gọn 1 Trang)</h2>
                   <p class="panel-tagline">Toàn bộ 10 bước từ ảnh thô đến 52 lớp thu gọn trong đúng 1 khung nhìn. Click từng khối (hoặc sang Tab 00B để xem chu trình dọc).</p>
                 </div>
-                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Tham số</span><span class="stat-v">1.569.282 (From Scratch)</span></div><div class="stat-pill"><span class="stat-k">Input → Tokens</span><span class="stat-v">[B,3,64,64] → [B,256,192]</span></div><div class="stat-pill"><span class="stat-k">Test (Colab Ep 20)</span><span class="stat-v">98.84% Acc • 97.55% F1</span></div><div class="stat-pill"><span class="stat-k">Detection</span><span class="stat-v">mAP@0.5: 74.72%</span></div></div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Tham số</span><span class="stat-v">1.569.282 (From Scratch)</span></div><div class="stat-pill"><span class="stat-k">Input → Tokens</span><span class="stat-v">[B,3,64,64] → [B,256,192]</span></div><div class="stat-pill"><span class="stat-k">Test (60 epochs, Ep 51)</span><span class="stat-v">99.24% Acc • 98.36% F1</span></div><div class="stat-pill"><span class="stat-k">Detection</span><span class="stat-v">mAP@0.5: 76.42%</span></div></div>
               </div>
               <div class="panel-body">
                 
@@ -582,7 +584,7 @@
                 <button class="ov-card tone-yellow" onclick="selectTab('detect')">
                   <span class="ov-step">10</span>
                   <div class="ov-name">2-Stage Detection</div>
-                  <div class="ov-io">78 cảnh • mAP@0.5: 74.72%</div>
+                  <div class="ov-io">78 cảnh • mAP@0.5: 76.42%</div>
                   <div class="ov-note">HSV/LAB+MSER khoanh vùng &amp; Cosine Reject ≥ 0.45</div>
                 </button>
               </div>
@@ -1615,7 +1617,7 @@ class TransformerEncoderBlock(nn.Module):
                 <rect x="704" y="38" width="200" height="150" rx="12" fill="#1E293B" stroke="#4ADE80" stroke-width="2"/>
                 <text x="804" y="64" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">3. NHÂN NHIỆT ĐỘ τ</text>
                 <text x="804" y="90" text-anchor="middle" fill="#FDE047" font-size="12" font-weight="700" font-family="JetBrains Mono">logits = τ · cosine_sim</text>
-                <text x="804" y="114" text-anchor="middle" fill="#E2E8F0" font-size="10.5">τ init = 16.0 (Ep20: ~11.78)</text>
+                <text x="804" y="114" text-anchor="middle" fill="#E2E8F0" font-size="10.5">τ init = 16.0 (Ep51: ~10.90)</text>
                 <text x="804" y="134" text-anchor="middle" fill="#CBD5E1" font-size="10">Giãn điểm từ [-1,1] ra [-16,16]</text>
                 <text x="804" y="166" text-anchor="middle" fill="#4ADE80" font-size="12.5" font-weight="800" font-family="JetBrains Mono">logits [B, 52]</text>
               </svg>
@@ -1627,7 +1629,7 @@ class TransformerEncoderBlock(nn.Module):
                 <ul>
                   <li><strong>Chuẩn hóa độ dài L<sub>2</sub> không làm mất chiều vector:</strong> Với từng vector hàng <code>192</code> số, máy tính độ dài Py-ta-go tạm thời <code>L = √(Σ v_k²)</code> (cỡ <code>[B, 1]</code>), rồi lấy từng phần tử chia cho <i>L</i> (<code>F.normalize(p=2, dim=-1)</code>). Do đó kết quả <code>f_norm [B, 192]</code> và bảng mẫu <code>w_norm [52, 192]</code> <strong>giữ nguyên đủ 192 chiều</strong>, nhưng mọi vector đều nằm trên mặt cầu bán kính <code>= 1</code>.</li>
                   <li><strong>Nhân 2 ma trận cho ra ngay ma trận Cosine:</strong> Vì <code>‖f_norm‖ = 1</code> và <code>‖w_norm‖ = 1</code>, công thức góc <code>cos(θ) = (a · b) / (‖a‖‖b‖)</code> rút gọn thành tích vô hướng <code>a · b</code>. Lệnh <code>F.linear</code> thực hiện phép nhân <code>[B, 192] × [192, 52] → [B, 52]</code>, mỗi ô <code>(i, j)</code> chính xác là <code>cos(θ) ∈ [-1, +1]</code> giữa ảnh <code>i</code> và lớp <code>j</code>.</li>
-                  <li><strong>Hệ số nhiệt độ <code>τ</code>:</strong> Nhân <code>cosine_sim</code> với tham số học được <code>τ</code> (khởi tạo <code>16.0</code>, đạt <code>~11.78</code> ở Epoch 20) để kéo giãn hiệu số nhỏ trên <code>[-1, +1]</code> thành <code>logits [B, 52]</code> sắc nét cho Softmax.</li>
+                  <li><strong>Hệ số nhiệt độ <code>τ</code>:</strong> Nhân <code>cosine_sim</code> với tham số học được <code>τ</code> (khởi tạo <code>16.0</code>, đạt <code>~10.90</code> ở Epoch 51) để kéo giãn hiệu số nhỏ trên <code>[-1, +1]</code> thành <code>logits [B, 52]</code> sắc nét cho Softmax.</li>
                 </ul>
               </div>
               <div class="exp-box">
@@ -1724,7 +1726,7 @@ class TransformerEncoderBlock(nn.Module):
                 <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Kết quả thực đo</h4>
                 <ul>
                   <li><strong>Combo trị đuôi dài 246,5×:</strong> Kết hợp oversampling tối thiểu <strong>20 mẫu/epoch</strong> cho các lớp <code>&lt; 15</code> mẫu (như <code>W.246c</code>) cùng <code>LogitAdjustedSmoothLoss</code> và lịch <code>Warmup (4 ep) + Cosine Annealing (max_cycle_epochs=60)</code> nối tiếp mượt khi <code>--resume</code>.</li>
-                  <li><strong>Hiệu quả thực tế (Colab T4 Epoch 20):</strong> Đạt <strong>98.84% Combined Acc / 97.55% Macro F1</strong> trên <code>1.721</code> ảnh test, riêng nhóm lớp đuôi dài (<code>&lt; 30</code> mẫu) đạt <strong>85.78% Mean F1</strong> và nhóm <code>&lt; 32 px</code> đạt <strong>98.95% Acc</strong>.</li>
+                  <li><strong>Hiệu quả thực tế (60 epochs, Best Epoch 51):</strong> Đạt <strong>99.24% Combined Acc / 98.36% Macro F1</strong> trên <code>1.721</code> ảnh test, riêng nhóm lớp đuôi dài (<code>&lt; 30</code> mẫu) đạt <strong>93.33% Mean F1</strong> và nhóm <code>&lt; 32 px</code> đạt <strong>99.47% Acc</strong>.</li>
                   <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Bỏ phần bù tiên nghiệm lúc Test giúp ranh giới quyết định của lớp hiếm tự động mở rộng ra, khắc phục tình trạng thiên vị đa số của Cross-Entropy truyền thống.”</em></li>
                 </ul>
               </div>
@@ -1794,7 +1796,7 @@ class TransformerEncoderBlock(nn.Module):
                   <h2 class="panel-title">09. Two-Stage Detection Toàn Cảnh — Khoanh Vùng &amp; Lọc Open-Set</h2>
                   <p class="panel-tagline">Giải pháp phát hiện + phân loại 100% From Scratch từ dữ liệu train chỉ có ảnh crop: Proposer HSV/LAB+MSER kết hợp Cosine Rejection.</p>
                 </div>
-                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Proposal Recall@0.5</span><span class="stat-v">100.0% (8.46 khung/cảnh)</span></div><div class="stat-pill"><span class="stat-k">Ngưỡng lọc Stage 2</span><span class="stat-v">max_cos &gt;= 0.45 &amp; prob &gt;= 0.35</span></div><div class="stat-pill"><span class="stat-k">Loại nền giả</span><span class="stat-v">77.12% khung nền bị từ chối</span></div><div class="stat-pill"><span class="stat-k">mAP@0.5 / Mean IoU</span><span class="stat-v">74.72% / 82.75% (78 cảnh)</span></div></div>
+                <div class="panel-stats"><div class="stat-pill"><span class="stat-k">Proposal Recall@0.5</span><span class="stat-v">100.0% (8.74 khung/cảnh)</span></div><div class="stat-pill"><span class="stat-k">Ngưỡng lọc Stage 2</span><span class="stat-v">max_cos &gt;= 0.45 &amp; prob &gt;= 0.35</span></div><div class="stat-pill"><span class="stat-k">Loại nền giả</span><span class="stat-v">67.01% khung nền bị từ chối</span></div><div class="stat-pill"><span class="stat-k">mAP@0.5 / Mean IoU</span><span class="stat-v">76.42% / 79.79% (78 cảnh)</span></div></div>
               </div>
               <div class="panel-body">
                 
@@ -1806,7 +1808,7 @@ class TransformerEncoderBlock(nn.Module):
                 <text x="155" y="76" text-anchor="middle" fill="#E2E8F0" font-size="11">1. Gray-World + CLAHE khử ám nắng</text>
                 <text x="155" y="98" text-anchor="middle" fill="#E2E8F0" font-size="11">2. Lọc 3 màu VN (Đỏ, Xanh, Vàng) HSV+LAB</text>
                 <text x="155" y="120" text-anchor="middle" fill="#E2E8F0" font-size="11">3. Contour approxPolyDP + MSER + NMS 0.45</text>
-                <text x="155" y="150" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="700">Recall 100% • TB ~8.46 khung/ảnh</text>
+                <text x="155" y="150" text-anchor="middle" fill="#4ADE80" font-size="11" font-weight="700">Recall 100% • TB ~8.74 khung/ảnh</text>
 
                 <path d="M 300 98 L 342 98" stroke="#FB923C" stroke-width="2.5" marker-end="url(#vs-arr)"/>
 
@@ -1815,15 +1817,15 @@ class TransformerEncoderBlock(nn.Module):
                 <text x="480" y="78" text-anchor="middle" fill="#E2E8F0" font-size="11">Cắt K khung → CLAHE Bicubic 64×64</text>
                 <text x="480" y="100" text-anchor="middle" fill="#E2E8F0" font-size="11">Chạy SignCCTCoord → logits &amp; max_cos</text>
                 <text x="480" y="124" text-anchor="middle" fill="#FCA5A5" font-size="11" font-weight="700">Nếu cos &lt; 0.45 hoặc prob &lt; 0.35 → LOẠI!</text>
-                <text x="480" y="150" text-anchor="middle" fill="#FDE047" font-size="10.5">Đuổi sạch 77.12% áo đỏ / biển quảng cáo</text>
+                <text x="480" y="150" text-anchor="middle" fill="#FDE047" font-size="10.5">Loại 67.01% khung nền giả (áo đỏ, biển hiệu)</text>
 
                 <path d="M 618 98 L 660 98" stroke="#4ADE80" stroke-width="2.5" marker-end="url(#vs-arr)"/>
 
                 <rect x="666" y="28" width="236" height="140" rx="12" fill="#0B1120" stroke="#4ADE80" stroke-width="2"/>
                 <text x="784" y="54" text-anchor="middle" fill="#86EFAC" font-size="11.5" font-weight="800">KẾT QUẢ CUỐI (78 CẢNH)</text>
-                <text x="784" y="84" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Detection Recall@0.5: 91.03%</text>
-                <text x="784" y="108" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Mean Matched IoU: 82.75%</text>
-                <text x="784" y="136" text-anchor="middle" fill="#4ADE80" font-size="13" font-weight="800">mAP@0.5 = 74.72%</text>
+                <text x="784" y="84" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Detection Recall@0.5: 93.59%</text>
+                <text x="784" y="108" text-anchor="middle" fill="#E2E8F0" font-size="11.5">Mean Matched IoU: 79.79%</text>
+                <text x="784" y="136" text-anchor="middle" fill="#4ADE80" font-size="13" font-weight="800">mAP@0.5 = 76.42%</text>
               </svg>
             </div>
 
@@ -1838,7 +1840,7 @@ class TransformerEncoderBlock(nn.Module):
               <div class="exp-box">
                 <h4>🚦 Áp dụng vào bài toán Biển Báo VN &amp; Dàn ý thuyết trình</h4>
                 <ul>
-                  <li><strong>Hiệu năng thực chứng trên 78 cảnh toàn cảnh (<code>supplemental_test</code>):</strong> Giai đoạn 1 đạt <strong>Proposal Recall@0.5 = 100%</strong> chỉ với trung bình <code>8,46</code> khung/cảnh; Giai đoạn 2 loại bỏ được <strong>77,12%</strong> vùng nền giả (áo đỏ, biển hiệu xanh...), đạt <strong>Detection Recall@0.5 = 91,03%</strong>, <strong>Mean IoU = 82,75%</strong> và <strong>mAP@0.5 = 74,72%</strong>.</li>
+                  <li><strong>Hiệu năng thực chứng trên 78 cảnh toàn cảnh (<code>supplemental_test</code>):</strong> Giai đoạn 1 đạt <strong>Proposal Recall@0.5 = 100%</strong> chỉ với trung bình <code>8,74</code> khung/cảnh; Giai đoạn 2 loại bỏ được <strong>67,01%</strong> vùng nền giả (áo đỏ, biển hiệu xanh...), đạt <strong>Detection Recall@0.5 = 93,59%</strong>, <strong>Mean IoU = 79,79%</strong> và <strong>mAP@0.5 = 76,42%</strong>.</li>
                   <li><strong>Ứng xử với biển lạ ngoài tập train (như biển W.235):</strong> Vì 52 lớp trong <code>classes.csv</code> không chứa W.235, ngưỡng <code>cosine_reject_thresh = 0.45</code> giúp nhận diện đây là vật thể ngoài tập đã học thay vì gán nhầm bừa bãi.</li>
                   <li><strong>🎤 Ý chốt thuyết trình:</strong> <em>“Nhờ tách biệt Region Proposer hình thái-màu sắc và Cosine Rejection 52 lớp, hệ thống hoàn thiện bài toán Detection từ đầu mà không phụ thuộc bất kỳ pre-trained detector nào.”</em></li>
                 </ul>

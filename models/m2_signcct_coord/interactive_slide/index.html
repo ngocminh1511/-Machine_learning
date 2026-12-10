@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng Hợp 6 Mô Hình Transformer — VN-TSR Atlas</title>
+  <link rel="stylesheet" href="assets/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <a class="brand-home" href="index.html">🚦 VN-TSR Atlas</a>
+      <div class="page-title-wrap">
+        <h1 class="page-title">Tổng Hợp &amp; So Sánh 6 Mô Hình Transformer (60 Epochs — Modal L4 &amp; A100)</h1>
+        <span class="page-subtitle">Phân tích sự khác biệt kiến trúc → Thay đổi hiệu năng trên Combined, Supplemental, vn_other &amp; Tail</span>
+      </div>
+    </div>
+    <nav class="topbar-nav-links">
+      <a class="nav-pill active" href="index.html">📊 Tổng Hợp & So Sánh</a><a class="nav-pill" href="model_01_full_4blk.html">01. Full (4 Blk)</a><a class="nav-pill" href="model_02_2blk.html">02. 2 Blocks</a><a class="nav-pill" href="model_03_6blk.html">03. 6 Blocks</a><a class="nav-pill" href="model_04_no_coordatt.html">04. Bỏ CoordAtt</a><a class="nav-pill" href="model_05_vit_scratch.html">05. ViT Gốc (Scratch)</a><a class="nav-pill" href="model_06_vit_finetune.html">06. ViT Finetune</a><a class="nav-pill special" href="02_model_ngochung_architecture.html">📖 Slide Thuyết Trình 02</a>
+    </nav>
+    
+  </header>
+  <main class="page-scroll-container">
+    <section class="clean-panel" style="display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:linear-gradient(135deg,#FFFFFF 0%,#F0F9FF 60%,#FFF7ED 100%);">
+      <div style="max-width:860px;">
+        <span class="msb-kicker">ABLATION &amp; TRANSFORMER BENCHMARK (MODAL GPU L4 &amp; A100 • 60 EPOCHS)</span>
+        <h2 style="margin:0 0 8px 0;font-size:24px;font-weight:800;">So Sánh Trực Diện 6 Kiến Trúc Transformer &amp; Coordinate Attention</h2>
+        <p style="margin:0;font-size:14px;line-height:1.6;color:#334155;">
+          Tất cả 6 mô hình được huấn luyện đồng nhất <strong>60 epochs</strong> (Warmup 4 + Cosine 60, tắt Mixup/CutMix sau Epoch 42; mô hình 01 chạy trên GPU L4, 02–06 chạy song song trên A100-80GB; <code>Fold 0 / 7</code>, <code>9.977</code> train / <code>1.659</code> val / <code>1.721</code> test, <code>Adaptive CLAHE + Bicubic 64×64</code>, <code>LogitAdjustedSmoothLoss</code>). Hệ thống sơ đồ từng mô hình bên dưới được dựng theo đúng chuẩn kiến trúc <strong>Transformer (Bottom-to-Top)</strong> — bấm vào bất kỳ khối nào để xem cấu trúc, toán học và mã nguồn thật.
+        </p>
+      </div>
+      <a class="portal-btn" style="background:#7C3AED;padding:12px 18px;" href="02_model_ngochung_architecture.html">📖 Mở Slide Thuyết Trình 02 (11 Tabs Vector) →</a>
+    </section>
+
+    <section class="clean-panel">
+      <h3 style="margin:0 0 12px 0;font-size:16.5px;">Biểu Đồ So Sánh Độ Chính Xác Trên 3 Lát Cắt: Combined vs Supplemental (Toàn Cảnh) vs vn_other (Domain Shift)</h3>
+      <svg viewBox="0 0 960 282" style="width:100%;height:auto;display:block;">
+        <line x1="55" y1="30" x2="940" y2="30" stroke="#E2E8F0" stroke-dasharray="4 3"/>
+        <line x1="55" y1="87" x2="940" y2="87" stroke="#E2E8F0" stroke-dasharray="4 3"/>
+        <line x1="55" y1="144" x2="940" y2="144" stroke="#E2E8F0" stroke-dasharray="4 3"/>
+        <line x1="55" y1="201" x2="940" y2="201" stroke="#E2E8F0" stroke-dasharray="4 3"/>
+        <line x1="55" y1="230" x2="940" y2="230" stroke="#94A3B8" stroke-width="1.5"/>
+        <text x="48" y="34" text-anchor="end" font-size="11" font-family="JetBrains Mono" fill="#475569">100%</text>
+        <text x="48" y="91" text-anchor="end" font-size="11" font-family="JetBrains Mono" fill="#475569">80%</text>
+        <text x="48" y="148" text-anchor="end" font-size="11" font-family="JetBrains Mono" fill="#475569">60%</text>
+        <text x="48" y="205" text-anchor="end" font-size="11" font-family="JetBrains Mono" fill="#475569">40%</text>
+        <text x="48" y="234" text-anchor="end" font-size="11" font-family="JetBrains Mono" fill="#475569">30%</text>
+        
+          <rect x="70" y="32.2" width="26" height="197.8" rx="3" fill="#0284C7"/>
+          <text x="83" y="27.2" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#0369A1">99.2</text>
+          <rect x="99" y="44.7" width="26" height="185.3" rx="3" fill="#16A34A"/>
+          <text x="112" y="39.7" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#15803D">94.9</text>
+          <rect x="128" y="60.1" width="26" height="169.9" rx="3" fill="#EA580C"/>
+          <text x="141" y="55.1" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#9A3412">89.5</text>
+          <text x="112" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">01 Full (4)</text>
+        
+          <rect x="215" y="33.2" width="26" height="196.8" rx="3" fill="#0284C7"/>
+          <text x="228" y="28.2" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#0369A1">98.9</text>
+          <rect x="244" y="44.7" width="26" height="185.3" rx="3" fill="#16A34A"/>
+          <text x="257" y="39.7" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#15803D">94.9</text>
+          <rect x="273" y="60.1" width="26" height="169.9" rx="3" fill="#EA580C"/>
+          <text x="286" y="55.1" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#9A3412">89.5</text>
+          <text x="257" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">02 (2 Blk)</text>
+        
+          <rect x="360" y="33.2" width="26" height="196.8" rx="3" fill="#0284C7"/>
+          <text x="373" y="28.2" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#0369A1">98.9</text>
+          <rect x="389" y="52.0" width="26" height="178.0" rx="3" fill="#16A34A"/>
+          <text x="402" y="47.0" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#15803D">92.3</text>
+          <rect x="418" y="90.2" width="26" height="139.8" rx="3" fill="#EA580C"/>
+          <text x="431" y="85.2" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#9A3412">78.9</text>
+          <text x="402" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">03 (6 Blk)</text>
+        
+          <rect x="505" y="32.5" width="26" height="197.5" rx="3" fill="#0284C7"/>
+          <text x="518" y="27.5" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#0369A1">99.1</text>
+          <rect x="534" y="44.7" width="26" height="185.3" rx="3" fill="#16A34A"/>
+          <text x="547" y="39.7" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#15803D">94.9</text>
+          <rect x="563" y="60.1" width="26" height="169.9" rx="3" fill="#EA580C"/>
+          <text x="576" y="55.1" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#9A3412">89.5</text>
+          <text x="547" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">04 No-CA</text>
+        
+          <rect x="650" y="37.0" width="26" height="193.0" rx="3" fill="#0284C7"/>
+          <text x="663" y="32.0" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#0369A1">97.6</text>
+          <rect x="679" y="103.3" width="26" height="126.7" rx="3" fill="#16A34A"/>
+          <text x="692" y="98.3" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#15803D">74.4</text>
+          <rect x="708" y="210.5" width="26" height="19.5" rx="3" fill="#EA580C"/>
+          <text x="721" y="205.5" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#9A3412">36.8</text>
+          <text x="692" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">05 ViT-Scr</text>
+        
+          <rect x="795" y="32.8" width="26" height="197.2" rx="3" fill="#0284C7"/>
+          <text x="808" y="27.8" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#0369A1">99.0</text>
+          <rect x="824" y="44.7" width="26" height="185.3" rx="3" fill="#16A34A"/>
+          <text x="837" y="39.7" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#15803D">94.9</text>
+          <rect x="853" y="60.1" width="26" height="169.9" rx="3" fill="#EA580C"/>
+          <text x="866" y="55.1" text-anchor="middle" font-size="10" font-weight="700" font-family="JetBrains Mono" fill="#9A3412">89.5</text>
+          <text x="837" y="250" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0F172A">06 ViT-FT</text>
+        
+        <rect x="70" y="264" width="12" height="12" rx="2" fill="#0284C7"/><text x="87" y="274" font-size="11.5" font-weight="700" fill="#0F172A">Combined Acc (1.721)</text>
+        <rect x="255" y="264" width="12" height="12" rx="2" fill="#16A34A"/><text x="272" y="274" font-size="11.5" font-weight="700" fill="#0F172A">Supplemental Acc (78 cảnh)</text>
+        <rect x="475" y="264" width="12" height="12" rx="2" fill="#EA580C"/><text x="492" y="274" font-size="11.5" font-weight="700" fill="#0F172A">vn_other Acc (Domain Shift)</text>
+      </svg>
+    </section>
+
+    <section class="clean-panel">
+      <h3 style="margin:0 0 12px 0;font-size:16.5px;">Bảng Số Liệu Đầy Đủ &amp; So Sánh Sự Khác Nhau Giữa 6 Mô Hình</h3>
+      <div style="overflow-x:auto;">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Mô hình &amp; Khác biệt kiến trúc</th>
+              <th>Params</th>
+              <th>Combined Acc</th>
+              <th>Macro F1</th>
+              <th>Supp Acc</th>
+              <th>vn_other Acc</th>
+              <th>&lt;32px Acc</th>
+              <th>Confusable F1</th>
+              <th>Tail F1 (&lt;30)</th>
+              <th>Time</th>
+              <th>Sơ đồ</th>
+            </tr>
+          </thead>
+          <tbody>
+            
+        <tr style="background:#FFFBF5;">
+          <td><strong>1. SignCCT-Coord (Full, 4 Blocks)</strong><br/><span style="font-size:11.5px;color:#475569;">Kiến trúc đề xuất chuẩn (4× Encoder + CoordAtt)</span></td>
+          <td><code>1,569,282</code></td>
+          <td><strong>99.24%</strong></td>
+          <td><span class="metric-best">98.36%</span></td>
+          <td>94.87%</td>
+          <td><span class="metric-best">89.47%</span></td>
+          <td>99.47%</td>
+          <td>97.59%</td>
+          <td>93.33%</td>
+          <td>739.3s</td>
+          <td><a href="model_01_full_4blk.html" style="font-weight:700;color:#0284C7;text-decoration:none;white-space:nowrap;">Xem sơ đồ →</a></td>
+        </tr>
+        <tr>
+          <td><strong>2. SignCCT-Coord (2 Blocks)</strong><br/><span style="font-size:11.5px;color:#475569;">Giảm độ sâu Encoder: 4 → 2 blocks (-594k params)</span></td>
+          <td><code>975,234</code></td>
+          <td><strong>98.90%</strong></td>
+          <td><span class="">97.14%</span></td>
+          <td>94.87%</td>
+          <td><span class="metric-best">89.47%</span></td>
+          <td>99.08%</td>
+          <td>95.87%</td>
+          <td>84.44%</td>
+          <td>141.9s</td>
+          <td><a href="model_02_2blk.html" style="font-weight:700;color:#0284C7;text-decoration:none;white-space:nowrap;">Xem sơ đồ →</a></td>
+        </tr>
+        <tr>
+          <td><strong>3. SignCCT-Coord (6 Blocks)</strong><br/><span style="font-size:11.5px;color:#475569;">Tăng độ sâu Encoder: 4 → 6 blocks (+594k params)</span></td>
+          <td><code>2,163,330</code></td>
+          <td><strong>98.90%</strong></td>
+          <td><span class="">97.18%</span></td>
+          <td>92.31%</td>
+          <td><span class="metric-warn">78.95%</span></td>
+          <td>99.21%</td>
+          <td>95.71%</td>
+          <td>83.78%</td>
+          <td>202.5s</td>
+          <td><a href="model_03_6blk.html" style="font-weight:700;color:#0284C7;text-decoration:none;white-space:nowrap;">Xem sơ đồ →</a></td>
+        </tr>
+        <tr>
+          <td><strong>4. Transformer tu xay (Khong CoordAtt)</strong><br/><span style="font-size:11.5px;color:#475569;">Gỡ Coordinate Attention (thay bằng Identity, -6.4k params)</span></td>
+          <td><code>1,562,850</code></td>
+          <td><strong>99.13%</strong></td>
+          <td><span class="">97.66%</span></td>
+          <td>94.87%</td>
+          <td><span class="metric-best">89.47%</span></td>
+          <td>99.60%</td>
+          <td>96.13%</td>
+          <td>87.78%</td>
+          <td>231.7s</td>
+          <td><a href="model_04_no_coordatt.html" style="font-weight:700;color:#0284C7;text-decoration:none;white-space:nowrap;">Xem sơ đồ →</a></td>
+        </tr>
+        <tr>
+          <td><strong>5. Transformer goc (ViT-Tiny/16, Scratch)</strong><br/><span style="font-size:11.5px;color:#475569;">ViT-Tiny/16 gốc (PatchEmbed 16×16 + [CLS] + 12× Encoder, Scratch)</span></td>
+          <td><code>5,534,452</code></td>
+          <td><strong>97.56%</strong></td>
+          <td><span class="">94.73%</span></td>
+          <td>74.36%</td>
+          <td><span class="metric-warn">36.84%</span></td>
+          <td>98.55%</td>
+          <td>95.53%</td>
+          <td>76.62%</td>
+          <td>389.5s</td>
+          <td><a href="model_05_vit_scratch.html" style="font-weight:700;color:#0284C7;text-decoration:none;white-space:nowrap;">Xem sơ đồ →</a></td>
+        </tr>
+        <tr>
+          <td><strong>6. Transformer goc Finetune (ViT-Tiny/16, ImageNet)</strong><br/><span style="font-size:11.5px;color:#475569;">ViT-Tiny/16 gốc (Pre-trained ImageNet-1k, Finetune LR=1e-4)</span></td>
+          <td><code>5,534,452</code></td>
+          <td><strong>99.01%</strong></td>
+          <td><span class="">98.08%</span></td>
+          <td>94.87%</td>
+          <td><span class="metric-best">89.47%</span></td>
+          <td>99.34%</td>
+          <td>94.49%</td>
+          <td>95.96%</td>
+          <td>384.5s</td>
+          <td><a href="model_06_vit_finetune.html" style="font-weight:700;color:#0284C7;text-decoration:none;white-space:nowrap;">Xem sơ đồ →</a></td>
+        </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="clean-panel">
+      <h3 style="margin:0 0 14px 0;font-size:16.5px;">🔍 Sự Khác Nhau Kiến Trúc Dẫn Đến Thay Đổi Kết Quả Như Thế Nào? (4 Kết Luận Cốt Lõi)</h3>
+      <div class="cards-grid-3" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr));">
+        <div class="note-card warm">
+          <h3>1. Bỏ Coordinate Attention (01 vs 04)</h3>
+          <p><strong>Thay đổi kiến trúc:</strong> Chỉ gỡ <code>CoordAtt</code> (giảm <code>6.432</code> tham số = <code>0,4%</code>), giữ nguyên phần còn lại.<br/>
+          <strong>Hệ quả ở 60 epochs:</strong> <code>Macro F1</code> giảm <strong>-0,70%</strong> (<code>98,36% → 97,66%</code>), nhóm 13 biển dễ nhầm hướng/tốc độ giảm <strong>-1,46%</strong> (<code>97,59% → 96,13%</code>), <code>Tail F1</code> giảm <strong>-5,55%</strong> (<code>93,33% → 87,78%</code>), <code>W.246c</code> F1 giảm <code>66,67% → 50,00%</code>. Lưu ý: ở 60 epochs, <code>Supp</code> và <code>vn_other</code> của bản bỏ CoordAtt đã bằng bản Full (<code>94,87%</code> / <code>89,47%</code>); khác biệt dồn vào các lớp khó và lớp hiếm.</p>
+        </div>
+        <div class="note-card">
+          <h3>2. Độ sâu 2 vs 4 vs 6 Blocks (02 vs 01 vs 03)</h3>
+          <p><strong>Thay đổi kiến trúc:</strong> Chỉ đổi số tầng Transformer Encoder (<code>2</code> vs <code>4</code> vs <code>6</code>).<br/>
+          <strong>Hệ quả ở 60 epochs:</strong> <code>4 Blocks</code> đứng đầu <code>Combined Acc</code> (<code>99,24%</code> so với <code>98,90%</code> của cả 2 và 6 Blocks) và <code>Macro F1</code> (<code>98,36%</code> so với <code>97,14%</code> / <code>97,18%</code>). <code>2 Blocks</code> (<code>0,98M</code>) đuổi kịp <code>vn_other</code> (<code>89,47%</code>) nhưng <code>Tail F1</code> chỉ <code>84,44%</code>; <code>6 Blocks</code> (<code>2,16M</code>, +38%) kẹt <code>vn_other = 78,95%</code> và <code>Tail F1 = 83,78%</code>.</p>
+        </div>
+        <div class="note-card warm">
+          <h3>3. ViT Gốc Scratch vs SignCCT (05 vs 01)</h3>
+          <p><strong>Thay đổi kiến trúc:</strong> Thay <code>DetailStem + ConvTokenizer + CoordAtt + SeqPool</code> bằng cắt patch thô <code>16×16</code> + <code>[CLS]</code> + <code>12×</code> Blocks (<code>5,53M</code>).<br/>
+          <strong>Hệ quả ở 60 epochs:</strong> ViT gốc đạt <code>97,56% Acc</code>, <code>Supplemental 74,36%</code> và <code>vn_other 36,84%</code> (thấp hơn SignCCT <strong>52,63 điểm phần trăm</strong> trên <code>vn_other</code>). Cùng số epoch, ViT gốc vẫn kém trên lát cắt khác nguồn.</p>
+        </div>
+        <div class="note-card">
+          <h3>4. SignCCT From-Scratch vs ViT Pretrained (01 vs 06)</h3>
+          <p><strong>Thay đổi kiến trúc:</strong> Dùng <code>ViT-Tiny/16</code> đã học trước trên <code>ImageNet-1k</code> làm mốc tham chiếu.<br/>
+          <strong>Hệ quả ở 60 epochs:</strong> <code>SignCCT-Coord</code> (<code>1,57M</code>, nhẹ hơn <strong>3,53×</strong>, học từ số 0) đạt <code>99,24% Acc / 98,36% F1</code>, cao hơn ViT Pretrained (<code>99,01% / 98,08%</code>); nhóm biển dễ nhầm <code>97,59%</code> so với <code>94,49%</code>. Supp và vn_other bằng nhau (<code>94,87%</code> / <code>89,47%</code>). ViT Pretrained vẫn cao hơn ở <code>Val F1</code> (<code>98,41%</code>) và <code>Tail F1</code> (<code>95,96%</code>).</p>
+        </div>
+      </div>
+      <div style="overflow-x:auto;margin-top:16px;">
+        <h3 style="margin:0 0 8px 0;font-size:15px;">Bước nhảy khi train đủ 60 epochs (so với 20 epochs)</h3>
+        <table class="data-table">
+          <thead><tr><th>Mô hình</th><th>Combined Acc (20 → 60)</th><th>Macro F1 (20 → 60)</th><th>vn_other (20 → 60)</th><th>Tail F1 (20 → 60)</th></tr></thead>
+          <tbody>
+            <tr><td>01 SignCCT Full (4 Blocks)</td><td>98,61% → <strong>99,24%</strong></td><td>96,97% → <strong>98,36%</strong></td><td>89,47% → 89,47%</td><td>84,00% → <strong>93,33%</strong></td></tr>
+            <tr><td>02 SignCCT (2 Blocks)</td><td>98,14% → 98,90%</td><td>95,59% → 97,14%</td><td>68,42% → 89,47%</td><td>73,54% → 84,44%</td></tr>
+            <tr><td>03 SignCCT (6 Blocks)</td><td>98,84% → 98,90%</td><td>97,24% → 97,18%</td><td>78,95% → 78,95%</td><td>85,96% → 83,78%</td></tr>
+            <tr><td>04 Không CoordAtt</td><td>98,31% → 99,13%</td><td>95,91% → 97,66%</td><td>73,68% → 89,47%</td><td>75,82% → 87,78%</td></tr>
+            <tr><td>05 ViT-Tiny Scratch</td><td>95,41% → 97,56%</td><td>91,27% → 94,73%</td><td>36,84% → 36,84%</td><td>61,85% → 76,62%</td></tr>
+            <tr><td>06 ViT-Tiny Pretrained</td><td>99,01% → 99,01%</td><td>98,21% → 98,08%</td><td>89,47% → 89,47%</td><td>97,78% → 95,96%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cards-grid-3">
+      
+        <article class="portal-card warm">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#EA580C;">MÔ HÌNH 01 • 1,569,282 params</span>
+            <span class="metric-best">99.24% Acc</span>
+          </div>
+          <h3 style="margin:0;font-size:16px;">SignCCT-Coord (Full, 4 Blocks)</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#334155;"><strong>Khác biệt:</strong> Kiến trúc đề xuất chuẩn (4× Encoder + CoordAtt).</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#0F172A;"><strong>Hệ quả:</strong> Bản chuẩn làm gốc so sánh (100% From Scratch).</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <span class="metric-best">Macro F1: 98.36%</span>
+            <span class="metric-warn">Supp: 94.87% | vn_other: 89.47%</span>
+          </div>
+          <a class="portal-btn" href="model_01_full_4blk.html">Mở Sơ Đồ Transformer 01 →</a>
+        </article>
+        <article class="portal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#0369A1;">MÔ HÌNH 02 • 975,234 params</span>
+            <span class="metric-best">98.90% Acc</span>
+          </div>
+          <h3 style="margin:0;font-size:16px;">SignCCT-Coord (2 Blocks)</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#334155;"><strong>Khác biệt:</strong> Giảm độ sâu Encoder: 4 → 2 blocks (-594k params).</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#0F172A;"><strong>Hệ quả:</strong> Nông nhất: Macro F1 97,14%, Tail F1 chỉ 84,44%, W.246c F1 33,33%.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <span class="metric-best">Macro F1: 97.14%</span>
+            <span class="metric-warn">Supp: 94.87% | vn_other: 89.47%</span>
+          </div>
+          <a class="portal-btn" href="model_02_2blk.html">Mở Sơ Đồ Transformer 02 →</a>
+        </article>
+        <article class="portal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#0369A1;">MÔ HÌNH 03 • 2,163,330 params</span>
+            <span class="metric-best">98.90% Acc</span>
+          </div>
+          <h3 style="margin:0;font-size:16px;">SignCCT-Coord (6 Blocks)</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#334155;"><strong>Khác biệt:</strong> Tăng độ sâu Encoder: 4 → 6 blocks (+594k params).</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#0F172A;"><strong>Hệ quả:</strong> Dư tham số (+38%): kẹt overfit, vn_other chỉ 78,95% (-10,52% so với 4 Blocks), Tail F1 83,78%.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <span class="metric-best">Macro F1: 97.18%</span>
+            <span class="metric-warn">Supp: 92.31% | vn_other: 78.95%</span>
+          </div>
+          <a class="portal-btn" href="model_03_6blk.html">Mở Sơ Đồ Transformer 03 →</a>
+        </article>
+        <article class="portal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#0369A1;">MÔ HÌNH 04 • 1,562,850 params</span>
+            <span class="metric-best">99.13% Acc</span>
+          </div>
+          <h3 style="margin:0;font-size:16px;">Transformer tu xay (Khong CoordAtt)</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#334155;"><strong>Khác biệt:</strong> Gỡ Coordinate Attention (thay bằng Identity, -6.4k params).</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#0F172A;"><strong>Hệ quả:</strong> Mất tọa độ H×W: Macro F1 -0,70%, Confusable F1 -1,46%, Tail F1 -5,55%.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <span class="metric-best">Macro F1: 97.66%</span>
+            <span class="metric-warn">Supp: 94.87% | vn_other: 89.47%</span>
+          </div>
+          <a class="portal-btn" href="model_04_no_coordatt.html">Mở Sơ Đồ Transformer 04 →</a>
+        </article>
+        <article class="portal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#0369A1;">MÔ HÌNH 05 • 5,534,452 params</span>
+            <span class="metric-warn">97.56% Acc</span>
+          </div>
+          <h3 style="margin:0;font-size:16px;">Transformer goc (ViT-Tiny/16, Scratch)</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#334155;"><strong>Khác biệt:</strong> ViT-Tiny/16 gốc (PatchEmbed 16×16 + [CLS] + 12× Encoder, Scratch).</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#0F172A;"><strong>Hệ quả:</strong> Thiếu CNN giữ nét: dù train đủ 60 epochs vẫn sụp ngoài miền (vn_other 36,84%, Supp 74,36%).</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <span class="metric-best">Macro F1: 94.73%</span>
+            <span class="metric-warn">Supp: 74.36% | vn_other: 36.84%</span>
+          </div>
+          <a class="portal-btn" href="model_05_vit_scratch.html">Mở Sơ Đồ Transformer 05 →</a>
+        </article>
+        <article class="portal-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+            <span style="font-size:11px;font-weight:800;color:#0369A1;">MÔ HÌNH 06 • 5,534,452 params</span>
+            <span class="metric-best">99.01% Acc</span>
+          </div>
+          <h3 style="margin:0;font-size:16px;">Transformer goc Finetune (ViT-Tiny/16, ImageNet)</h3>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#334155;"><strong>Khác biệt:</strong> ViT-Tiny/16 gốc (Pre-trained ImageNet-1k, Finetune LR=1e-4).</p>
+          <p style="margin:0;font-size:12.5px;line-height:1.5;color:#0F172A;"><strong>Hệ quả:</strong> Mốc tham chiếu (Pretrained ImageNet): SignCCT Full vượt về Acc, Macro F1 và nhóm biển dễ nhầm.</p>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px;">
+            <span class="metric-best">Macro F1: 98.08%</span>
+            <span class="metric-warn">Supp: 94.87% | vn_other: 89.47%</span>
+          </div>
+          <a class="portal-btn" href="model_06_vit_finetune.html">Mở Sơ Đồ Transformer 06 →</a>
+        </article>
+    </section>
+  </main>
+</body>
+</html>
