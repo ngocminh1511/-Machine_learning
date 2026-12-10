@@ -1,0 +1,54 @@
+{
+  "source": "compare_m1_vs_resnet18.ipynb, output cell 26 (chỉ số test) và cell 35 (chi phí). Trích tự động từ output đã lưu trong notebook. Số tham số chính xác lấy từ output cell 16.",
+  "test_set": "1.721 ảnh (1.643 gốc + 78 bổ sung), 52 lớp",
+  "models": {
+    "M1": {
+      "best_val_f1": 0.9572,
+      "accuracy": 0.9837,
+      "macro_f1": 0.9795,
+      "weighted_f1": 0.9835,
+      "top5_accuracy": 0.9954,
+      "acc_legacy": 0.9884,
+      "acc_supplemental": 0.8846,
+      "correct": "1693/1721",
+      "params_million": 2.856,
+      "size_mb": 11.491,
+      "gflops": 1.829,
+      "cpu_latency_ms_1thread": 35.825,
+      "train_min": 24.352,
+      "params": 2855786
+    },
+    "R18-scratch": {
+      "best_val_f1": 0.9704,
+      "accuracy": 0.9785,
+      "macro_f1": 0.9681,
+      "weighted_f1": 0.9785,
+      "top5_accuracy": 0.9971,
+      "acc_legacy": 0.9805,
+      "acc_supplemental": 0.9359,
+      "correct": "1684/1721",
+      "params_million": 11.203,
+      "size_mb": 44.891,
+      "gflops": 0.97,
+      "cpu_latency_ms_1thread": 21.032,
+      "train_min": 44.057,
+      "params": 11203188
+    },
+    "R18-FT": {
+      "best_val_f1": 0.9743,
+      "accuracy": 0.9907,
+      "macro_f1": 0.9862,
+      "weighted_f1": 0.9907,
+      "top5_accuracy": 0.9965,
+      "acc_legacy": 0.9921,
+      "acc_supplemental": 0.9615,
+      "correct": "1705/1721",
+      "params_million": 11.203,
+      "size_mb": 44.891,
+      "gflops": 0.97,
+      "cpu_latency_ms_1thread": 20.545,
+      "train_min": 44.15,
+      "params": 11203188
+    }
+  }
+}

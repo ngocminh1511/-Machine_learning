@@ -1,0 +1,398 @@
+[
+ {
+  "file": "test_goc_00.png",
+  "split": "test_goc",
+  "class_id": 0,
+  "code": "W.224"
+ },
+ {
+  "file": "test_goc_01.png",
+  "split": "test_goc",
+  "class_id": 1,
+  "code": "W.205c"
+ },
+ {
+  "file": "test_goc_02.png",
+  "split": "test_goc",
+  "class_id": 2,
+  "code": "P.102"
+ },
+ {
+  "file": "test_goc_03.png",
+  "split": "test_goc",
+  "class_id": 3,
+  "code": "R.302a"
+ },
+ {
+  "file": "test_goc_04.png",
+  "split": "test_goc",
+  "class_id": 4,
+  "code": "W.205a"
+ },
+ {
+  "file": "test_goc_05.png",
+  "split": "test_goc",
+  "class_id": 5,
+  "code": "W.207"
+ },
+ {
+  "file": "test_goc_06.png",
+  "split": "test_goc",
+  "class_id": 6,
+  "code": "W.201a"
+ },
+ {
+  "file": "test_goc_07.png",
+  "split": "test_goc",
+  "class_id": 7,
+  "code": "P.123a"
+ },
+ {
+  "file": "test_goc_08.png",
+  "split": "test_goc",
+  "class_id": 8,
+  "code": "I.434a"
+ },
+ {
+  "file": "test_goc_09.png",
+  "split": "test_goc",
+  "class_id": 9,
+  "code": "R.303"
+ },
+ {
+  "file": "test_goc_10.png",
+  "split": "test_goc",
+  "class_id": 10,
+  "code": "P.130"
+ },
+ {
+  "file": "test_goc_11.png",
+  "split": "test_goc",
+  "class_id": 11,
+  "code": "I.409"
+ },
+ {
+  "file": "test_goc_12.png",
+  "split": "test_goc",
+  "class_id": 12,
+  "code": "R.415a"
+ },
+ {
+  "file": "test_goc_13.png",
+  "split": "test_goc",
+  "class_id": 13,
+  "code": "W.245a"
+ },
+ {
+  "file": "test_goc_14.png",
+  "split": "test_goc",
+  "class_id": 14,
+  "code": "P.106a*Xe tải"
+ },
+ {
+  "file": "test_goc_15.png",
+  "split": "test_goc",
+  "class_id": 15,
+  "code": "W.203c"
+ },
+ {
+  "file": "test_goc_16.png",
+  "split": "test_goc",
+  "class_id": 16,
+  "code": "P.117*"
+ },
+ {
+  "file": "test_goc_17.png",
+  "split": "test_goc",
+  "class_id": 17,
+  "code": "P.124a*"
+ },
+ {
+  "file": "test_goc_18.png",
+  "split": "test_goc",
+  "class_id": 18,
+  "code": "P.107"
+ },
+ {
+  "file": "test_goc_19.png",
+  "split": "test_goc",
+  "class_id": 19,
+  "code": "P.124d"
+ },
+ {
+  "file": "test_goc_20.png",
+  "split": "test_goc",
+  "class_id": 20,
+  "code": "P.103a"
+ },
+ {
+  "file": "test_goc_21.png",
+  "split": "test_goc",
+  "class_id": 21,
+  "code": "W.203b"
+ },
+ {
+  "file": "test_goc_22.png",
+  "split": "test_goc",
+  "class_id": 22,
+  "code": "W.221b"
+ },
+ {
+  "file": "test_goc_23.png",
+  "split": "test_goc",
+  "class_id": 23,
+  "code": "P.111"
+ },
+ {
+  "file": "test_goc_24.png",
+  "split": "test_goc",
+  "class_id": 24,
+  "code": "P.129"
+ },
+ {
+  "file": "test_goc_25.png",
+  "split": "test_goc",
+  "class_id": 25,
+  "code": "S.505a*Xe máy"
+ },
+ {
+  "file": "test_goc_26.png",
+  "split": "test_goc",
+  "class_id": 26,
+  "code": "W.246a"
+ },
+ {
+  "file": "test_goc_27.png",
+  "split": "test_goc",
+  "class_id": 27,
+  "code": "W.225"
+ },
+ {
+  "file": "test_goc_28.png",
+  "split": "test_goc",
+  "class_id": 28,
+  "code": "S.505a*Xe tải và công"
+ },
+ {
+  "file": "test_goc_29.png",
+  "split": "test_goc",
+  "class_id": 29,
+  "code": "P.104"
+ },
+ {
+  "file": "test_goc_30.png",
+  "split": "test_goc",
+  "class_id": 30,
+  "code": "S.505a*Xe tải"
+ },
+ {
+  "file": "test_goc_31.png",
+  "split": "test_goc",
+  "class_id": 31,
+  "code": "Camera"
+ },
+ {
+  "file": "test_goc_32.png",
+  "split": "test_goc",
+  "class_id": 32,
+  "code": "P.123b"
+ },
+ {
+  "file": "test_goc_33.png",
+  "split": "test_goc",
+  "class_id": 33,
+  "code": "W.202b"
+ },
+ {
+  "file": "test_goc_34.png",
+  "split": "test_goc",
+  "class_id": 34,
+  "code": "B.8a"
+ },
+ {
+  "file": "test_goc_35.png",
+  "split": "test_goc",
+  "class_id": 35,
+  "code": "P.137"
+ },
+ {
+  "file": "test_goc_36.png",
+  "split": "test_goc",
+  "class_id": 36,
+  "code": "P.139"
+ },
+ {
+  "file": "test_goc_37.png",
+  "split": "test_goc",
+  "class_id": 37,
+  "code": "W.205b"
+ },
+ {
+  "file": "test_goc_38.png",
+  "split": "test_goc",
+  "class_id": 38,
+  "code": "P.127*50"
+ },
+ {
+  "file": "test_goc_39.png",
+  "split": "test_goc",
+  "class_id": 39,
+  "code": "P.127*60"
+ },
+ {
+  "file": "test_goc_40.png",
+  "split": "test_goc",
+  "class_id": 40,
+  "code": "P.127*80"
+ },
+ {
+  "file": "test_goc_41.png",
+  "split": "test_goc",
+  "class_id": 41,
+  "code": "P.127*40"
+ },
+ {
+  "file": "test_goc_42.png",
+  "split": "test_goc",
+  "class_id": 42,
+  "code": "R.301e"
+ },
+ {
+  "file": "test_goc_43.png",
+  "split": "test_goc",
+  "class_id": 43,
+  "code": "W.239b*"
+ },
+ {
+  "file": "test_goc_44.png",
+  "split": "test_goc",
+  "class_id": 44,
+  "code": "W.233"
+ },
+ {
+  "file": "test_goc_45.png",
+  "split": "test_goc",
+  "class_id": 45,
+  "code": "I.407a"
+ },
+ {
+  "file": "test_goc_46.png",
+  "split": "test_goc",
+  "class_id": 46,
+  "code": "P.131a"
+ },
+ {
+  "file": "test_goc_47.png",
+  "split": "test_goc",
+  "class_id": 47,
+  "code": "P.124b1"
+ },
+ {
+  "file": "test_goc_48.png",
+  "split": "test_goc",
+  "class_id": 48,
+  "code": "W.210"
+ },
+ {
+  "file": "test_goc_49.png",
+  "split": "test_goc",
+  "class_id": 49,
+  "code": "P.124c"
+ },
+ {
+  "file": "test_goc_50.png",
+  "split": "test_goc",
+  "class_id": 50,
+  "code": "W.201b"
+ },
+ {
+  "file": "test_goc_51.png",
+  "split": "test_goc",
+  "class_id": 51,
+  "code": "W.246c"
+ },
+ {
+  "file": "test_bo_sung_20.png",
+  "split": "test_bo_sung",
+  "class_id": 20,
+  "code": "P.103a"
+ },
+ {
+  "file": "test_bo_sung_04.png",
+  "split": "test_bo_sung",
+  "class_id": 4,
+  "code": "W.205a"
+ },
+ {
+  "file": "test_bo_sung_48.png",
+  "split": "test_bo_sung",
+  "class_id": 48,
+  "code": "W.210"
+ },
+ {
+  "file": "test_bo_sung_33.png",
+  "split": "test_bo_sung",
+  "class_id": 33,
+  "code": "W.202b"
+ },
+ {
+  "file": "test_bo_sung_27.png",
+  "split": "test_bo_sung",
+  "class_id": 27,
+  "code": "W.225"
+ },
+ {
+  "file": "test_bo_sung_35.png",
+  "split": "test_bo_sung",
+  "class_id": 35,
+  "code": "P.137"
+ },
+ {
+  "file": "test_bo_sung_09.png",
+  "split": "test_bo_sung",
+  "class_id": 9,
+  "code": "R.303"
+ },
+ {
+  "file": "test_bo_sung_14.png",
+  "split": "test_bo_sung",
+  "class_id": 14,
+  "code": "P.106a*Xe tải"
+ },
+ {
+  "file": "test_bo_sung_44.png",
+  "split": "test_bo_sung",
+  "class_id": 44,
+  "code": "W.233"
+ },
+ {
+  "file": "test_bo_sung_29.png",
+  "split": "test_bo_sung",
+  "class_id": 29,
+  "code": "P.104"
+ },
+ {
+  "file": "test_bo_sung_47.png",
+  "split": "test_bo_sung",
+  "class_id": 47,
+  "code": "P.124b1"
+ },
+ {
+  "file": "test_bo_sung_15.png",
+  "split": "test_bo_sung",
+  "class_id": 15,
+  "code": "W.203c"
+ },
+ {
+  "file": "test_bo_sung_37.png",
+  "split": "test_bo_sung",
+  "class_id": 37,
+  "code": "W.205b"
+ },
+ {
+  "file": "test_bo_sung_42.png",
+  "split": "test_bo_sung",
+  "class_id": 42,
+  "code": "R.301e"
+ }
+]
