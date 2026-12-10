@@ -1,0 +1,46 @@
+# Default configuration for SignCCT-Coord & Two-Stage Traffic Sign Recognition (100% From Scratch)
+seed: 42
+data_dir: "data/traffic_sign_handoff/data"
+img_size: 64
+num_classes: 52
+
+# Validation split (strictly aligned with Huu Huy & Ngoc Minh for 1-1 benchmark)
+n_splits: 7
+val_fold: 0
+
+# DataLoader & Targeted Tail Oversampling
+batch_size: 64
+num_workers: 0
+tail_threshold: 15
+tail_target_min: 20
+
+# SignCCT-Coord Architecture Hyperparameters
+embed_dim: 192
+num_heads: 6
+num_layers: 4
+mlp_ratio: 2.0
+dropout: 0.1
+drop_path: 0.1
+init_tau: 16.0
+
+# Optimization & Decoupled Warmup + Cosine Annealing Schedule
+lr: 0.001
+min_lr: 0.00001
+weight_decay: 0.05
+warmup_epochs: 4
+max_cycle_epochs: 60
+grad_clip: 1.0
+use_amp: true
+
+# Loss & Regularization (Logit Adjustment + Label Smoothing + Conditional Mixup/CutMix)
+tau_la: 1.0
+label_smoothing: 0.05
+mixup_cutmix_prob: 0.3
+mixup_alpha: 0.4
+cutmix_alpha: 1.0
+mixup_stop_ratio: 0.7
+
+# Two-Stage Open-Set Detection & Rejection
+cosine_reject_thresh: 0.45
+prob_reject_thresh: 0.35
+nms_iou_thresh: 0.45
