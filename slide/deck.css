@@ -71,7 +71,7 @@ ul.dots li::before { content: ""; position: absolute; left: 4px; top: 12px; widt
 .card h3 { font-size: 25px; color: var(--blue); margin-bottom: 8px; }
 .card p { font-size: 21px; line-height: 1.42; }
 .card.blue { background: var(--blue); border-color: var(--blue); }
-.card.blue h3, .card.blue p, .card.blue b { color: #fff; }
+.card.blue h3, .card.blue p, .card.blue b, .card.blue li { color: #fff; }
 .card.soft { background: var(--blue-soft); border-color: #cfe0ef; }
 .card.sun { background: var(--yellow-soft); border-color: #f2dc6a; }
 .badge { display: inline-grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--yellow);
