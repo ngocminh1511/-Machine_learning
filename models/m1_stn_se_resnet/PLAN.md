@@ -1,5 +1,7 @@
 # Kế hoạch: Notebook phân loại biển báo giao thông bằng STN-SE-ResNet (train từ đầu)
 
+> **Cập nhật sau khi chạy:** đây là kế hoạch ban đầu, giữ nguyên để tham khảo. Ablation ở mục 5.10 cho thấy STN không cải thiện kết quả (accuracy 98,78% khi có STN, 99,01% khi bỏ; McNemar p = 0,39), nên **mô hình cuối là SE-ResNet, không có STN**. Xem [ARCHITECTURE.md](ARCHITECTURE.md), mục 4.
+
 ## Bối cảnh
 - Đồ án cuối kỳ Machine Learning, nhóm 3 người, mỗi người một mô hình. Phần này: **STN-SE-ResNet**.
 - Yêu cầu của thầy: **không dùng model pretrain**; tự định nghĩa kiến trúc, tự khởi tạo trọng số, tự train trên tập dữ liệu này.

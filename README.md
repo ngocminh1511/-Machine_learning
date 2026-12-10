@@ -6,24 +6,24 @@ Nhóm 3 người, mỗi người xây dựng và huấn luyện **một mô hìn
 
 Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp**, gồm test gốc (1.643 ảnh) và test bổ sung (78 ảnh). Tất cả dùng chung một cách chia train/validation và đều huấn luyện từ đầu.
 
-| | M1 — STN-SE-ResNet | M2 — SignCCT-Coord | M3 — MultiScaleSignCNN |
+| | M1 — SE-ResNet | M2 — SignCCT-Coord | M3 — MultiScaleSignCNN |
 |---|---:|---:|---:|
-| Họ mô hình | CNN residual + STN + SE | Conv + Transformer + Coordinate Attention | CNN đa tỉ lệ (3×3 ‖ 5×5) |
-| Số tham số | 2,86 triệu | 1,57 triệu | **0,55 triệu** |
+| Họ mô hình | CNN residual + SE | Conv + Transformer + Coordinate Attention | CNN đa tỉ lệ (3×3 ‖ 5×5) |
+| Số tham số | 2,79 triệu | 1,57 triệu | **0,55 triệu** |
 | Ảnh vào | 48×48 | 64×64 (+ CLAHE) | 48×48 |
 | Số epoch đã chạy (epoch tốt nhất) | 60 (58) | **21 / 60** (20) | 60 (48) |
-| Val macro F1 | **96,86%** | 95,20% | 96,42% |
-| **Test accuracy** | 98,78% | **98,84%** | 98,72% |
-| **Test macro F1** | **98,22%** | 97,55% | 98,09% |
-| Số ảnh đoán đúng | 1.700 / 1.721 | **1.701** / 1.721 | 1.699 / 1.721 |
-| Accuracy trên test gốc (1.643 ảnh) | **99,09%** | 98,90% | 98,97% |
-| Accuracy trên test bổ sung (78 ảnh) | 92,31% | **97,44%** | 93,59% |
+| Val macro F1 | **97,09%** | 95,20% | 96,42% |
+| **Test accuracy** | **99,01%** | 98,84% | 98,72% |
+| **Test macro F1** | **98,25%** | 97,55% | 98,09% |
+| Số ảnh đoán đúng | **1.704** / 1.721 | 1.701 / 1.721 | 1.699 / 1.721 |
+| Accuracy trên test gốc (1.643 ảnh) | **99,15%** | 98,90% | 98,97% |
+| Accuracy trên test bổ sung (78 ảnh) | 96,15% | **97,44%** | 93,59% |
 
 **Nhận xét chính**
 
-1. **Về độ chính xác, ba mô hình gần như ngang nhau.** Accuracy cùng nằm trong khoảng 98,7–98,8%, và chênh lệch giữa mô hình tốt nhất với kém nhất chỉ là **2 ảnh** trên 1.721. Với cỡ tập test này, khác biệt đó không đủ để kết luận mô hình nào tốt hơn.
+1. **Về độ chính xác, ba mô hình gần như ngang nhau.** Accuracy cùng nằm trong khoảng 98,7–99,0%, và chênh lệch giữa mô hình tốt nhất với kém nhất chỉ là **5 ảnh** trên 1.721. Với cỡ tập test này, khác biệt đó không đủ để kết luận mô hình nào tốt hơn.
 2. **Điểm mạnh riêng của từng mô hình:**
-   - **M1** có macro F1 cao nhất, tức là đều nhất giữa các lớp.
+   - **M1** có accuracy và macro F1 cao nhất, tức là đều nhất giữa các lớp.
    - **M2** tổng quát tốt nhất trên ảnh khác nguồn (test bổ sung), dù mới train 21/60 epoch. Tuy vậy tập này chỉ có 78 ảnh, nên chênh 4–5 ảnh đã tạo ra khoảng cách lớn về phần trăm.
    - **M3** gọn nhất: ít tham số hơn M1 khoảng 5 lần mà kết quả gần như bằng.
 3. **Ảnh nhỏ không làm giảm chất lượng.** Khoảng 44% ảnh test có cạnh ngắn dưới 32 px, nhưng cả M1 và M2 đều đạt khoảng 99% trên nhóm này:
@@ -31,8 +31,8 @@ Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp
    | Cạnh ngắn ảnh gốc | M1 | M2 |
    |---|---:|---:|
    | dưới 32 px (759 ảnh) | 99,34% | 98,95% |
-   | 32–64 px (633 ảnh) | 98,26% | 98,74% |
-   | từ 64 px (329 ảnh) | 98,48% | 98,78% |
+   | 32–64 px (633 ảnh) | 98,74% | 98,74% |
+   | từ 64 px (329 ảnh) | 98,78% | 98,78% |
 
 4. **Lỗi chung của cả nhóm** rơi vào các biển giống nhau về hình dạng:
    - Biển tốc độ, chủ yếu 60 ↔ 80 km/h.
@@ -45,12 +45,12 @@ Ba mô hình được đánh giá trên cùng tập test **1.721 ảnh, 52 lớp
 
    | Cấu hình | Test accuracy | Test macro F1 |
    |---|---:|---:|
-   | STN + SE (đầy đủ) | 98,78% | 98,22% |
-   | Bỏ STN | 99,01% | 98,25% |
-   | Bỏ SE | 98,55% | 97,64% |
+   | **SE-ResNet (mô hình chọn)** | **99,01%** | **98,25%** |
+   | + STN (thiết kế ban đầu) | 98,78% | 98,22% |
+   | + STN, bỏ SE | 98,55% | 97,64% |
 
-   - **Bỏ STN, kết quả không giảm.** Có thể do ảnh đã được crop sát biển nên không cần căn chỉnh thêm.
-   - **Bỏ SE, macro F1 giảm khoảng 0,6 điểm.** Tức là SE có đóng góp, dù nhỏ.
+   - **Thêm STN không cải thiện** (McNemar p = 0,39), nên mô hình cuối bỏ STN. Ảnh đã được crop sát và gần như thẳng sẵn, STN chỉ học một phép nghiêng gần cố định làm méo biển.
+   - **Bỏ SE, macro F1 giảm khoảng 0,6 điểm** (đo trên bản có STN). Tức là SE có đóng góp, dù nhỏ.
 
 **Lưu ý khi đọc bảng**
 - M2 mới chạy 21/60 epoch, nên chưa so sánh ngang hàng với M1 và M3.
@@ -75,7 +75,7 @@ Chi tiết từng mô hình:
 ├── data_prep/                 # script + notebook tạo/kiểm tra dữ liệu (crawl, audit, báo cáo v1/v2)
 ├── common/                    # code DÙNG CHUNG: đọc manifest, chia validation, tính chỉ số, ghi results.json
 ├── models/
-│   ├── m1_stn_se_resnet/      # Thành viên 1: STN-SE-ResNet
+│   ├── m1_stn_se_resnet/      # Thành viên 1: SE-ResNet (thư mục giữ tên cũ)
 │   ├── m2_signcct_coord/      # Thành viên 2: SignCCT-Coord (Conv-Transformer + Coordinate Attention)
 │   └── m3_multiscale_cnn/     # Thành viên 3: MultiScaleSignCNN
 ├── scripts/
@@ -89,7 +89,7 @@ Mỗi thành viên **chỉ sửa trong thư mục `models/mX_.../` của mình**
 
 | Thư mục | Mô hình | Người phụ trách |
 |---|---|---|
-| `models/m1_stn_se_resnet/` | STN-SE-ResNet ([ARCHITECTURE](models/m1_stn_se_resnet/ARCHITECTURE.md)) | Thành viên 1 |
+| `models/m1_stn_se_resnet/` | SE-ResNet ([ARCHITECTURE](models/m1_stn_se_resnet/ARCHITECTURE.md)) | Thành viên 1 |
 | `models/m2_signcct_coord/` | SignCCT-Coord ([RESULTS](models/m2_signcct_coord/RESULTS.md)) | Phạm Ngọc Hưng |
 | `models/m3_multiscale_cnn/` | MultiScaleSignCNN ([ARCHITECTURE](models/m3_multiscale_cnn/ARCHITECTURE.md)) | Thành viên 3 |
 
