@@ -19,20 +19,22 @@ Chạy được trên CPU, tự dùng CUDA nếu có.
 
 | Nhóm | Mô hình | File |
 |---|---|---|
-| M1 | SE-ResNet (mô hình chọn) | `models/m1_stn_se_resnet/outputs_se_resnet/se_resnet_seed42.pt` (hoặc bản cũ `outputs/ablation_no_stn.pt`) |
-| M1 | ResNet (không SE) | `models/m1_stn_se_resnet/outputs_se_resnet/resnet_seed42.pt` |
-| M1 | ResNet-18 train từ đầu | `models/m1_stn_se_resnet/outputs_se_resnet/resnet18_scratch_seed42.pt` (hoặc `outputs/compare_resnet/resnet18_scratch.pt`) |
-| M1 | ResNet-18 fine-tune | `models/m1_stn_se_resnet/outputs_se_resnet/resnet18_finetune_seed42.pt` (hoặc `outputs/compare_resnet/resnet18_finetune.pt`) |
+| M1 | SE-ResNet (mô hình chọn) | `models/m1_stn_se_resnet/outputs/best_checkpoints_60ep/se_resnet_best.pt` |
+| M1 | ResNet (không SE) | `models/m1_stn_se_resnet/outputs/best_checkpoints_60ep/resnet_best.pt` |
+| M1 | ResNet-18 train từ đầu | `models/m1_stn_se_resnet/outputs/best_checkpoints_60ep/resnet18_scratch_best.pt` |
+| M1 | ResNet-18 fine-tune | `models/m1_stn_se_resnet/outputs/best_checkpoints_60ep/resnet18_finetune_best.pt` |
 | M2 | SignCCT-Coord (4 blocks) | `models/m2_signcct_coord/outputs/ablation_6models/01_full_signcct_4blk/best_checkpoint.pt` |
 | M2 | SignCCT bỏ CoordAtt | `models/m2_signcct_coord/outputs/ablation_6models/04_signcct_no_coordatt/best_checkpoint.pt` |
 | M2 | ViT-Tiny/16 scratch | `models/m2_signcct_coord/outputs/ablation_6models/05_vit_original_scratch/best_checkpoint.pt` |
 | M2 | ViT-Tiny/16 fine-tune | `models/m2_signcct_coord/outputs/ablation_6models/06_vit_pretrained_finetune/best_checkpoint.pt` |
 | M3 | MultiScaleSignCNN | `models/m3_multiscale_cnn/checkpoints/best_model.pt` |
 
-M1 lấy từ notebook hiện tại `se_resnet_m1.ipynb`: tải nguyên `My Drive/traffic_sign/outputs_se_resnet/` về
-`models/m1_stn_se_resnet/outputs_se_resnet/` (có cả `results.json` và `*_history.csv` cho tab Benchmark).
-Các mô hình có STN đã bỏ khỏi demo. Demo vẫn nhận file đặt trong `checkpoints/`.
-M2 dùng bản ablation 60 epoch: `outputs/ablation_6models/<biến thể>/` (hoặc `src/ablation_runs_60ep/<biến thể>/` nếu tải
+M1: 4 checkpoint được gom vào `outputs/best_checkpoints_60ep/` (kèm `<tên>_history.csv` và
+`checkpoints_summary.csv` ghi file gốc, epoch tốt nhất). Nếu thiếu thư mục này, demo dùng file gốc
+(`outputs/ablation_no_stn.pt`, `outputs/outputs_se_resnet/resnet_seed42.pt`, `outputs/compare_resnet/resnet18_*.pt`).
+Các mô hình có STN đã bỏ khỏi demo.
+M2 dùng bản ablation 60 epoch: `models/m2_signcct_coord/outputs/best_checkpoints_60ep/<biến thể>_best.pt`
+(kèm `ablation_summary.csv` cho tab Benchmark), hoặc `outputs/ablation_6models/<biến thể>/` (hoặc `src/ablation_runs_60ep/<biến thể>/` nếu tải
 bằng script Modal). Bản Full 4 blocks nhận cả checkpoint chính `outputs/checkpoints/best_checkpoint.pt`.
 M3 cũng nhận `models/m3_multiscale_cnn/outputs/best_model.pt`.
 

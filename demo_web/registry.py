@@ -136,64 +136,64 @@ class ModelSpec:
 
 
 M1_CK = M1_DIR / "checkpoints"
-M1_NEW = M1_DIR / "outputs_se_resnet"       # se_resnet_m1.ipynb (notebook hiện tại): My Drive/traffic_sign/outputs_se_resnet/
-M1_OUT = M1_DIR / "outputs"                 # notebook cũ: My Drive/traffic_sign/outputs/
+M1_OUT = M1_DIR / "outputs"
+M1_BEST = M1_OUT / "best_checkpoints_60ep"  # 4 checkpoint M1 đã gom lại, đặt tên giống M2: <tên>_best.pt
+M1_NEW = M1_OUT / "outputs_se_resnet"       # se_resnet_m1.ipynb: My Drive/traffic_sign/outputs_se_resnet/
 M1_CMP = M1_OUT / "compare_resnet"          # compare_m1_vs_resnet18.ipynb: My Drive/traffic_sign/outputs/compare_resnet/
 M3_CK = M3_DIR / "checkpoints"
 M3_OUT = M3_DIR / "outputs"
-M1_SEED = 42
 
 
-def _m1(name: str, *old: Path) -> tuple[Path, ...]:
-    """Ưu tiên file của notebook hiện tại, sau đó tới file cũ cùng mô hình, cuối cùng là checkpoints/."""
-    fn = f"{name}_seed{M1_SEED}.pt"
-    return (M1_NEW / fn, *old, M1_CK / fn)
+def _m1(name: str, *fallback: Path) -> tuple[Path, ...]:
+    """Ưu tiên thư mục đã gom; nếu chưa có thì dùng file gốc (bản đã báo cáo trong RESULTS.md), cuối cùng là checkpoints/."""
+    return (M1_BEST / f"{name}_best.pt", *fallback, M1_CK / f"{name}_best.pt")
 
 
 def _m2(variant: str) -> tuple[Path, ...]:
     """Bản 60 epoch: outputs/ablation_6models/<biến thể>/ (theo RESULTS.md của M2) hoặc nơi script Modal
     tải về (src/ablation_runs_60ep/). Bản Full 4 blocks cũng chính là checkpoint chính outputs/checkpoints/."""
-    paths = [M2_ABL / variant / "best_checkpoint.pt", M2_DIR / "src" / "ablation_runs_60ep" / variant / "best_checkpoint.pt"]
+    paths = [M2_DIR / "outputs" / "best_checkpoints_60ep" / f"{variant}_best.pt",
+             M2_ABL / variant / "best_checkpoint.pt", M2_DIR / "src" / "ablation_runs_60ep" / variant / "best_checkpoint.pt"]
     if variant == "01_full_signcct_4blk":
         paths += [M2_DIR / "outputs" / "checkpoints" / "best_checkpoint.pt", M2_DIR / "src" / "runs_60ep" / "best_checkpoint.pt"]
     return tuple(paths)
 
 
-_M1_HINT = "Drive: My Drive/traffic_sign/outputs_se_resnet/ (se_resnet_m1.ipynb) → models/m1_stn_se_resnet/outputs_se_resnet/"
+_M1_HINT = "models/m1_stn_se_resnet/outputs/best_checkpoints_60ep/<tên>_best.pt"
 
 SPECS: list[ModelSpec] = [
-    # ---- M1: 4 mô hình của se_resnet_m1.ipynb (không còn STN)
+    # ---- M1: 4 mô hình (không còn STN), đều train 60 epoch
     ModelSpec("m1_se_resnet", "M1", "SE-ResNet (mô hình chọn)", "CNN residual + SE",
               "Mô hình cuối của M1, train từ đầu, ảnh 48×48",
               _m1("se_resnet", M1_OUT / "ablation_no_stn.pt"), load_m1, "plain", 48, 2_794_772,
-              _M1_HINT + " (hoặc bản cũ outputs/ablation_no_stn.pt)"),
+              _M1_HINT),
     ModelSpec("m1_resnet", "M1", "ResNet (không SE)", "CNN residual",
-              "Ablation: cùng kiến trúc, bỏ toàn bộ khối SE", _m1("resnet"), load_m1, "plain", 48, 2_771_284, _M1_HINT),
+              "Ablation: cùng kiến trúc, bỏ toàn bộ khối SE", _m1("resnet", M1_NEW / "resnet_seed42.pt"), load_m1, "plain", 48, 2_771_284, _M1_HINT),
     ModelSpec("m1_resnet18_scratch", "M1", "ResNet-18 train từ đầu", "torchvision ResNet-18",
               "Đối chứng, ảnh 112×112, chuẩn hóa ImageNet, không pretrain",
               _m1("resnet18_scratch", M1_CMP / "resnet18_scratch.pt"), load_m1, "plain", 112, 11_203_188,
-              _M1_HINT + " (hoặc outputs/compare_resnet/resnet18_scratch.pt)"),
+              _M1_HINT),
     ModelSpec("m1_resnet18_ft", "M1", "ResNet-18 fine-tune ImageNet", "torchvision ResNet-18",
               "Đối chứng, ảnh 112×112, pretrain ImageNet",
               _m1("resnet18_finetune", M1_CMP / "resnet18_finetune.pt"), load_m1, "plain", 112, 11_203_188,
-              _M1_HINT + " (hoặc outputs/compare_resnet/resnet18_finetune.pt)"),
+              _M1_HINT),
     # ---- M2: 4 biến thể của ablation 60 epoch (bỏ 02_signcct_2blk, 03_signcct_6blk)
     ModelSpec("m2_01_full_signcct_4blk", "M2", "SignCCT-Coord (Full, 4 blocks)", "Conv + Transformer + CoordAtt",
               "DetailPreservingStem + CoordAtt + 4× Encoder + SeqPool + Cosine",
               _m2("01_full_signcct_4blk"), load_m2("01_full_signcct_4blk"),
-              "clahe", 64, 1_569_282, "Ablation 60 epoch trên Modal (modal_ablation_60ep_a100.py): chép thư mục ablation_6models vào models/m2_signcct_coord/outputs/"),
+              "clahe", 64, 1_569_282, "Ablation 60 epoch trên Modal: models/m2_signcct_coord/outputs/best_checkpoints_60ep/<biến thể>_best.pt"),
     ModelSpec("m2_04_signcct_no_coordatt", "M2", "SignCCT bỏ CoordAtt", "Conv + Transformer",
               "Giữ 4× Encoder, bỏ Coordinate Attention tại Stage 1",
               _m2("04_signcct_no_coordatt"), load_m2("04_signcct_no_coordatt"),
-              "clahe", 64, 1_562_850, "Ablation 60 epoch trên Modal (modal_ablation_60ep_a100.py): chép thư mục ablation_6models vào models/m2_signcct_coord/outputs/"),
+              "clahe", 64, 1_562_850, "Ablation 60 epoch trên Modal: models/m2_signcct_coord/outputs/best_checkpoints_60ep/<biến thể>_best.pt"),
     ModelSpec("m2_05_vit_original_scratch", "M2", "ViT-Tiny/16 (train từ đầu)", "Vision Transformer 12 tầng",
               "timm vit_tiny_patch16_224, ảnh 64 px nội suy lên 224",
               _m2("05_vit_original_scratch"), load_m2("05_vit_original_scratch"),
-              "clahe", 64, 5_534_452, "Ablation 60 epoch trên Modal (modal_ablation_60ep_a100.py): chép thư mục ablation_6models vào models/m2_signcct_coord/outputs/"),
+              "clahe", 64, 5_534_452, "Ablation 60 epoch trên Modal: models/m2_signcct_coord/outputs/best_checkpoints_60ep/<biến thể>_best.pt"),
     ModelSpec("m2_06_vit_pretrained_finetune", "M2", "ViT-Tiny/16 (fine-tune ImageNet-1k)", "Vision Transformer 12 tầng",
               "timm vit_tiny_patch16_224 pretrained, fine-tune lr 1e-4",
               _m2("06_vit_pretrained_finetune"), load_m2("06_vit_pretrained_finetune"),
-              "clahe", 64, 5_534_452, "Ablation 60 epoch trên Modal (modal_ablation_60ep_a100.py): chép thư mục ablation_6models vào models/m2_signcct_coord/outputs/"),
+              "clahe", 64, 5_534_452, "Ablation 60 epoch trên Modal: models/m2_signcct_coord/outputs/best_checkpoints_60ep/<biến thể>_best.pt"),
     # ---- M3
     ModelSpec("m3_multiscale_cnn", "M3", "MultiScaleSignCNN", "CNN đa tỉ lệ (3×3 ‖ 5×5)",
               "3 khối đa tỉ lệ, gộp đặc trưng tầng giữa và tầng cuối", (M3_CK / "best_model.pt", M3_OUT / "best_model.pt"), load_m3,

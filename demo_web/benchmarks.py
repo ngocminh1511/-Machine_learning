@@ -33,7 +33,8 @@ M1_RUNS = [  # (key demo, tên run trong se_resnet_m1.ipynb, tên hiển thị, 
     ("m1_resnet18_scratch", "resnet18_scratch", "ResNet-18 train từ đầu", 112),
     ("m1_resnet18_ft", "resnet18_finetune", "ResNet-18 fine-tune ImageNet", 112),
 ]
-M1_NEW = M1_DIR / "outputs_se_resnet"
+M1_NEW = M1_DIR / "outputs" / "outputs_se_resnet"
+M1_BEST = M1_DIR / "outputs" / "best_checkpoints_60ep"
 
 
 def _pct(cell: str) -> float | None:
@@ -81,13 +82,17 @@ def _m1_rows() -> list[dict]:
                              macro_f1=a["macro_f1"], weighted_f1=a["weighted_f1"], top5=a["top5_accuracy"],
                              epochs=a["epochs"], source=_rel(old_p) + ' (ablation "Bỏ STN" = SE-ResNet)'))
         elif run == "resnet" and (m := _results_md_resnet()):
+            note = ""
+            if (M1_BEST / "resnet_best.pt").is_file():
+                note = "; checkpoint trong demo là lần train lại (se_resnet_m1.ipynb) nên dự đoán có thể khác số này"
             rows.append(_row(key, "M1", name, m.pop("params"), img, epochs=60,
-                             source="models/m1_stn_se_resnet/RESULTS.md (mục 4)", **m))
+                             source="models/m1_stn_se_resnet/RESULTS.md (mục 4)" + note, **m))
         elif run.startswith("resnet18") and (c := cmp.get("R18-FT" if run.endswith("finetune") else "R18-scratch")):
             rows.append(_row(key, "M1", name, c.get("params") or round(c["params_million"] * 1e6), img,
                              val_f1=c["best_val_f1"], accuracy=c["accuracy"], macro_f1=c["macro_f1"],
                              weighted_f1=c["weighted_f1"], top5=c["top5_accuracy"], acc_legacy=c["acc_legacy"],
                              acc_supp=c["acc_supplemental"], epochs=60, cpu_ms=c["cpu_latency_ms_1thread"],
+                             best_epoch=(_json(M1_DIR / "outputs" / "compare_resnet" / f"{run}_meta.json") or {}).get("best_epoch"),
                              source=_rel(cmp_p) + " (trích từ compare_m1_vs_resnet18.ipynb)"))
     return rows
 
@@ -98,10 +103,14 @@ M2_NAMES = {"01_full_signcct_4blk": "SignCCT-Coord (Full, 4 blocks)", "04_signcc
             "06_vit_pretrained_finetune": "ViT-Tiny/16 (fine-tune ImageNet-1k)"}
 
 
+M2_BEST60 = M2_DIR / "outputs" / "best_checkpoints_60ep"
+
+
 def _m2_rows() -> list[dict]:
+    """Ưu tiên bảng tổng hợp đi kèm checkpoint 60 epoch, sau đó tới thư mục ablation_6models, cuối cùng là results.json."""
     rows = []
-    csv_p = M2_ABL / "ablation_summary.csv"
-    if not csv_p.is_file():
+    csv_p = next((p for p in (M2_BEST60 / "ablation_summary.csv", M2_ABL / "ablation_summary.csv") if p.is_file()), None)
+    if csv_p is None:
         return _m2_rows_from_results()
     with csv_p.open(encoding="utf-8") as f:
         summary = {r["variant"]: r for r in csv.DictReader(f)}
@@ -113,12 +122,14 @@ def _m2_rows() -> list[dict]:
         comb = ev.get("splits", {}).get("combined", {})
         hist = M2_ABL / v / "history.csv"
         n_ep = sum(1 for _ in hist.open(encoding="utf-8")) - 1 if hist.is_file() else None
+        if n_ep is None and csv_p.parent == M2_BEST60:
+            n_ep = 60
         rows.append(_row(f"m2_{v}", "M2", M2_NAMES[v], int(r["params"]), 64,
                          val_f1=float(r["best_val_macro_f1"]) / 100, accuracy=float(r["combined_acc"]) / 100,
                          macro_f1=float(r["combined_macro_f1"]) / 100, weighted_f1=comb.get("weighted_f1"),
                          top5=comb.get("top5_accuracy"), acc_legacy=float(r["legacy_acc"]) / 100,
                          acc_supp=float(r["supp_acc"]) / 100, epochs=n_ep, best_epoch=int(r["best_epoch"]),
-                         source=f"{_rel(csv_p)} + {v}/eval_report.json"))
+                         source=_rel(csv_p) + (f" + {v}/eval_report.json" if ev else "")))
     return rows
 
 
@@ -196,14 +207,7 @@ def _read_hist(p: Path, col: str) -> list[float]:
         return [float(r[col]) for r in csv.DictReader(f) if r.get(col)]
 
 
-M1_HIST = {  # key -> các file history có thể có, ưu tiên theo thứ tự
-    "m1_se_resnet": [M1_NEW / "se_resnet_seed42_history.csv", M1_DIR / "outputs" / "ablation_no_stn_history.csv"],
-    "m1_resnet": [M1_NEW / "resnet_seed42_history.csv"],
-    "m1_resnet18_scratch": [M1_NEW / "resnet18_scratch_seed42_history.csv",
-                            M1_DIR / "outputs" / "compare_resnet" / "resnet18_scratch_history.csv"],
-    "m1_resnet18_ft": [M1_NEW / "resnet18_finetune_seed42_history.csv",
-                       M1_DIR / "outputs" / "compare_resnet" / "resnet18_finetune_history.csv"],
-}
+M1_HIST = {key: [M1_BEST / f"{run}_history.csv"] for key, run, _, _ in M1_RUNS}
 
 
 def histories() -> dict:
