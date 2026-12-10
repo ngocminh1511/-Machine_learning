@@ -40,6 +40,20 @@
   <div class="sec"><span class="part">PHẦN 1</span><h2>Bài toán và dữ liệu</h2></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Giới thiệu phần 1: bài toán và quy trình chuẩn bị dữ liệu dùng chung cho cả hai mô hình.</li></ul></div></aside>
 </section>
+<section class="slide s-content" id="motivation" data-title="Đặt vấn đề">
+  <div class="kicker">Đặt vấn đề</div>
+  <h2 class="title">Vì sao biển báo dễ bị phân loại nhầm?</h2>
+  <div class="body" style="flex-direction:column;justify-content:center;gap:24px">
+    <p class="lead">Trong ảnh đường phố, cùng một loại biển có thể trông khác nhau. Các biển khác loại lại có thể trông gần như giống nhau.</p>
+    <div class="cards" style="grid-template-columns:1fr 1fr">
+      <div class="card soft"><h3>Chi tiết khó nhìn</h3><p>Biển chụp từ xa, bị mờ hoặc nghiêng khiến chữ số và ký hiệu khó đọc.</p></div>
+      <div class="card soft"><h3>Ký hiệu dễ nhầm</h3><p>Biển 60 và 80 km/h chỉ khác một chữ số. Biển cấm rẽ trái và phải khác chiều mũi tên.</p></div>
+    </div>
+    <div class="card sun"><p><b>Câu hỏi của nhóm:</b> Từ một vùng ảnh đã cắt, mô hình phân biệt 52 mã biển chính xác đến đâu, kể cả với những lớp ít ảnh?</p></div>
+  </div>
+  <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
+  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Nêu ví dụ biển tốc độ 60 và 80. Khi biển nhỏ hoặc mờ, chữ số quyết định nhãn có thể khó đọc.</li><li>Đặt câu hỏi nghiên cứu về cả độ chính xác chung và kết quả ở những lớp ít ảnh.</li></ul></div><p class="n-next">Tiếp theo: giới thiệu đầu vào, đầu ra và phạm vi bài toán mà nhóm thực nghiệm.</p></aside>
+</section>
 <section class="slide s-content" id="problem">
   <div class="kicker">Bài toán</div>
   <h2 class="title">Một ảnh crop biển báo → một nhãn trong 52 lớp</h2>
