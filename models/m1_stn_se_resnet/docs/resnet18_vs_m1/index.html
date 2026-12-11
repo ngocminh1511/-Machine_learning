@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>ResNet-18 so với M1 (SE-ResNet)</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; max-width: 1100px; margin: 24px auto; padding: 0 20px; color: #1b2430; line-height: 1.55; }
+  h1 { color: #0b3a8a; margin-bottom: 4px; }
+  h2 { color: #0b3a8a; border-bottom: 2px solid #f4d400; padding-bottom: 4px; margin-top: 36px; }
+  .sub { color: #555; margin-top: 0; }
+  figure { margin: 16px 0; background: #fff; border: 1px solid #dde3ec; border-radius: 8px; padding: 14px; }
+  figure img { width: 100%; display: block; }
+  figure.block img { max-width: 560px; margin: 0 auto; }
+  figcaption { font-size: 13px; color: #555; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; margin: 12px 0; }
+  th, td { border: 1px solid #d5dbe5; padding: 7px 10px; text-align: left; vertical-align: top; }
+  th { background: #eef3fb; }
+  td.diff { background: #fff8d6; }
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .flow { display: flex; flex-direction: column; align-items: stretch; gap: 0; }
+  .flow .box { border: 1.5px solid #2f6fd6; background: #e8f0fe; border-radius: 6px; padding: 6px 10px; font-size: 13px; text-align: center; }
+  .flow .box small { display: block; color: #555; }
+  .flow .box.new { border-color: #c79a00; background: #fff4c2; }
+  .flow .box.se { border-color: #7a4fd6; background: #f1eafe; }
+  .flow .arrow { text-align: center; color: #666; line-height: 18px; }
+  .note { background: #f6f8fb; border-left: 4px solid #2f6fd6; padding: 10px 14px; margin: 12px 0; }
+  code { background: #eef1f5; padding: 1px 5px; border-radius: 4px; }
+  .src { font-size: 12px; color: #666; }
+</style>
+</head>
+<body>
+
+<h1>ResNet-18 so với M1 (SE-ResNet)</h1>
+<p class="sub">Hai mô hình cùng họ ResNet. Trang này so từng phần để thấy M1 giữ lại gì và đổi gì.</p>
+
+<h2>1. Toàn bộ ResNet-18 (ảnh gốc từ sách D2L)</h2>
+<figure>
+  <img src="resnet18-annotated.svg" alt="Sơ đồ ResNet-18 có chú thích: Stem, Stage 1, Stage 2–4, đầu phân loại, shortcut 1×1 Conv">
+  <figcaption>
+    Đọc từ trái sang phải: <b>7×7 Conv → BN → 3×3 MaxPool</b> (phần "stem", thu nhỏ ảnh 4 lần),
+    rồi <b>4 stage</b>, mỗi stage 2 residual block (khung nét đứt). Hình vẽ gộp: stage 1 vẽ riêng ("2×" gồm 2 block thường),
+    3 stage sau giống nhau nên vẽ một lần và ghi "3×"; block đầu mỗi stage đó có nhánh <b>1×1 Conv</b> (hộp nhỏ phía dưới)
+    vì đổi số kênh và stride 2. Cuối cùng là <b>Global AvgPool → FC</b>.
+  </figcaption>
+</figure>
+
+<h2>2. Residual block của ResNet-18</h2>
+<figure class="block">
+  <img src="resnet-block.svg" alt="Residual block">
+  <figcaption>
+    Trái: shortcut <b>identity</b> (kích thước không đổi). Phải: shortcut <b>1×1 Conv</b> (khi đổi số kênh hoặc stride).
+    Nhánh chính: 3×3 Conv → BN → ReLU → 3×3 Conv → BN, cộng với shortcut, rồi ReLU.
+  </figcaption>
+</figure>
+<div class="note">
+  Block của M1 (<code>ResBlock</code> trong <code>m1_model.py</code>) có cấu trúc <b>y hệt</b> hình này,
+  chỉ thêm <b>SE block</b> ngay sau BN thứ hai, trước nút cộng ⊕. Tức là: <code>F(x) = SE(BN(Conv(ReLU(BN(Conv(x))))))</code>,
+  <code>y = ReLU(F(x) + shortcut(x))</code>.
+</div>
+
+<h2>3. Đặt cạnh nhau: kích thước tensor qua từng tầng</h2>
+<div class="cols">
+  <div>
+    <h3>ResNet-18 (ảnh vào 3×112×112)</h3>
+    <div class="flow">
+      <div class="box">Conv 7×7, 64, stride 2 + BN + ReLU<small>64×56×56</small></div><div class="arrow">↓</div>
+      <div class="box">MaxPool 3×3, stride 2<small>64×28×28</small></div><div class="arrow">↓</div>
+      <div class="box">layer1: 2 block, 64 kênh<small>64×28×28</small></div><div class="arrow">↓</div>
+      <div class="box">layer2: 2 block, 128 kênh, stride 2<small>128×14×14</small></div><div class="arrow">↓</div>
+      <div class="box">layer3: 2 block, 256 kênh, stride 2<small>256×7×7</small></div><div class="arrow">↓</div>
+      <div class="box">layer4: 2 block, 512 kênh, stride 2<small>512×4×4</small></div><div class="arrow">↓</div>
+      <div class="box">Global AvgPool → FC 52<small>512 → 52</small></div>
+    </div>
+  </div>
+  <div>
+    <h3>M1 / SE-ResNet (ảnh vào 3×48×48)</h3>
+    <div class="flow">
+      <div class="box new">Conv 3×3, 32, stride 1 + BN + ReLU<small>32×48×48 · không MaxPool</small></div><div class="arrow">↓</div>
+      <div class="box se">stage1: 2 SE-ResBlock, 64 kênh<small>64×48×48</small></div><div class="arrow">↓</div>
+      <div class="box se">stage2: 2 SE-ResBlock, 128 kênh, stride 2<small>128×24×24</small></div><div class="arrow">↓</div>
+      <div class="box se">stage3: 2 SE-ResBlock, 256 kênh, stride 2<small>256×12×12</small></div><div class="arrow">↓</div>
+      <div class="box new">(không có stage 4)<small>—</small></div><div class="arrow">↓</div>
+      <div class="box new">Global AvgPool → <b>Dropout 0.3</b> → FC 52<small>256 → 52</small></div>
+    </div>
+  </div>
+</div>
+
+<h2>4. Bảng khác biệt</h2>
+<table>
+  <tr><th>Thành phần</th><th>ResNet-18</th><th>M1 (SE-ResNet)</th><th>Lý do M1 làm vậy</th></tr>
+  <tr><td>Ảnh đầu vào</td><td>112×112 (gốc ImageNet 224)</td><td class="diff">48×48</td><td>Ảnh biển báo nhỏ (đa số &lt; 64 px), phóng to nhiều không thêm thông tin.</td></tr>
+  <tr><td>Stem</td><td>Conv 7×7 stride 2 + MaxPool → ảnh nhỏ đi 4 lần ngay đầu</td><td class="diff">Conv 3×3 stride 1, không MaxPool → giữ nguyên 48×48</td><td>Ảnh đã nhỏ, thu nhỏ sớm sẽ mất chi tiết ký hiệu trong biển.</td></tr>
+  <tr><td>Số stage</td><td>4 (64, 128, 256, 512 kênh)</td><td class="diff">3 (64, 128, 256 kênh)</td><td>52 lớp biển báo đơn giản hơn 1000 lớp ImageNet; bỏ stage 512 kênh giảm mạnh số tham số.</td></tr>
+  <tr><td>Số block mỗi stage</td><td>2</td><td>2</td><td>Giống nhau.</td></tr>
+  <tr><td>Residual block</td><td>Conv-BN-ReLU-Conv-BN + shortcut</td><td class="diff">Giống, <b>thêm SE</b> trước ⊕</td><td>Chấm điểm từng kênh: tăng kênh màu viền, ký hiệu; giảm kênh nền.</td></tr>
+  <tr><td>Shortcut</td><td>Identity hoặc 1×1 Conv + BN</td><td>Identity hoặc 1×1 Conv + BN</td><td>Giống nhau.</td></tr>
+  <tr><td>Đầu ra</td><td>AvgPool → FC</td><td class="diff">AvgPool → Dropout 0.3 → FC</td><td>Chống overfit vì dữ liệu ít hơn ImageNet nhiều.</td></tr>
+  <tr><td>Số tham số</td><td>11.2 triệu</td><td class="diff">2.86 triệu (gồm STN), 2.79 triệu (bản SE-ResNet)</td><td>Nhỏ hơn khoảng 4 lần, file 11.5 MB so với 44.9 MB.</td></tr>
+  <tr><td>GFLOPs / ảnh</td><td>0.97</td><td class="diff">1.83</td><td>M1 không thu nhỏ ảnh sớm nên tính trên bản đồ lớn hơn: ít tham số nhưng nhiều phép tính hơn.</td></tr>
+  <tr><td>Trọng số pretrain</td><td>Bản fine-tune: có (ImageNet)</td><td>Không, train từ đầu</td><td>Đúng yêu cầu đề bài.</td></tr>
+</table>
+
+<div class="note">
+  <b>Câu nói gọn khi thuyết trình:</b> "M1 là ResNet-18 thu gọn cho ảnh nhỏ: bỏ stem 7×7 + MaxPool để không mất chi tiết,
+  bỏ stage 512 kênh để giảm tham số 4 lần, và thêm SE vào mỗi block để mạng tự chọn kênh quan trọng."
+</div>
+
+<p class="src">
+  Nguồn ảnh: Zhang, Lipton, Li &amp; Smola, <i>Dive into Deep Learning</i>, mục 8.6 "Residual Networks (ResNet)",
+  <a href="https://d2l.ai/chapter_convolutional-modern/resnet.html">d2l.ai/chapter_convolutional-modern/resnet.html</a>, giấy phép CC BY-SA 4.0.
+  Số liệu M1 lấy từ <code>m1_model.py</code> và <code>outputs/compare_resnet/cmp_summary.csv</code>.
+</p>
+</body>
+</html>

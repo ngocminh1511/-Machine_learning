@@ -4,7 +4,7 @@ Mở `index.html` bằng trình duyệt (Chrome hoặc Edge). Bộ slide theo te
 
 - Đề tài: Phân loại biển báo giao thông Việt Nam bằng học sâu
 - GVHD: PGS.TS. Phạm Công Thắng
-- 41 slide, thời lượng mục tiêu khoảng **24–26 phút**, sau đó hỏi đáp
+- 42 slide, thời lượng mục tiêu khoảng **24–26 phút**, sau đó hỏi đáp
 
 ## Khung trình bày
 
@@ -12,11 +12,11 @@ Mở `index.html` bằng trình duyệt (Chrome hoặc Edge). Bộ slide theo te
 |---|---|---|---:|
 | 1–2 | Trang bìa, nội dung | Nguyễn Thị Huyền Trang | 1 phút |
 | 3–8 | Phần 1 · Bài toán và dữ liệu: bài toán, thu thập, crop, khảo sát, chia tập | Nguyễn Thị Huyền Trang | 4 phút |
-| 9–17 | Phần 2 · Mô hình 1 SE-ResNet: ý tưởng, kiến trúc, SE-ResBlock, huấn luyện, đường cong huấn luyện, ablation có/không SE, so sánh với ResNet-18, Grad-CAM | Đoàn Ngọc Minh | 6 phút |
-| 18–26 | Phần 3 · Mô hình 2 SignCCT-Coord: ý tưởng, kiến trúc, huấn luyện, đường cong huấn luyện, kết quả, ablation có/không CoordAtt, so sánh với ViT-Tiny/16, lớp dễ nhầm | Phạm Ngọc Hưng | 6 phút |
-| 27–33 | Phần 4 · Mô hình 3 Multi-Scale CNN: ý tưởng (Inception, Sermanet & LeCun), kiến trúc, MultiScaleBlock, huấn luyện, đường cong huấn luyện, kết quả | (cần phân công) | 4 phút |
-| 34–39 | Phần 5 · So sánh và kết luận: thiết lập, kết quả 3 mô hình, lỗi, demo, kết luận | Phạm Ngọc Hưng | 4 phút |
-| 40–41 | Cảm ơn, tài liệu tham khảo | Cả nhóm | Hỏi đáp |
+| 9–18 | Phần 2 · Mô hình 1 SE-ResNet: ý tưởng, kiến trúc, SE-ResBlock, huấn luyện, đường cong huấn luyện, ablation có/không SE, kiến trúc ResNet-18, so sánh với ResNet-18, Grad-CAM | Đoàn Ngọc Minh | 6 phút |
+| 19–27 | Phần 3 · Mô hình 2 SignCCT-Coord: ý tưởng, kiến trúc, huấn luyện, đường cong huấn luyện, kết quả, ablation có/không CoordAtt, so sánh với ViT-Tiny/16, lớp dễ nhầm | Phạm Ngọc Hưng | 6 phút |
+| 28–34 | Phần 4 · Mô hình 3 Multi-Scale CNN: ý tưởng (Inception, Sermanet & LeCun), kiến trúc, MultiScaleBlock, huấn luyện, đường cong huấn luyện, kết quả | (cần phân công) | 4 phút |
+| 35–40 | Phần 5 · So sánh và kết luận: thiết lập, kết quả 3 mô hình, lỗi, demo, kết luận | Phạm Ngọc Hưng | 4 phút |
+| 41–42 | Cảm ơn, tài liệu tham khảo | Cả nhóm | Hỏi đáp |
 
 Mô hình 3 (MultiScaleSignCNN) do Đặng Nguyễn Hữu Huy xây dựng; số liệu lấy từ `models/m3_multiscale_cnn/ARCHITECTURE.md` và `outputs/results.json`. Weighted-F1, top-5 và ma trận nhầm lẫn của M3 chưa có bản local nên ghi “—”.
 
