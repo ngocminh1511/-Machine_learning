@@ -244,6 +244,21 @@
   <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đi 4 thẻ theo thứ tự <b>khó khăn → thành phần giải quyết</b>.</li><li>Ý chính: M2 lai tích chập và Transformer; tích chập giữ chi tiết cục bộ, Transformer học quan hệ giữa các vùng của biển.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Khác M1: M1 thu ảnh về 48×48, M2 dùng 64×64 và không giảm kích thước ở stem.</li><li>Tỷ lệ 246 lần là giữa lớp nhiều ảnh nhất và lớp W.246c (3 ảnh train).</li></ul></div><p class="n-next">→ Chuyển ý: “Ghép lại thành kiến trúc như sau.”</p></aside>
 </section>
+<section class="slide s-content s-arch" id="m2-diagram-01">
+  <div class="kicker">M2 · Sơ đồ kiến trúc</div>
+  <h2 class="title">SignCCT-Coord: sơ đồ đầy đủ (model 01)</h2>
+  <div class="body" style="gap:40px;align-items:stretch">
+   <div class="fig" style="flex:0.95"><img src="assets/m2/arch-01-signcct-coord.png" alt="Sơ đồ SignCCT-Coord từ dưới lên: ảnh 3×64×64, DetailPreservingStem, ConvTokenizer Stage 1, Coordinate Attention, Tokenizer Stage 2 thành 256 token, cộng Positional Encoding, 4 khối encoder, SequencePooling, CosineClassifier, 52 lớp"></div>
+   <div class="col" style="flex:1.15;gap:18px">
+    <div class="card"><h3>Đi từ dưới lên</h3><ul class="dots"><li style="font-size:20px"><b>Stem</b>: 2 conv 3×3 stride 1, giữ nguyên 64×64</li><li style="font-size:20px"><b>Tokenizer</b>: 2 conv stride 2, chèn <b>CoordAtt</b> ở tầng 32×32</li><li style="font-size:20px"><b>256 token</b> + position embedding → <b>4 khối encoder</b> (6 head, MLP 192→384)</li><li style="font-size:20px"><b>SequencePooling</b> → <b>CosineClassifier</b> → 52 lớp</li></ul></div>
+    <div class="pills"><span class="pill y">1,57 triệu tham số</span><span class="pill">4 khối encoder</span><span class="pill">không pretrain</span></div>
+    <div class="card sun"><h3>Kết quả 60 epoch</h3><ul class="dots"><li style="font-size:20px"><b>1.708 / 1.721</b> ảnh test đúng</li><li style="font-size:20px">Accuracy <b>99,24%</b> · macro-F1 <b>98,36%</b></li></ul></div>
+    <p class="note-line">Sơ đồ đọc từ dưới lên · bấm ảnh để phóng to · <a href="../models/m2_signcct_coord/interactive_slide/model_01_full_4blk.html" target="_blank">mở bản tương tác</a></p>
+   </div>
+  </div>
+  <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
+  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Mở: “Đây là toàn bộ mô hình 2, đọc từ dưới lên: ảnh vào ở đáy, xác suất 52 lớp ra ở đỉnh.”</li><li>Nửa dưới là <b>phần tích chập</b>: stem giữ chi tiết, tokenizer giảm dần 64 → 32 → 16 và CoordAtt chèn ở giữa.</li><li>Nửa trên là <b>phần Transformer</b>: 256 token cộng position embedding, qua 4 khối encoder. Mỗi khối: attention 6 head, cộng residual, MLP, cộng residual.</li><li>Đỉnh: SequencePooling gộp 256 token thành 1 vector, CosineClassifier ra 52 điểm.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Đây là “model 01” trong ablation; 3 slide sơ đồ sau (04, 05, 06) đều so với sơ đồ này.</li><li>76% tham số nằm ở 4 khối encoder; phần tích chập nhẹ nhưng quyết định chất lượng.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Bản tương tác (link dưới hình) bấm được vào từng khối để xem công thức và mã nguồn, có nút chạy forward pass.</li></ul></div><p class="n-next">→ Chuyển ý: “Chi tiết kích thước tensor qua từng khối.”</p></aside>
+</section>
 <section class="slide s-content" id="m2-arch">
   <div class="kicker">M2 · Kiến trúc</div>
   <h2 class="title">Kích thước tensor qua từng khối</h2>
@@ -301,6 +316,21 @@
   <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Đọc 4 chỉ số trên toàn bộ 1.721 ảnh test: accuracy 99,24%, macro-F1 98,36%, weighted-F1 99,25%, top-5 99,54%.</li><li>Bảng: kết quả đều ở cả 3 nhóm kích thước ảnh, khoảng 99,0–99,5%.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Ảnh nhỏ dưới 32 px đạt cao nhất, 99,47% → khối stem giữ lưới 64×64 không MaxPool sớm giữ được chi tiết.</li><li>Macro-F1 thấp hơn accuracy 0,9 điểm → còn lớp hiếm chưa tốt, ví dụ W.246c (lớp ít ảnh nhất) có precision 0,50.</li><li>So với bản 20 epoch trước đây (1.701 ảnh, 98,84%): đúng thêm 7 ảnh, macro-F1 tăng 0,81 điểm.</li></ul></div><p class="n-next">→ Chuyển ý: “CoordAtt có thật sự giúp không? Kiểm tra bằng ablation.”</p></aside>
 </section>
+<section class="slide s-content s-arch" id="m2-diagram-04">
+  <div class="kicker">M2 · Ablation: sơ đồ model 04</div>
+  <h2 class="title">Model 04: chỉ bỏ CoordAtt</h2>
+  <div class="body" style="gap:40px;align-items:stretch">
+   <div class="fig" style="flex:0.95"><img src="assets/m2/arch-04-no-coordatt.png" alt="Sơ đồ model 04: giống SignCCT-Coord nhưng khối Coordinate Attention vẽ nét đứt, đã gỡ bỏ, Stage 1 đi thẳng sang Stage 2"></div>
+   <div class="col" style="flex:1.15;gap:18px">
+    <div class="card"><h3>Khác model 01 đúng một chỗ</h3><ul class="dots"><li style="font-size:20px">Khối <b>CoordAtt</b> (nét đứt) bị gỡ: tầng 32×32 đi thẳng sang tokenizer stage 2</li><li style="font-size:20px">Ít hơn <b>6.432 tham số</b> (1.562.850 so với 1.569.282, 0,4%)</li></ul></div>
+    <div class="card"><h3>Giữ nguyên</h3><ul class="dots"><li style="font-size:20px">Stem, tokenizer, 4 khối encoder, SequencePooling, Cosine</li><li style="font-size:20px">Dữ liệu, loss, augmentation, lịch học, 60 epoch</li></ul></div>
+    <div class="card sun"><h3>Mục đích</h3><ul class="dots"><li style="font-size:20px">Đo riêng đóng góp của CoordAtt: mọi chênh lệch ở slide sau chỉ do khối này</li></ul></div>
+    <p class="note-line">Sơ đồ đọc từ dưới lên · bấm ảnh để phóng to · <a href="../models/m2_signcct_coord/interactive_slide/model_04_no_coordatt.html" target="_blank">mở bản tương tác</a></p>
+   </div>
+  </div>
+  <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
+  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>“Để biết CoordAtt có giúp không, nhóm train lại đúng mô hình đó nhưng gỡ CoordAtt ra.”</li><li>Chỉ ra khối nét đứt trên sơ đồ: Stage 1 (128×32×32) đi thẳng vào Stage 2, không qua bước nhân trọng số hàng × cột.</li><li>Mọi thứ khác giữ nguyên, kể cả seed, nên khác biệt ở kết quả là do CoordAtt.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Không có CoordAtt, mạng vẫn biết vị trí nhờ tích chập, position embedding và attention; CoordAtt chỉ nhấn mạnh thêm thông tin trái/phải ở tầng 32×32.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Sao không thay bằng SE để so? Nhóm muốn đo đúng phần CoordAtt thêm vào, nên so với “không có gì”. Chưa thử SE ở vị trí này.</li></ul></div><p class="n-next">→ Chuyển ý: “Kết quả ablation như sau.”</p></aside>
+</section>
 <section class="slide s-content" id="m2-ablation">
   <div class="kicker">M2 · Ablation: có CoordAtt và không có CoordAtt</div>
   <h2 class="title">Kết quả ablation: đánh giá đóng góp của CoordAtt</h2>
@@ -314,6 +344,36 @@
   </div></div>
   <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
   <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>Ablation: train lại cùng kiến trúc 4 khối Transformer nhưng bỏ Coordinate Attention, giữ nguyên dữ liệu, loss, augmentation và lịch học; cả hai train 60 epoch trên Modal.</li><li>Có CoordAtt đúng 1.708 ảnh (99,24%), bỏ CoordAtt đúng 1.706 ảnh (99,13%). Macro-F1 98,36% so với 97,66%.</li><li>Trên ảnh ngoài phân bố hai bản bằng nhau: 74/78 ảnh test bổ sung, 17/19 ảnh vn_other.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>CoordAtt rất rẻ (6.432 tham số, 0,4%) nhưng cao hơn ở accuracy, macro-F1, lớp hiếm và lớp dễ nhầm; khác với SE ở M1 (gần như không đổi). Lý do: CoordAtt giữ thông tin vị trí theo hai trục H và W, trong khi SE nén mỗi kênh thành một số.</li><li>Kết luận thận trọng: chênh lệch chỉ 2 ảnh trên tập test, một seed nên đây là xu hướng.</li><li>Ở lần train 20 epoch trước đây, CoordAtt hơn rõ ở ảnh ngoài phân bố (74/78 so với 71/78, 17/19 so với 14/19); khi train đủ 60 epoch, khoảng cách này không còn.</li><li>Dòng SignCCT-Coord trong bảng chính là checkpoint chính của M2 (cùng một lần train 60 epoch).</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>13 lớp dễ nhầm: macro-F1 97,59% có CoordAtt, 96,13% không có CoordAtt.</li><li>Val macro-F1: 98,29% có CoordAtt, 98,09% không có CoordAtt.</li><li>Chưa làm kiểm định McNemar vì không có dự đoán từng ảnh trong repo.</li></ul></div><p class="n-next">→ Chuyển ý: “M2 tốt đến đâu so với Vision Transformer chuẩn?”</p></aside>
+</section>
+<section class="slide s-content s-arch" id="m2-diagram-05">
+  <div class="kicker">M2 · Đối chứng: sơ đồ model 05</div>
+  <h2 class="title">ViT-Tiny/16 gốc, train từ đầu (model 05)</h2>
+  <div class="body" style="gap:40px;align-items:stretch">
+   <div class="fig" style="flex:0.95"><img src="assets/m2/arch-05-vit-scratch.png" alt="Sơ đồ ViT-Tiny/16: ảnh 64×64 phóng lên 224×224, Patch Embedding 16×16 ra 196 patch, thêm token CLS, cộng Positional Embed, 12 khối encoder 3 head, lấy token CLS, Linear 192 ra 52 lớp"></div>
+   <div class="col" style="flex:1.15;gap:18px">
+    <div class="card"><h3>Khác SignCCT-Coord</h3><ul class="dots"><li style="font-size:20px">Không stem, không CoordAtt: ảnh 64×64 <b>phóng lên 224×224</b>, cắt <b>196 patch 16×16</b> không chồng lấn</li><li style="font-size:20px">Thêm token <b>[CLS]</b> → 197 token</li><li style="font-size:20px"><b>12 khối encoder</b> (3 head, MLP 192→768): sâu gấp 3</li><li style="font-size:20px">Lấy token [CLS] → <b>Linear</b> 192→52 (không Cosine, không SeqPool)</li></ul></div>
+    <div class="pills"><span class="pill y">5,53 triệu tham số (gấp 3,5)</span><span class="pill">thư viện timm</span><span class="pill">khởi tạo ngẫu nhiên</span></div>
+    <div class="card sun"><h3>Thiết lập so sánh</h3><ul class="dots"><li style="font-size:20px">Cùng dữ liệu, loss, lịch học, 60 epoch → <b>chỉ khác kiến trúc</b></li></ul></div>
+    <p class="note-line">Sơ đồ đọc từ dưới lên · bấm ảnh để phóng to · <a href="../models/m2_signcct_coord/interactive_slide/model_05_vit_scratch.html" target="_blank">mở bản tương tác</a></p>
+   </div>
+  </div>
+  <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
+  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>“Để biết thiết kế của nhóm có đáng không, nhóm so với Vision Transformer chuẩn: ViT-Tiny/16 của thư viện timm.”</li><li>Chỉ vào đáy sơ đồ: ảnh bị phóng lên 224×224 rồi cắt thành ô 16×16 bằng một phép chiếu; không có tầng tích chập nào giữ chi tiết.</li><li>Thêm token [CLS], cộng position embedding, qua 12 khối encoder, cuối cùng chỉ lấy token [CLS] để phân loại bằng Linear.</li><li>Model 05 khởi tạo ngẫu nhiên (Patch Embedding vẽ nét đứt), train từ đầu như SignCCT-Coord.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>To hơn 3,5 lần và sâu gấp 3, nhưng không có sẵn giả định về ảnh (pixel gần nhau liên quan, nét giống nhau ở mọi vị trí); phải tự học từ khoảng 10 nghìn ảnh.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Sao phóng lên 224? Vì ViT-Tiny/16 thiết kế cho 224×224 (14×14 patch); giữ 64×64 thì chỉ còn 4×4 = 16 patch. Phóng to không thêm thông tin.</li></ul></div><p class="n-next">→ Chuyển ý: “Nếu cho ViT kiến thức sẵn có từ ImageNet thì sao?”</p></aside>
+</section>
+<section class="slide s-content s-arch" id="m2-diagram-06">
+  <div class="kicker">M2 · Đối chứng: sơ đồ model 06</div>
+  <h2 class="title">ViT-Tiny/16 fine-tune từ ImageNet (model 06)</h2>
+  <div class="body" style="gap:40px;align-items:stretch">
+   <div class="fig" style="flex:0.95"><img src="assets/m2/arch-06-vit-finetune.png" alt="Sơ đồ ViT-Tiny/16 fine-tune: giống model 05 nhưng Patch Embedding và encoder lấy trọng số pretrain ImageNet"></div>
+   <div class="col" style="flex:1.15;gap:18px">
+    <div class="card"><h3>Giống hệt model 05, trừ</h3><ul class="dots"><li style="font-size:20px">Trọng số <b>khởi tạo từ ImageNet-1k</b> (Patch Embedding vẽ nét liền)</li><li style="font-size:20px">Learning rate nhỏ hơn: <b>1e-4</b> thay vì 1e-3, để không phá trọng số đã học</li><li style="font-size:20px">Lớp Linear cuối tạo mới: 192 → 52 lớp</li></ul></div>
+    <div class="pills"><span class="pill y">5,53 triệu tham số</span><span class="pill">pretrain ImageNet</span><span class="pill">60 epoch · tốt nhất epoch 39</span></div>
+    <div class="card sun"><h3>Mục đích</h3><ul class="dots"><li style="font-size:20px">Tách <b>kiến trúc</b> khỏi <b>kiến thức sẵn có</b>: so 05 với 06 cho biết pretrain giúp bao nhiêu</li><li style="font-size:20px">So 06 với model 01: mô hình nhỏ train từ đầu có theo kịp mô hình pretrain không</li></ul></div>
+    <p class="note-line">Sơ đồ đọc từ dưới lên · bấm ảnh để phóng to · <a href="../models/m2_signcct_coord/interactive_slide/model_06_vit_finetune.html" target="_blank">mở bản tương tác</a></p>
+   </div>
+  </div>
+  <div class="foot"><span class="pg"></span><span>Học máy và ứng dụng · Nhóm biển báo giao thông</span></div>
+  <aside class="notes"><div class="n-say"><h5>Cần nói</h5><ul><li>“Model 06 dùng đúng kiến trúc của model 05, chỉ khác trọng số ban đầu lấy từ ViT-Tiny đã train trên ImageNet-1k (1,2 triệu ảnh).”</li><li>Fine-tune với learning rate 1e-4, nhỏ hơn 10 lần, để chỉnh nhẹ trọng số đã học thay vì phá đi.</li><li>Đây là đối chứng mạnh nhất: kiến trúc chuẩn cộng kiến thức sẵn có.</li></ul></div><div class="n-cmt"><h5>Nhận xét</h5><ul><li>Sơ đồ 05 và 06 gần như trùng nhau; khác biệt nằm ở trọng số, không nằm ở hình.</li></ul></div><div class="n-q"><h5>Nếu bị hỏi</h5><ul><li>Pretrain ImageNet có công bằng không? Không cùng điều kiện với SignCCT (train từ đầu), nên nhóm báo cáo cả hai bản ViT để thấy rõ phần đóng góp của pretrain.</li></ul></div><p class="n-next">→ Chuyển ý: “Kết quả so sánh bốn mô hình.”</p></aside>
 </section>
 <section class="slide s-content" id="m2-vs-vit">
   <div class="kicker">M2 · So sánh với ViT-Tiny/16</div>

@@ -189,3 +189,16 @@ body.notes-on #notes { transform: none; }
 #m2-arch .stat { padding: 12px 20px; }
 #m2-arch .stat .v { font-size: 38px; }
 #m2-arch .stat .l { font-size: 17px; margin-top: 4px; }
+
+/* Slide sơ đồ kiến trúc dọc (M2 model 01/04/05/06): sơ đồ chiếm trọn chiều cao bên trái */
+.s-arch { padding-left: 640px; padding-right: 70px; }
+.s-arch h2.title { font-size: 38px; margin-bottom: 20px; }
+.s-arch .body { position: static; display: block; }
+.s-arch .body > .col { gap: 14px; }
+.s-arch .body > .fig { position: absolute; left: 50px; top: 18px; bottom: 140px; width: 560px; }
+.s-arch .body > .fig .cap { margin-top: 4px; }
+.s-arch .card { padding: 14px 20px; }
+.s-arch .card h3 { font-size: 22px; margin-bottom: 6px; }
+.s-arch ul.dots { gap: 6px; }
+.s-arch ul.dots li { line-height: 1.32; }
+.s-arch ul.dots li::before { top: 9px; }
